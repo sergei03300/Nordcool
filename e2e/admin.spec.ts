@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import sharp from "sharp";
-import { adminPage } from "./helpers";
+import { adminPage, placeGuestOrder, uniqueEmail, visible } from "./helpers";
 
 test("admin needs a password", async ({ request }) => {
   const res = await request.get("/admin", { headers: {} });
@@ -115,4 +115,24 @@ test("orders: search, date filter and CSV export", async ({ browser }) => {
   expect(res.status()).toBe(200);
   const header = (await res.text()).replace(/^﻿/, "").split("\n")[0];
   for (const col of ["number", "email", "total_pln", "sku", "quantity"]) expect(header.split(",")).toContain(col);
+});
+
+test("order: status history, manager note, packing slip", async ({ browser, page }) => {
+  const email = uniqueEmail("slip");
+  const number = await placeGuestOrder(page, email);
+  const admin = await adminPage(browser);
+  await admin.goto(`/admin/orders?q=${encodeURIComponent(email)}`);
+  await admin.click(`a:has-text('${number}')`);
+  await expect(admin.locator(visible("h1"))).toContainText(number);
+  await admin.fill('textarea[name="note"]', "Трек InPost 123");
+  await admin.click("button:has-text('Добавить')");
+  await expect(admin.getByTestId("order-history")).toContainText("Трек InPost 123");
+  await admin.selectOption('select[name="status"]', "paid");
+  await admin.uncheck('input[name="notify"]');
+  await admin.click("button:has-text('Сохранить')");
+  await expect(admin.getByTestId("order-history")).toContainText("→ Оплачен");
+  await admin.click("a:has-text('Лист комплектации')");
+  await expect(admin.locator(visible("h1"))).toContainText("Lista kompletacyjna");
+  await expect(admin.locator("main")).toContainText("NC-0001");
+  await expect(admin.locator("main")).toContainText("Razem sztuk: 1");
 });

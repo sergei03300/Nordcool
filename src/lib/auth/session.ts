@@ -1,5 +1,5 @@
 import { createHash, randomBytes } from "node:crypto";
-import { and, eq, gt, lt } from "drizzle-orm";
+import { and, eq, gt, lt, sql } from "drizzle-orm";
 import { cookies } from "next/headers";
 import { db } from "@/db";
 import * as s from "@/db/schema";
@@ -49,6 +49,6 @@ export async function currentCustomer(): Promise<Customer | null> {
     .select({ customer: s.customers })
     .from(s.customerSessions)
     .innerJoin(s.customers, eq(s.customers.id, s.customerSessions.customerId))
-    .where(and(eq(s.customerSessions.tokenHash, tokenHash(token)), gt(s.customerSessions.expiresAt, new Date())));
+    .where(and(eq(s.customerSessions.tokenHash, tokenHash(token)), gt(s.customerSessions.expiresAt, sql`now()`)));
   return row?.customer ?? null;
 }

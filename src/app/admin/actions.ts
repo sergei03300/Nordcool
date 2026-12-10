@@ -260,8 +260,12 @@ export async function setOrderStatus(fd: FormData) {
   if (!Number.isInteger(id) || !s.orderStatus.enumValues.includes(status)) return;
   const [before] = await db.select().from(s.orders).where(eq(s.orders.id, id));
   if (!before) return;
-  await db.update(s.orders).set({ status, ...(status === "paid" ? { paidAt: new Date() } : {}) }).where(eq(s.orders.id, id));
-  if (fd.get("notify") === "yes" && status !== before.status && status !== "pending") {
+  if (status === before.status) return;
+  await db.transaction(async (tx) => {
+    await tx.update(s.orders).set({ status, ...(status === "paid" && !before.paidAt ? { paidAt: new Date() } : {}) }).where(eq(s.orders.id, id));
+    await tx.insert(s.orderEvents).values({ orderId: id, kind: "status", fromStatus: before.status, toStatus: status });
+  });
+  if (fd.get("notify") === "yes" && status !== "pending") {
     const locale = before.locale === "ru" ? "ru" : "pl";
     await enqueueMail(db, {
       kind: "order_status", to: before.email, orderId: id,
@@ -269,6 +273,17 @@ export async function setOrderStatus(fd: FormData) {
     });
     after(() => deliverPending().catch((e) => console.error("mail delivery failed", e)));
   }
+  refresh();
+}
+
+export async function addOrderNote(fd: FormData) {
+  await requireAdmin();
+  const id = Number(fd.get("id"));
+  const note = String(fd.get("note") ?? "").trim().slice(0, 2000);
+  if (!Number.isInteger(id) || !note) return;
+  const [o] = await db.select({ id: s.orders.id }).from(s.orders).where(eq(s.orders.id, id));
+  if (!o) return;
+  await db.insert(s.orderEvents).values({ orderId: id, kind: "note", note });
   refresh();
 }
 

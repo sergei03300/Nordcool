@@ -10,11 +10,11 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
     <html lang="ru" className="h-full antialiased">
       <body className="min-h-full font-sans">
-    <div className="min-h-full bg-zinc-50 text-zinc-900">
-      <header className="border-b border-zinc-200 bg-white">
-        <div className="mx-auto flex max-w-7xl items-center gap-6 px-4 py-3">
+    <div className="min-h-full bg-zinc-50 text-zinc-900 print:bg-white">
+      <header className="border-b border-zinc-200 bg-white print:hidden">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
           <Link href="/admin" className="font-semibold">Nordcool · админка</Link>
-          <nav className="flex gap-4 text-sm text-zinc-600">
+          <nav aria-label="Разделы админки" className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-zinc-600">
             <Link href="/admin/overview" className="hover:text-zinc-900">Сводка</Link>
             <Link href="/admin" className="hover:text-zinc-900">Товары</Link>
             <Link href="/admin/categories" className="hover:text-zinc-900">Категории</Link>

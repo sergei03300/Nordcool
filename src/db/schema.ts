@@ -363,6 +363,21 @@ export const orders = pgTable(
   (t) => [index("orders_status_idx").on(t.status), index("orders_customer_idx").on(t.customerId)],
 );
 
+// Order history: status changes and manager notes (internal, never shown to the customer).
+export const orderEvents = pgTable(
+  "order_events",
+  {
+    id: serial("id").primaryKey(),
+    orderId: integer("order_id").notNull().references(() => orders.id, { onDelete: "cascade" }),
+    kind: varchar("kind", { length: 16 }).notNull(), // "status" | "note"
+    fromStatus: orderStatus("from_status"),
+    toStatus: orderStatus("to_status"),
+    note: text("note"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("order_events_order_idx").on(t.orderId)],
+);
+
 export const orderItems = pgTable("order_items", {
   id: serial("id").primaryKey(),
   orderId: integer("order_id")

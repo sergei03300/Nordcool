@@ -157,7 +157,7 @@ Brand name and domain: not chosen yet.
 ## Quality work (2026-12-11)
 - Accessibility: axe-core shows 0 violations on 13 shop pages at 1280px and 390px (contrast, landmarks, skip link, labelled cookie dialog, decorative card images). Header fits a 390px phone (account and cart become icons).
 - Search speed: expression indexes for the normalised OEM/SKU search (exact match uses the index).
-- Browser tests in the repo: `npm run e2e` (Playwright, 24 scenarios: shop, checkout, filters, models, blog, accounts, password reset answer, admin sections, product edit + photo upload, CSV export, overview, sitemap/robots/canonical). See README. Unit tests: `npm test`.
+- Browser tests in the repo: `npm run e2e` (Playwright, 25 scenarios: shop, checkout, filters, models, blog, accounts, password reset answer, admin sections, product edit + photo upload, CSV export, overview, sitemap/robots/canonical). See README. Unit tests: `npm test`.
 - Admin overview (/admin/overview, first item in the menu): orders today/7/30 days, what needs attention (unpaid, to ship, pending/failed e-mails), customers, catalog status, card completeness (no photo, no PL card, no description, no characteristics, no models, no assembly, no cost, no weight, out of stock) with links to the filtered product list. The product list has the same "Заполненность" filter.
 
 ## Deployment package (2026-12-11)
@@ -185,4 +185,7 @@ Brand name and domain: not chosen yet.
 - /admin/orders: search by number, e-mail, name, company, NIP or phone (digits match regardless of spaces), date range (Warsaw days), counts per status, total sum of the found orders, 50 per page.
 - "Скачать CSV": the filtered orders, one row per order line (for accounting / a spreadsheet). Customer-entered text is protected against spreadsheet formula injection.
 - Build no longer warns about tracing the whole project (photo storage paths marked as runtime-only).
-- e2e: 24 scenarios.
+- Order page: history (status changes with time) and internal manager notes (tracking number, agreements; the customer never sees them). Saving the same status again no longer counts as a change; the payment date is kept when an order is marked paid again.
+- Packing slip "Лист комплектации" (Polish, no prices, checkboxes, number of pieces and goods weight) for printing; the admin menu is hidden when printing.
+- Fixed: account and checkout pages logged a "new Date() while prerendering" error on every visit (session expiry is now checked in the database).
+- e2e: 25 scenarios.

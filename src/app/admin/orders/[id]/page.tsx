@@ -2,7 +2,7 @@ import { eq } from "drizzle-orm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { setOrderStatus } from "../../actions";
+import { addOrderNote, setOrderStatus } from "../../actions";
 import { db } from "@/db";
 import * as s from "@/db/schema";
 import { MAIL_KIND_LABELS, MAIL_STATUS_LABELS, ORDER_STATUS_LABELS } from "@/lib/admin/labels";
@@ -20,7 +20,10 @@ async function Order({ params }: PageProps<"/admin/orders/[id]">) {
   return (
     <div className="space-y-4">
       <Link href="/admin/orders" className="text-sm text-zinc-500 underline">← Все заказы</Link>
-      <h1 className="text-xl font-semibold">Заказ <span className="font-mono">{o.number}</span></h1>
+      <div className="flex flex-wrap items-baseline justify-between gap-2">
+        <h1 className="text-xl font-semibold">Заказ <span className="font-mono">{o.number}</span></h1>
+        <Link href={`/admin/orders/${o.id}/slip`} className="text-sm text-blue-700 underline">Лист комплектации (печать)</Link>
+      </div>
       <div className="grid gap-4 md:grid-cols-3">
         <section className="rounded border border-zinc-200 bg-white p-4 text-sm">
           <h2 className="mb-2 font-semibold">Клиент</h2>
@@ -49,6 +52,7 @@ async function Order({ params }: PageProps<"/admin/orders/[id]">) {
           <p className="mt-2 text-zinc-500">Оплата: {o.paymentProvider}{o.paidAt ? `, оплачен ${o.paidAt.toLocaleString("ru-RU")}` : ", не подключена"}</p>
         </section>
       </div>
+      <History orderId={o.id} createdAt={o.createdAt} />
       <Mails orderId={o.id} />
       <table className="w-full rounded border border-zinc-200 bg-white text-sm">
         <thead className="bg-zinc-100 text-left text-xs uppercase text-zinc-500"><tr><th className="p-2">SKU</th><th className="p-2">Товар</th><th className="p-2 text-right">Цена</th><th className="p-2 text-right">Кол-во</th></tr></thead>
@@ -81,6 +85,34 @@ async function Mails({ orderId }: { orderId: number }) {
           </li>
         ))}
       </ul>
+    </section>
+  );
+}
+
+const fmt = (d: Date) => d.toLocaleString("ru-RU", { timeZone: "Europe/Warsaw", dateStyle: "short", timeStyle: "short" });
+
+async function History({ orderId, createdAt }: { orderId: number; createdAt: Date }) {
+  const events = await db.select().from(s.orderEvents).where(eq(s.orderEvents.orderId, orderId)).orderBy(s.orderEvents.createdAt, s.orderEvents.id);
+  return (
+    <section className="rounded border border-zinc-200 bg-white p-4 text-sm" data-testid="order-history">
+      <h2 className="mb-2 font-semibold">История и заметки</h2>
+      <ul className="space-y-1">
+        <li><span className="text-zinc-500">{fmt(createdAt)}</span> · заказ оформлен</li>
+        {events.map((e) => (
+          <li key={e.id}>
+            <span className="text-zinc-500">{fmt(e.createdAt)}</span> ·{" "}
+            {e.kind === "status"
+              ? <>статус: {e.fromStatus ? ORDER_STATUS_LABELS[e.fromStatus] : "—"} → <b>{e.toStatus ? ORDER_STATUS_LABELS[e.toStatus] : "—"}</b></>
+              : <span className="whitespace-pre-wrap">заметка: {e.note}</span>}
+          </li>
+        ))}
+      </ul>
+      <form action={addOrderNote} className="mt-3 flex flex-col gap-2 sm:flex-row">
+        <input type="hidden" name="id" value={orderId} />
+        <label className="sr-only" htmlFor="order-note">Заметка</label>
+        <textarea id="order-note" name="note" required maxLength={2000} rows={2} placeholder="Внутренняя заметка (покупатель её не видит): трек-номер, договорённости…" className="flex-1 rounded border border-zinc-300 px-2 py-1" />
+        <button className="self-start rounded bg-zinc-900 px-3 py-1.5 text-white">Добавить</button>
+      </form>
     </section>
   );
 }
