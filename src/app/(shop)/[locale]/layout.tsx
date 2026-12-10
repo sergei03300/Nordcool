@@ -61,6 +61,7 @@ export default async function ShopLayout({ children }: LayoutProps<"/[locale]">)
               <nav className="flex items-center gap-1 text-sm">
                 <Link href={`/${locale}/c`} className="rounded-md px-3 py-2 hover:bg-white/10">{t.nav.catalog}</Link>
                 <Link href={`/${locale}/models`} className="rounded-md px-3 py-2 hover:bg-white/10">{t.nav.models}</Link>
+                <Link href={`/${locale}/blog`} className="rounded-md px-3 py-2 hover:bg-white/10">{t.nav.blog}</Link>
                 <CartBadge href={`/${locale}/cart`} label={t.nav.cart} />
               </nav>
               <Suspense fallback={null}>

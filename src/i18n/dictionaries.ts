@@ -2,7 +2,8 @@ import type { ShopLocale } from "./config";
 
 const ru = {
   brandTagline: "Запчасти для рефрижераторов Thermo King и Carrier Transicold",
-  nav: { catalog: "Каталог", models: "Подбор по технике", cart: "Корзина", search: "Поиск" },
+  nav: { catalog: "Каталог", models: "Подбор по технике", cart: "Корзина", search: "Поиск", blog: "Статьи" },
+  blog: { title: "Статьи и советы", empty: "Статей пока нет.", products: "Запчасти из статьи", related: "Статьи", readMore: "Читать" },
   search: {
     placeholder: "OEM-номер, артикул или название",
     button: "Найти",
@@ -104,7 +105,8 @@ type Dict = typeof ru;
 
 const pl: Dict = {
   brandTagline: "Części do agregatów chłodniczych Thermo King i Carrier Transicold",
-  nav: { catalog: "Katalog", models: "Dobór do agregatu", cart: "Koszyk", search: "Szukaj" },
+  nav: { catalog: "Katalog", models: "Dobór do agregatu", cart: "Koszyk", search: "Szukaj", blog: "Porady" },
+  blog: { title: "Porady i artykuły", empty: "Nie ma jeszcze artykułów.", products: "Części z artykułu", related: "Artykuły", readMore: "Czytaj" },
   search: {
     placeholder: "Numer OEM, indeks lub nazwa",
     button: "Szukaj",

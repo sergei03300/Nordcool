@@ -15,6 +15,13 @@
       "when": 1796928214771,
       "tag": "0001_product_landed_cost",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796934776937,
+      "tag": "0002_article_products",
+      "breakpoints": true
     }
   ]
 }

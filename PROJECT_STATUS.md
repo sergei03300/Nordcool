@@ -25,7 +25,7 @@ Brand name and domain: not chosen yet.
 
 ## Next steps
 1. ~~Catalog import with validation report~~ (done 2026-12-10, see below).
-2. ~~Admin panel (protected) for products, prices, relations, compatibility~~ (done 2026-12-10, see below). Orders, categories, models and CSV export added too. Later: articles, photo upload.
+2. ~~Admin panel (protected) for products, prices, relations, compatibility~~ (done 2026-12-10, see below). Orders, categories, models, CSV export and articles added too. Later: photo upload.
 3. ~~Design system and storefront pages~~ (done 2026-12-10, see below). Later: real photos, filters by specs, customer accounts.
 4. Przelewy24 and InPost sandbox integrations: POSTPONED by the owner (2026-12-10), will be connected later.
 5. ~~SEO~~ (done 2026-12-10, see below).
@@ -105,3 +105,11 @@ Brand name and domain: not chosen yet.
 - /admin/categories: create/edit ru+pl names, SEO descriptions, slug, order, visibility; delete only when empty.
 - /admin/models: create/edit make, model, series, years; merge a duplicate into another model (moves compatibility); delete with confirmation.
 - /admin/export: whole catalog as CSV in the import format (+ landed_cost_pln). Export -> edit -> `npm run catalog:import` round-trips (validated: 0 errors).
+
+## Articles / blog (2026-12-10)
+- Table article_products (migration drizzle/0002_article_products.sql) links articles to products.
+- Admin /admin/articles: list, create/edit ru+pl (title, slug, excerpt, Markdown body, SEO), status (active = published), publish date, cover URL, linked products by SKU; delete.
+- Shop: /{locale}/blog list, /{locale}/blog/[slug] with linked parts; product pages show an "Articles" block. An article appears only in languages it has text in.
+- Markdown is parsed into a tree (src/lib/markdown.ts), no raw HTML; links only http(s) or site-relative.
+- SEO: sitemap entries, canonical/hreflang per available language, Article JSON-LD.
+- `npm run demo:enrich` adds one demo article (pl, ru) linked to 8 consumables.

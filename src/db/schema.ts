@@ -208,6 +208,21 @@ export const articleTranslations = pgTable(
   ],
 );
 
+// Products mentioned in an article: shown under the article and as "Articles" on the product page.
+export const articleProducts = pgTable(
+  "article_products",
+  {
+    articleId: integer("article_id")
+      .notNull()
+      .references(() => articles.id, { onDelete: "cascade" }),
+    productId: integer("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    sortOrder: integer("sort_order").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.articleId, t.productId] }), index("article_products_product_idx").on(t.productId)],
+);
+
 // ---------- Orders ----------
 
 export const orders = pgTable(

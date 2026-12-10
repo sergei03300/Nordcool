@@ -16,13 +16,17 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }));
   const each = (path: string) => Object.fromEntries(SHOP_LOCALES.map((l) => [l, `/${l}${path}`]));
 
-  const [categories, models, products] = await Promise.all([
+  const [categories, models, products, articles] = await Promise.all([
     db.execute(sql`select slug from categories where is_active`),
     db.execute(sql`select id from equipment_models`),
     db.execute(sql`
       select p.updated_at as "updatedAt", jsonb_object_agg(t.locale, t.slug) as slugs
       from products p join product_translations t on t.product_id = p.id
       where p.status = 'active' group by p.id order by p.id`),
+    db.execute(sql`
+      select coalesce(a.published_at, a.created_at) as "date", jsonb_object_agg(t.locale, t.slug) as slugs
+      from articles a join article_translations t on t.article_id = a.id
+      where a.status = 'active' and (a.published_at is null or a.published_at <= now()) group by a.id`),
   ]);
 
   return [
@@ -36,6 +40,12 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       // A locale without its own translation shows the Russian text under the Russian slug.
       const paths = Object.fromEntries(SHOP_LOCALES.map((l) => [l, `/${l}/p/${encodeURIComponent(slugs[l] ?? slugs.ru ?? Object.values(slugs)[0])}`]));
       return entry(paths, p.updatedAt as Date, 0.6);
+    }),
+    ...entry(each("/blog"), undefined, 0.6),
+    ...articles.rows.flatMap((a) => {
+      // Articles exist only in the languages they were written in.
+      const slugs = a.slugs as Record<string, string>;
+      return entry(Object.fromEntries(Object.entries(slugs).map(([l, s]) => [l, `/${l}/blog/${s}`])), a.date as Date, 0.5);
     }),
     ...LEGAL_PAGES.flatMap((page) => entry(each(`/legal/${page}`), undefined, 0.2)),
   ];

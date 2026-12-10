@@ -5,6 +5,8 @@ import { Suspense } from "react";
 import { AddToCart } from "@/components/shop/cart-widgets";
 import { PartImage, ProductGrid } from "@/components/shop/product-card";
 import type { ShopLocale } from "@/i18n/config";
+import { ArticleList } from "@/components/shop/article-list";
+import { articlesForProduct } from "@/lib/articles";
 import { findProductSlugBySkuSuffix, getProductBySlug } from "@/lib/shop/catalog";
 import { localeAlternates } from "@/lib/site";
 import { formatPln, netFromGross } from "@/lib/shop/format";
@@ -48,6 +50,7 @@ async function Product({ params }: PageProps<"/[locale]/p/[slug]">) {
   // A slug from the other language (e.g. after switching language) -> this language's address.
   if (p.slug && p.slug !== slug) permanentRedirect(`/${locale}/p/${encodeURIComponent(p.slug)}`);
 
+  const articles = await articlesForProduct(locale, p.id);
   const dims = [p.lengthMm, p.widthMm, p.heightMm].every(Boolean) ? `${p.lengthMm}×${p.widthMm}×${p.heightMm} mm` : null;
   const jsonLd = {
     "@context": "https://schema.org",
@@ -138,6 +141,12 @@ async function Product({ params }: PageProps<"/[locale]/p/[slug]">) {
             <ProductGrid items={items as typeof analogs} locale={locale} t={t} />
           </section>
         ) : null,
+      )}
+      {articles.length > 0 && (
+        <section>
+          <h2 className="mb-4 text-lg font-semibold">{t.blog.related}</h2>
+          <ArticleList items={articles} locale={locale} readMore={t.blog.readMore} />
+        </section>
       )}
     </div>
   );

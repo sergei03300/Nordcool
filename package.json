@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx src/lib/pricing.test.ts && tsx src/lib/catalog.test.ts && tsx src/lib/admin-auth.test.ts && tsx src/lib/shop/orders.test.ts",
+    "test": "tsx src/lib/pricing.test.ts && tsx src/lib/catalog.test.ts && tsx src/lib/admin-auth.test.ts && tsx src/lib/shop/orders.test.ts && tsx src/lib/markdown.test.ts",
     "catalog:validate": "tsx scripts/validate-catalog.ts",
     "catalog:import": "tsx scripts/import-catalog.ts",
     "demo:enrich": "tsx scripts/demo-enrich.ts"

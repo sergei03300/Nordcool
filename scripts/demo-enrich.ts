@@ -4,6 +4,7 @@
 // - PL translations for every product
 // - analog relations (same component, shared equipment model) and accessories (consumables for the same models)
 // - status "active" for every product, so the shop shows them
+// - one demo article (ru, pl) linked to service consumables
 // Run: npm run demo:enrich
 import "dotenv/config";
 import { sql } from "drizzle-orm";
@@ -96,6 +97,26 @@ async function main() {
       }
     }
     await tx.execute(sql`update products set status = 'active', updated_at = now()`);
+
+    // Demo article: replaced on every run (found by its Polish slug).
+    await tx.execute(sql`delete from articles where id in (select article_id from article_translations where slug = 'demo-przeglad-agregatu-checklista')`);
+    const [{ id: articleId }] = (await tx.execute(sql`insert into articles (status, published_at) values ('active', now()) returning id`)).rows as { id: number }[];
+    const bodyPl = [
+      "## Kiedy robić przegląd", "Przegląd agregatu warto zrobić co 1500–2000 motogodzin lub przed sezonem letnim. **To demonstracyjny tekst** pokazujący, jak artykuł łączy się z katalogiem.",
+      "", "## Co wymienić", "- filtry paliwa, oleju i powietrza", "- paski napędowe", "- osuszacz w układzie chłodniczym",
+      "", "Części do przeglądu znajdziesz w kategorii [Materiały eksploatacyjne](/pl/c/service-consumables) albo poniżej.",
+    ].join("\n");
+    const bodyRu = [
+      "## Когда делать ТО", "ТО агрегата стоит делать каждые 1500–2000 моточасов или перед летним сезоном. **Это демо-текст**, он показывает, как статья связана с каталогом.",
+      "", "## Что менять", "- топливный, масляный и воздушный фильтры", "- приводные ремни", "- осушитель в холодильном контуре",
+      "", "Запчасти для ТО есть в категории [Расходники для ТО](/ru/c/service-consumables) и ниже.",
+    ].join("\n");
+    await tx.execute(sql`insert into article_translations (article_id, locale, slug, title, excerpt, body_md) values
+      (${articleId}, 'pl', 'demo-przeglad-agregatu-checklista', 'Przegląd agregatu chłodniczego: lista części', 'Co wymienić podczas przeglądu agregatu Thermo King lub Carrier. Artykuł demonstracyjny.', ${bodyPl}),
+      (${articleId}, 'ru', 'demo-to-agregata-spisok', 'ТО рефрижераторного агрегата: список запчастей', 'Что менять при ТО агрегата Thermo King или Carrier. Демо-статья.', ${bodyRu})`);
+    for (const [i, p] of consumables.slice(0, 8).entries()) {
+      await tx.execute(sql`insert into article_products (article_id, product_id, sort_order) values (${articleId}, ${p.id}, ${i})`);
+    }
   });
 
   const n = async (q: string) => (await db.execute(sql.raw(q))).rows[0].n;
