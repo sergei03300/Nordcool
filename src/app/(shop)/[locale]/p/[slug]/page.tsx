@@ -5,7 +5,8 @@ import { Suspense } from "react";
 import { AddToCart } from "@/components/shop/cart-widgets";
 import { PartImage, ProductGrid } from "@/components/shop/product-card";
 import type { ShopLocale } from "@/i18n/config";
-import { getProductBySlug } from "@/lib/shop/catalog";
+import { findProductSlugBySkuSuffix, getProductBySlug } from "@/lib/shop/catalog";
+import { localeAlternates } from "@/lib/site";
 import { formatPln, netFromGross } from "@/lib/shop/format";
 import { shopLocale } from "@/lib/shop/locale";
 
@@ -17,7 +18,11 @@ export async function generateMetadata({ params }: PageProps<"/[locale]/p/[slug]
   return {
     title: p.seoTitle || p.name,
     description: p.seoDescription || p.shortDescription || undefined,
-    alternates: { languages: Object.fromEntries(Object.entries(p.slugs ?? {}).map(([l, s]) => [l, `/${l}/p/${s}`])) },
+    alternates: localeAlternates(locale, (l) => {
+      const s = p.slugs?.[l] ?? p.slugs?.ru;
+      return s ? `/p/${encodeURIComponent(s)}` : null;
+    }),
+    openGraph: { title: p.name, description: p.shortDescription ?? undefined, images: p.images?.length ? p.images : undefined, type: "website" },
   };
 }
 
@@ -33,7 +38,12 @@ async function Product({ params }: PageProps<"/[locale]/p/[slug]">) {
   const { locale, t } = await shopLocale();
   const slug = decodeURIComponent((await params).slug);
   const data = await getProductBySlug(locale, slug);
-  if (!data) notFound();
+  if (!data) {
+    // The name part of a slug may change in the admin; the SKU at the end stays. Old links redirect.
+    const current = await findProductSlugBySkuSuffix(locale, slug);
+    if (current) permanentRedirect(`/${locale}/p/${encodeURIComponent(current)}`);
+    notFound();
+  }
   const { product: p, oem, interchange, models, analogs, accessories, kit, replaces } = data;
   // A slug from the other language (e.g. after switching language) -> this language's address.
   if (p.slug && p.slug !== slug) permanentRedirect(`/${locale}/p/${encodeURIComponent(p.slug)}`);

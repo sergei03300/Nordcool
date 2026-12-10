@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { localeAlternates } from "@/lib/site";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -6,6 +8,15 @@ import { Pager } from "@/components/shop/pager";
 import { ProductGrid } from "@/components/shop/product-card";
 import { getModel, listCategories, listProducts } from "@/lib/shop/catalog";
 import { one, shopLocale } from "@/lib/shop/locale";
+
+export async function generateMetadata({ params }: PageProps<"/[locale]/models/[id]">): Promise<Metadata> {
+  const { locale, t } = await shopLocale();
+  const id = Number((await params).id);
+  const model = Number.isInteger(id) ? await getModel(id) : null;
+  if (!model) return {};
+  const title = `${t.model.title} ${model.make} ${model.modelName}`;
+  return { title, description: `${title}. ${t.home.heroText}`, alternates: localeAlternates(locale, () => `/models/${id}`) };
+}
 
 export default function ModelPage(props: PageProps<"/[locale]/models/[id]">) {
   return (

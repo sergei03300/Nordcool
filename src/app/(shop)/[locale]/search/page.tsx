@@ -1,8 +1,11 @@
+import type { Metadata } from "next";
 import { Suspense } from "react";
 import { GridSkeleton } from "@/components/shop/loading";
 import { ProductGrid } from "@/components/shop/product-card";
 import { searchProducts } from "@/lib/shop/catalog";
 import { one, shopLocale } from "@/lib/shop/locale";
+
+export const metadata: Metadata = { robots: { index: false, follow: true } };
 
 export default function SearchPage(props: PageProps<"/[locale]/search">) {
   return (

@@ -174,3 +174,13 @@ export async function getCartProducts(locale: ShopLocale, ids: number[]) {
   return rows<ProductCard>(sql`select ${cardColumns()} from products p ${cardJoins(locale)}
     where p.status = 'active' and p.id = any(${`{${clean.join(",")}}`}::int[])`);
 }
+
+/** Current slug of an active product whose SKU ends an old slug, e.g. "old-name-nc-0001" -> NC-0001. */
+export async function findProductSlugBySkuSuffix(locale: ShopLocale, slug: string): Promise<string | null> {
+  const m = slug.toLowerCase().match(/-([a-z]+-\d+)$/);
+  if (!m) return null;
+  const [row] = await rows<{ slug: string }>(sql`
+    select coalesce(tl.slug, tr.slug) as slug from products p ${cardJoins(locale)}
+    where p.status = 'active' and lower(p.sku) = ${m[1]} limit 1`);
+  return row?.slug ?? null;
+}

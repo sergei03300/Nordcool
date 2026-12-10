@@ -83,7 +83,8 @@ const ru = {
     subtotal: "Товары",
     deliveryCost: "Доставка",
     total: "К оплате",
-    submit: "Подтвердить заказ",
+    submit: "Заказ с обязанностью оплаты",
+    accept: "Я принимаю {terms} и {privacy}",
     terms: "Оплата через Przelewy24 будет подключена позже. Сейчас заказ сохраняется без оплаты.",
     required: "Заполните обязательные поля",
   },
@@ -95,6 +96,8 @@ const ru = {
     paymentSoon: "Ссылку на оплату пришлём, когда подключим Przelewy24.",
   },
   footer: { demo: "Демо-версия магазина.", lang: "Язык" },
+  legal: { terms: "Правила магазина", privacy: "Конфиденциальность", returns: "Возвраты", cookies: "Cookies" },
+  cookie: { text: "Мы сохраняем в браузере только то, что нужно для работы магазина (корзина).", more: "Подробнее", ok: "Понятно" },
 };
 
 type Dict = typeof ru;
@@ -182,7 +185,8 @@ const pl: Dict = {
     subtotal: "Produkty",
     deliveryCost: "Dostawa",
     total: "Do zapłaty",
-    submit: "Potwierdzam zamówienie",
+    submit: "Zamówienie z obowiązkiem zapłaty",
+    accept: "Akceptuję {terms} i {privacy}",
     terms: "Płatność Przelewy24 zostanie podłączona później. Teraz zamówienie zapisuje się bez płatności.",
     required: "Uzupełnij wymagane pola",
   },
@@ -194,6 +198,8 @@ const pl: Dict = {
     paymentSoon: "Link do płatności wyślemy po podłączeniu Przelewy24.",
   },
   footer: { demo: "Wersja demonstracyjna sklepu.", lang: "Język" },
+  legal: { terms: "Regulamin", privacy: "Prywatność", returns: "Zwroty", cookies: "Cookies" },
+  cookie: { text: "Zapisujemy w przeglądarce tylko to, co jest potrzebne do działania sklepu (koszyk).", more: "Więcej", ok: "Rozumiem" },
 };
 
 const dictionaries: Record<ShopLocale, Dict> = { ru, pl };

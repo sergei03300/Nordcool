@@ -27,9 +27,9 @@ Brand name and domain: not chosen yet.
 1. ~~Catalog import with validation report~~ (done 2026-12-10, see below).
 2. ~~Admin panel (protected) for products, prices, relations, compatibility~~ (done 2026-12-10, see below). Later: orders, articles, CSV export.
 3. ~~Design system and storefront pages~~ (done 2026-12-10, see below). Later: real photos, filters by specs, customer accounts.
-4. Przelewy24 and InPost sandbox integrations.
-5. SEO: metadata, sitemap, hreflang, Product schema.org, redirects.
-6. Legal pages (regulamin, RODO privacy policy, returns, cookie consent).
+4. Przelewy24 and InPost sandbox integrations: POSTPONED by the owner (2026-12-10), will be connected later.
+5. ~~SEO~~ (done 2026-12-10, see below).
+6. ~~Legal pages~~ drafts done 2026-12-10; need seller details and a lawyer's review before launch.
 
 ## Local setup
 - PostgreSQL 16 running locally; DB `parts_shop`, user `parts` (dev password only in .env, not committed).
@@ -80,3 +80,12 @@ Brand name and domain: not chosen yet.
 - Admin: /admin/orders list and detail with status change; product edit links to the shop card.
 - Whole site is noindex while the catalog is a demo (remove robots in the shop layout at launch).
 - Demo data note: the import creates "SLXi"/"SL" models under both makes (from the source sheet); fix with the real catalog.
+
+## SEO and legal (steps 5-6, 2026-12-10)
+- Settings in .env (see .env.example): NEXT_PUBLIC_SITE_URL (domain), SITE_INDEXABLE (false = noindex everywhere + robots.txt disallow; set true at launch), COMPANY_* seller details.
+- src/app/sitemap.ts: every shop URL in both languages with hreflang (read from DB per request). src/app/robots.ts.
+- Every shop page has canonical + hreflang (pl, ru, x-default=pl) via localeAlternates() in src/lib/site.ts. Filtered/paged category lists are noindex,follow; search, cart, checkout and order pages are noindex.
+- Product pages: schema.org Product JSON-LD, Open Graph. Old product slugs redirect by the SKU at the end of the slug (name part can change in admin).
+- Legal pages /{locale}/legal/{terms|privacy|returns|cookies}: DRAFT texts in src/content/legal-pl.ts (binding) and legal-ru.ts (translation). Seller fields come from COMPANY_*; empty ones are highlighted. Marked [DO UZUPEŁNIENIA] where the owner must decide (payment, delivery times, B2B warranty).
+- Checkout requires accepting the terms and privacy policy; button text "Zamówienie z obowiązkiem zapłaty" (Polish consumer law).
+- Cookie notice: only necessary storage (cart in localStorage), so it is an information notice. Replace with opt-in consent when analytics/marketing is added.

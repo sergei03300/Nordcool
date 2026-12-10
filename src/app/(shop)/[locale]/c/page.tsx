@@ -1,7 +1,14 @@
+import type { Metadata } from "next";
+import { localeAlternates } from "@/lib/site";
 import Link from "next/link";
 import { Suspense } from "react";
 import { listCategories } from "@/lib/shop/catalog";
 import { shopLocale } from "@/lib/shop/locale";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale, t } = await shopLocale();
+  return { title: t.catalog.title, alternates: localeAlternates(locale, () => "/c") };
+}
 
 export default async function CatalogPage() {
   const { t } = await shopLocale();

@@ -7,9 +7,12 @@ import { Suspense } from "react";
 import "../../globals.css";
 import { CartProvider } from "@/components/shop/cart-context";
 import { CartBadge } from "@/components/shop/cart-widgets";
+import { CookieNotice } from "@/components/shop/cookie-notice";
 import { LangSwitch } from "@/components/shop/lang-switch";
 import { isShopLocale, SHOP_LOCALES } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
+import { LEGAL_PAGES } from "@/lib/legal";
+import { SITE_INDEXABLE, SITE_URL } from "@/lib/site";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin", "latin-ext", "cyrillic"] });
 
@@ -22,10 +25,12 @@ export async function generateMetadata(): Promise<Metadata> {
   if (!isShopLocale(locale)) return {};
   const t = getDictionary(locale);
   return {
+    metadataBase: new URL(SITE_URL),
     title: { default: `Nordcool — ${t.brandTagline}`, template: "%s | Nordcool" },
     description: t.home.heroText,
-    // The store is a demo until the real catalog is loaded.
-    robots: { index: false, follow: false },
+    openGraph: { siteName: "Nordcool", locale: locale === "pl" ? "pl_PL" : "ru_RU", type: "website" },
+    // Off until SITE_INDEXABLE=true (the catalog is a demo for now).
+    robots: SITE_INDEXABLE ? { index: true, follow: true } : { index: false, follow: false },
   };
 }
 
@@ -68,9 +73,13 @@ export default async function ShopLayout({ children }: LayoutProps<"/[locale]">)
           <footer className="border-t border-zinc-200 bg-zinc-50">
             <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-4 px-4 py-6 text-xs text-zinc-500">
               <span>© Nordcool · {t.brandTagline}</span>
+              <nav className="flex flex-wrap gap-4">
+                {LEGAL_PAGES.map((page) => <Link key={page} href={`/${locale}/legal/${page}`} className="hover:text-zinc-900">{t.legal[page]}</Link>)}
+              </nav>
               <span>{t.footer.demo}</span>
             </div>
           </footer>
+          <CookieNotice text={t.cookie.text} more={t.cookie.more} ok={t.cookie.ok} href={`/${locale}/legal/cookies`} />
         </CartProvider>
       </body>
     </html>

@@ -24,6 +24,7 @@ export interface CheckoutInput {
   street: string;
   postcode: string;
   city: string;
+  acceptTerms?: string;
 }
 
 export type CheckoutResult = { ok: true; number: string } | { ok: false; fields: string[]; message?: string };
@@ -33,6 +34,7 @@ export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> 
   const locale: ShopLocale = isShopLocale(input.locale) ? input.locale : "pl";
   const v = (k: keyof CheckoutInput) => String(input[k] ?? "").trim().slice(0, 200);
   const fields: string[] = [];
+  if (input.acceptTerms !== "yes") fields.push("acceptTerms");
   if (!v("fullName")) fields.push("fullName");
   if (!EMAIL_RE.test(v("email"))) fields.push("email");
   if (v("phone").replace(/\D/g, "").length < 9) fields.push("phone");

@@ -101,6 +101,15 @@ export function CheckoutForm({ locale, t }: { locale: ShopLocale; t: Dictionary 
         <div className="flex justify-between"><span>{t.checkout.subtotal}</span><span>{formatPln(locale, totals.subtotalPln)}</span></div>
         <div className="flex justify-between"><span>{t.checkout.deliveryCost}</span><span>{formatPln(locale, totals.deliveryPln)}</span></div>
         <div className="flex justify-between border-t pt-3 text-lg font-semibold"><span>{t.checkout.total}</span><span>{formatPln(locale, totals.totalPln)}</span></div>
+        <label className={`flex gap-2 text-xs ${bad.includes("acceptTerms") ? "text-red-700" : "text-zinc-600"}`}>
+          <input type="checkbox" name="acceptTerms" value="yes" className="mt-0.5" />
+          <span>
+            {t.checkout.accept.split(/(\{terms\}|\{privacy\})/).map((part, i) =>
+              part === "{terms}" ? <a key={i} href={`/${locale}/legal/terms`} target="_blank" className="underline">{t.legal.terms}</a>
+              : part === "{privacy}" ? <a key={i} href={`/${locale}/legal/privacy`} target="_blank" className="underline">{t.legal.privacy}</a>
+              : <span key={i}>{part}</span>)}
+          </span>
+        </label>
         {error && <p className="text-red-700">{error}</p>}
         <button disabled={pending} className="w-full rounded-md bg-brand-600 py-3 font-medium text-white hover:bg-brand-700 disabled:opacity-50">{pending ? "…" : t.checkout.submit}</button>
         <p className="text-xs text-zinc-500">{t.checkout.terms}</p>

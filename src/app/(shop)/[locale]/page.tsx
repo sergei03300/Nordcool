@@ -1,8 +1,15 @@
+import type { Metadata } from "next";
+import { localeAlternates } from "@/lib/site";
 import Link from "next/link";
 import { Suspense } from "react";
 import { GridSkeleton } from "@/components/shop/loading";
 import { listCategories, listModels } from "@/lib/shop/catalog";
 import { shopLocale } from "@/lib/shop/locale";
+
+export async function generateMetadata(): Promise<Metadata> {
+  const { locale } = await shopLocale();
+  return { alternates: localeAlternates(locale, () => "") };
+}
 
 export default async function HomePage() {
   const { locale, t } = await shopLocale();

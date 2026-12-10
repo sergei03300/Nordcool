@@ -1,3 +1,5 @@
+import type { Metadata } from "next";
+import { localeAlternates } from "@/lib/site";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
@@ -6,6 +8,22 @@ import { Pager } from "@/components/shop/pager";
 import { ProductGrid } from "@/components/shop/product-card";
 import { listCategories, listModels, listProducts } from "@/lib/shop/catalog";
 import { one, shopLocale } from "@/lib/shop/locale";
+
+export async function generateMetadata({ params, searchParams }: PageProps<"/[locale]/c/[slug]">): Promise<Metadata> {
+  const { locale, t } = await shopLocale();
+  const { slug } = await params;
+  const sp = await searchParams;
+  const category = (await listCategories(locale)).find((c) => c.slug === slug);
+  if (!category) return {};
+  // Filtered and paged lists point their canonical to the plain category page.
+  const filtered = Boolean(one(sp.model) || (Number(one(sp.page)) || 1) > 1);
+  return {
+    title: category.name,
+    description: category.description ?? `${category.name}: ${category.count} ${t.catalog.products}. ${t.home.heroText}`,
+    alternates: localeAlternates(locale, () => `/c/${slug}`),
+    ...(filtered ? { robots: { index: false, follow: true } } : {}),
+  };
+}
 
 export default function CategoryPage(props: PageProps<"/[locale]/c/[slug]">) {
   return (
