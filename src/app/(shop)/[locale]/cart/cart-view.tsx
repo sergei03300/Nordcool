@@ -44,7 +44,7 @@ export function CartView({ locale, t }: { locale: ShopLocale; t: Dictionary }) {
                 />
               )}
               <div className="w-28 text-right font-medium">{p ? formatPln(locale, groszToPln(plnToGrosz(p.priceGrossPln) * l.qty)) : "—"}</div>
-              <button onClick={() => remove(l.id)} className="text-sm text-zinc-400 hover:text-red-700" aria-label={t.cart.remove}>✕</button>
+              <button onClick={() => remove(l.id)} className="text-sm text-zinc-500 hover:text-red-700" aria-label={t.cart.remove}>✕</button>
             </li>
           );
         })}

@@ -30,7 +30,7 @@ async function Results({ searchParams }: PageProps<"/[locale]/search">) {
         </section>
       )}
       {other.length > 0 && <ProductGrid items={other} locale={locale} t={t} />}
-      <p className="text-xs text-zinc-400">{t.search.hint}</p>
+      <p className="text-xs text-zinc-500">{t.search.hint}</p>
     </div>
   );
 }

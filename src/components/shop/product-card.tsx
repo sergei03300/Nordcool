@@ -20,13 +20,13 @@ export function PartImage({ src, alt, className = "" }: { src: string | null; al
 export function ProductCardView({ p, locale, t }: { p: Card; locale: ShopLocale; t: Dictionary }) {
   const href = `/${locale}/p/${p.slug}`;
   return (
-    <div className="flex flex-col rounded-lg border border-zinc-200 bg-white p-3 transition hover:border-brand-600 hover:shadow-sm">
+    <div className="flex min-w-0 flex-col rounded-lg border border-zinc-200 bg-white p-3 transition hover:border-brand-600 hover:shadow-sm">
       <Link href={href} className="block">
-        <PartImage src={p.image} alt={p.name} className="mb-3 aspect-[4/3] w-full rounded" />
+        <PartImage src={p.image} alt="" className="mb-3 aspect-[4/3] w-full rounded" />
         <div className="line-clamp-2 min-h-10 text-sm font-medium text-zinc-900">{p.name}</div>
       </Link>
       <div className="mt-1 font-mono text-xs text-zinc-500">{p.oem ? `OEM ${p.oem}` : p.sku}</div>
-      <div className="mt-auto flex items-end justify-between gap-2 pt-3">
+      <div className="mt-auto flex flex-wrap items-end justify-between gap-2 pt-3">
         <div>
           <div className="text-lg font-semibold">{formatPln(locale, p.priceGrossPln)}</div>
           <div className={`text-xs ${p.stockQty > 0 ? "text-emerald-700" : "text-amber-700"}`}>

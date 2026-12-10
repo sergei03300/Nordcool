@@ -73,7 +73,7 @@ async function Category({ params, searchParams }: PageProps<"/[locale]/c/[slug]"
             {categories.map((c) => (
               <li key={c.id}>
                 <Link href={`/${locale}/c/${c.slug}`} className={c.slug === slug ? "font-medium text-brand-700" : "text-zinc-600 hover:text-brand-700"}>
-                  {c.name} <span className="text-zinc-400">({c.count})</span>
+                  {c.name} <span className="text-zinc-500">({c.count})</span>
                 </Link>
               </li>
             ))}
@@ -86,7 +86,7 @@ async function Category({ params, searchParams }: PageProps<"/[locale]/c/[slug]"
             {assemblies.filter((a) => a.count > 0).map((a) => (
               <li key={a.id}>
                 <Link href={href({ model: modelId, assembly: a.slug })} className={asm === a.slug ? "font-medium text-brand-700" : "text-zinc-600 hover:text-brand-700"}>
-                  {a.name} <span className="text-zinc-400">({a.count})</span>
+                  {a.name} <span className="text-zinc-500">({a.count})</span>
                 </Link>
               </li>
             ))}

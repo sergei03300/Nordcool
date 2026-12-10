@@ -34,7 +34,7 @@ async function Models() {
               <li key={m.id}>
                 <Link href={`/${locale}/models/${m.id}`} className="flex justify-between px-4 py-3 hover:bg-zinc-50">
                   <span>{m.modelName}</span>
-                  <span className="text-sm text-zinc-400">{m.count} {t.catalog.products}</span>
+                  <span className="text-sm text-zinc-500">{m.count} {t.catalog.products}</span>
                 </Link>
               </li>
             ))}

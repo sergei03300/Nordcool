@@ -29,10 +29,11 @@ export function SpecFilters({ facets, specs, locale, t, href }: {
                   href={href(toggleSpec(specs, f.code, v.value))}
                   rel="nofollow"
                   aria-current={v.selected || undefined}
-                  className={`flex items-center gap-2 ${v.count === 0 && !v.selected ? "pointer-events-none text-zinc-300" : v.selected ? "font-medium text-brand-700" : "text-zinc-600 hover:text-brand-700"}`}
+                  aria-disabled={(v.count === 0 && !v.selected) || undefined}
+                  className={`flex items-center gap-2 ${v.count === 0 && !v.selected ? "pointer-events-none text-zinc-500 line-through" : v.selected ? "font-medium text-brand-700" : "text-zinc-600 hover:text-brand-700"}`}
                 >
                   <span className={`inline-block h-3.5 w-3.5 shrink-0 rounded-sm border ${v.selected ? "border-brand-600 bg-brand-600" : "border-zinc-400"}`} aria-hidden />
-                  {displayValue(v.value, f.unit, locale)} <span className="text-zinc-400">({v.count})</span>
+                  {displayValue(v.value, f.unit, locale)} <span className="text-zinc-500">({v.count})</span>
                 </Link>
               </li>
             ))}

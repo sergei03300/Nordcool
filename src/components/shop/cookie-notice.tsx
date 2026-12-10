@@ -13,7 +13,7 @@ export function CookieNotice({ text, more, ok, href }: { text: string; more: str
   useEffect(() => setShow(!localStorage.getItem(KEY)), []);
   if (!show) return null;
   return (
-    <div role="dialog" aria-live="polite" className="fixed inset-x-3 bottom-3 z-50 mx-auto flex max-w-3xl flex-wrap items-center gap-3 rounded-lg bg-zinc-900 p-4 text-sm text-white shadow-lg">
+    <div role="dialog" aria-label="Cookies" aria-live="polite" className="fixed inset-x-3 bottom-3 z-50 mx-auto flex max-w-3xl flex-wrap items-center gap-3 rounded-lg bg-zinc-900 p-4 text-sm text-white shadow-lg">
       <p className="flex-1">{text} <Link href={href} className="underline">{more}</Link></p>
       <button onClick={() => { localStorage.setItem(KEY, "1"); setShow(false); }} className="rounded bg-white px-4 py-1.5 font-medium text-zinc-900">{ok}</button>
     </div>

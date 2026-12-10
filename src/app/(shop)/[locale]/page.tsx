@@ -57,7 +57,7 @@ async function HomeSections() {
               <div className="flex flex-wrap gap-2">
                 {models.filter((m) => m.make === make).map((m) => (
                   <Link key={m.id} href={`/${locale}/models/${m.id}`} className="rounded-full border border-zinc-300 px-3 py-1.5 text-sm hover:border-brand-600 hover:text-brand-700">
-                    {m.modelName} <span className="text-zinc-400">· {m.count}</span>
+                    {m.modelName} <span className="text-zinc-500">· {m.count}</span>
                   </Link>
                 ))}
               </div>

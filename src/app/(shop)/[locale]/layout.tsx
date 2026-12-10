@@ -43,6 +43,7 @@ export default async function ShopLayout({ children }: LayoutProps<"/[locale]">)
     <html lang={locale} className={`${inter.variable} h-full antialiased`}>
       <body className="flex min-h-full flex-col font-sans">
         <CartProvider>
+          <a href="#main" className="sr-only focus:not-sr-only focus:absolute focus:left-2 focus:top-2 focus:z-50 focus:rounded focus:bg-white focus:px-3 focus:py-2 focus:text-brand-900">{t.nav.skip}</a>
           <header className="bg-brand-900 text-white">
             <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
               <Link href={`/${locale}`} className="flex items-center gap-2">
@@ -58,13 +59,13 @@ export default async function ShopLayout({ children }: LayoutProps<"/[locale]">)
                 />
                 <button className="rounded-r-md bg-brand-600 px-4 text-sm font-medium hover:bg-brand-700">{t.search.button}</button>
               </form>
-              <nav className="flex items-center gap-1 text-sm">
-                <Link href={`/${locale}/c`} className="rounded-md px-3 py-2 hover:bg-white/10">{t.nav.catalog}</Link>
-                <Link href={`/${locale}/models`} className="rounded-md px-3 py-2 hover:bg-white/10">{t.nav.models}</Link>
-                <Link href={`/${locale}/blog`} className="rounded-md px-3 py-2 hover:bg-white/10">{t.nav.blog}</Link>
-                <Link href={`/${locale}/account`} className="flex items-center gap-1.5 rounded-md px-3 py-2 hover:bg-white/10">
+              <nav aria-label={t.nav.menu} className="flex flex-wrap items-center gap-1 text-sm">
+                <Link href={`/${locale}/c`} className="rounded-md px-2 py-2 hover:bg-white/10 sm:px-3">{t.nav.catalog}</Link>
+                <Link href={`/${locale}/models`} className="rounded-md px-2 py-2 hover:bg-white/10 sm:px-3">{t.nav.models}</Link>
+                <Link href={`/${locale}/blog`} className="rounded-md px-2 py-2 hover:bg-white/10 sm:px-3">{t.nav.blog}</Link>
+                <Link href={`/${locale}/account`} className="flex items-center gap-1.5 rounded-md px-2 py-2 hover:bg-white/10 sm:px-3">
                   <svg aria-hidden width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><circle cx="12" cy="8" r="4" /><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7" /></svg>
-                  {t.account.nav}
+                  <span className="sr-only sm:not-sr-only">{t.account.nav}</span>
                 </Link>
                 <CartBadge href={`/${locale}/cart`} label={t.nav.cart} />
               </nav>
@@ -72,13 +73,13 @@ export default async function ShopLayout({ children }: LayoutProps<"/[locale]">)
                 <LangSwitch current={locale} />
               </Suspense>
             </div>
+            <div className="border-b border-amber-200 bg-amber-50 px-4 py-1.5 text-center text-xs text-amber-900">{t.home.demo}</div>
           </header>
-          <div className="border-b border-amber-200 bg-amber-50 px-4 py-1.5 text-center text-xs text-amber-900">{t.home.demo}</div>
-          <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6">{children}</main>
+          <main id="main" className="mx-auto w-full max-w-7xl flex-1 px-4 py-6">{children}</main>
           <footer className="border-t border-zinc-200 bg-zinc-50">
             <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-4 px-4 py-6 text-xs text-zinc-500">
               <span>© Nordcool · {t.brandTagline}</span>
-              <nav className="flex flex-wrap gap-4">
+              <nav aria-label={t.nav.legal} className="flex flex-wrap gap-4">
                 {LEGAL_PAGES.map((page) => <Link key={page} href={`/${locale}/legal/${page}`} className="hover:text-zinc-900">{t.legal[page]}</Link>)}
               </nav>
               <span>{t.footer.demo}</span>

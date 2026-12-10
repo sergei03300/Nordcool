@@ -114,7 +114,7 @@ async function Product({ params }: PageProps<"/[locale]/p/[slug]">) {
               </div>
             )}
           </dl>
-          <p className="text-xs text-zinc-400">{t.product.aftermarket}</p>
+          <p className="text-xs text-zinc-500">{t.product.aftermarket}</p>
         </div>
       </div>
 
