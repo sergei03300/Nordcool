@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useTransition } from "react";
 import { useCart } from "@/components/shop/cart-context";
@@ -12,7 +13,12 @@ import { formatPln } from "@/lib/shop/format";
 
 const input = "w-full rounded-md border px-3 py-2 text-sm outline-none focus:border-brand-600";
 
-export function CheckoutForm({ locale, t }: { locale: ShopLocale; t: Dictionary }) {
+export interface CheckoutProfile {
+  email: string; fullName: string; phone: string; companyName: string; nip: string;
+  street: string; postcode: string; city: string; lockerId: string;
+}
+
+export function CheckoutForm({ locale, t, profile }: { locale: ShopLocale; t: Dictionary; profile: CheckoutProfile | null }) {
   const router = useRouter();
   const { clear } = useCart();
   const { lines, products, loading } = useCartProducts(locale);
@@ -34,7 +40,7 @@ export function CheckoutForm({ locale, t }: { locale: ShopLocale; t: Dictionary 
   const field = (name: keyof CheckoutInput, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <label className="block space-y-1 text-sm">
       <span className="text-zinc-600">{label}</span>
-      <input name={name} {...props} className={`${input} ${bad.includes(name) ? "border-red-500 bg-red-50" : "border-zinc-300"}`} />
+      <input name={name} defaultValue={profile?.[name as keyof CheckoutProfile]} {...props} className={`${input} ${bad.includes(name) ? "border-red-500 bg-red-50" : "border-zinc-300"}`} />
     </label>
   );
 
@@ -61,8 +67,16 @@ export function CheckoutForm({ locale, t }: { locale: ShopLocale; t: Dictionary 
       <div className="space-y-8">
         <fieldset className="grid gap-4 md:grid-cols-2">
           <legend className="mb-3 text-lg font-semibold">{t.checkout.contact}</legend>
+          {profile ? (
+            <p className="text-sm text-zinc-500 md:col-span-2">{t.account.signedInAs} {profile.email}</p>
+          ) : (
+            <p className="text-sm text-zinc-500 md:col-span-2">
+              <Link href={`/${locale}/account/login?next=${encodeURIComponent(`/${locale}/checkout`)}`} className="text-brand-700 underline">{t.account.loginButton}</Link>
+              {" · "}{t.account.guestNote}
+            </p>
+          )}
           {field("fullName", `${t.checkout.fullName} *`, { autoComplete: "name" })}
-          {field("email", `${t.checkout.email} *`, { type: "email", autoComplete: "email" })}
+          {field("email", `${t.checkout.email} *`, { type: "email", autoComplete: "email", readOnly: Boolean(profile) })}
           {field("phone", `${t.checkout.phone} *`, { type: "tel", autoComplete: "tel" })}
           {field("companyName", t.checkout.company, { autoComplete: "organization" })}
           {field("nip", t.checkout.nip, { inputMode: "numeric" })}
@@ -87,6 +101,12 @@ export function CheckoutForm({ locale, t }: { locale: ShopLocale; t: Dictionary 
             </div>
           )}
         </fieldset>
+        {profile && (
+          <label className="flex items-center gap-2 text-sm text-zinc-600">
+            <input type="checkbox" name="saveToProfile" value="yes" defaultChecked />
+            {t.account.saveToProfile}
+          </label>
+        )}
       </div>
       <aside className="h-fit space-y-3 rounded-lg bg-zinc-50 p-5 text-sm">
         <h2 className="text-lg font-semibold">{t.checkout.summary}</h2>

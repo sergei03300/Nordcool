@@ -27,6 +27,7 @@ async function Order({ params }: PageProps<"/admin/orders/[id]">) {
           <p>{o.fullName}</p><p>{o.email}</p><p>{o.phone}</p>
           {o.companyName && <p>{o.companyName}</p>}{o.nip && <p>NIP {o.nip}</p>}
           <p className="mt-2 text-zinc-500">Язык: {o.locale}</p>
+          <p className="text-zinc-500">{o.customerId ? <Link href={`/admin/customers/${o.customerId}`} className="text-blue-700 underline">Аккаунт покупателя</Link> : "Без аккаунта (гость)"}</p>
         </section>
         <section className="rounded border border-zinc-200 bg-white p-4 text-sm">
           <h2 className="mb-2 font-semibold">Доставка</h2>

@@ -293,6 +293,39 @@ export const articleProducts = pgTable(
 
 // ---------- Orders ----------
 
+// ---------- Customers ----------
+
+// Customer accounts. Guest checkout stays available; an order placed while signed in gets customer_id.
+export const customers = pgTable("customers", {
+  id: serial("id").primaryKey(),
+  email: varchar("email", { length: 254 }).notNull().unique(), // stored lower-case
+  passwordHash: varchar("password_hash", { length: 200 }).notNull(),
+  fullName: varchar("full_name", { length: 200 }).notNull(),
+  phone: varchar("phone", { length: 32 }),
+  companyName: varchar("company_name", { length: 200 }),
+  nip: varchar("nip", { length: 20 }),
+  // Default delivery address for checkout: { street, postcode, city, lockerId }.
+  address: jsonb("address").$type<Record<string, string>>().notNull().default({}),
+  locale: varchar("locale", { length: 5 }).notNull().default("pl"),
+  failedLogins: integer("failed_logins").notNull().default(0),
+  lockedUntil: timestamp("locked_until", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+// Sign-in sessions. Only the SHA-256 of the cookie token is stored.
+export const customerSessions = pgTable(
+  "customer_sessions",
+  {
+    tokenHash: varchar("token_hash", { length: 64 }).primaryKey(),
+    customerId: integer("customer_id")
+      .notNull()
+      .references(() => customers.id, { onDelete: "cascade" }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("customer_sessions_customer_idx").on(t.customerId)],
+);
+
 export const orders = pgTable(
   "orders",
   {
@@ -305,6 +338,7 @@ export const orders = pgTable(
     fullName: varchar("full_name", { length: 200 }).notNull(),
     companyName: varchar("company_name", { length: 200 }),
     nip: varchar("nip", { length: 20 }), // Polish VAT ID for B2B invoices
+    customerId: integer("customer_id").references(() => customers.id, { onDelete: "set null" }),
 
     deliveryMethod: varchar("delivery_method", { length: 64 }).notNull(), // e.g. "inpost_locker"
     deliveryAddress: jsonb("delivery_address").$type<Record<string, string>>(),
@@ -319,7 +353,7 @@ export const orders = pgTable(
 
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("orders_status_idx").on(t.status)],
+  (t) => [index("orders_status_idx").on(t.status), index("orders_customer_idx").on(t.customerId)],
 );
 
 export const orderItems = pgTable("order_items", {

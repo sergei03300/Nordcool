@@ -26,7 +26,7 @@ Brand name and domain: not chosen yet.
 ## Next steps
 1. ~~Catalog import with validation report~~ (done 2026-12-10, see below).
 2. ~~Admin panel (protected) for products, prices, relations, compatibility~~ (done 2026-12-10, see below). Orders, categories, models, CSV export, articles and photo upload added too.
-3. ~~Design system and storefront pages~~ (done 2026-12-10, see below). Later: real photos, customer accounts. Filters by characteristics done.
+3. ~~Design system and storefront pages~~ (done 2026-12-10, see below). Later: real photos. Filters by characteristics and customer accounts done.
 4. Przelewy24 and InPost sandbox integrations: POSTPONED by the owner (2026-12-10), will be connected later.
 5. ~~SEO~~ (done 2026-12-10, see below).
 6. ~~Legal pages~~ drafts done 2026-12-10; need seller details and a lawyer's review before launch.
@@ -46,6 +46,7 @@ Brand name and domain: not chosen yet.
 - Przelewy24 and InPost accounts (sandbox first) when the owner decides to connect them.
 - Delivery prices (placeholders 15.99 / 19.99 / 0 PLN in src/lib/shop/orders.ts).
 - Brand/domain decision (NEXT_PUBLIC_SITE_URL), hosting.
+- E-mail sending service (SMTP or an API like Resend/Postmark) and a sender address on the shop domain: needed for order confirmation e-mails, password reset by e-mail and e-mail verification. Until then admins reset passwords by hand (/admin/customers).
 - Product photos (upload works in the admin; real photos needed). Hosting choice also decides photo storage: local disk now, S3-compatible bucket later.
 
 ## Open questions for the owner
@@ -136,3 +137,11 @@ Brand name and domain: not chosen yet.
 - CSV: optional column `specs` = `code=value;code=value`. Import stops on unknown codes or invalid numbers; the dictionary is not truncated by the import. Export writes the column, so export -> import keeps characteristics (checked: 554 values).
 - DEMO: `npm run demo:enrich` creates 9 demo characteristics (voltage, refrigerant, connection, diameter, belt length/profile, engine, compressor, material) with values picked by component. Real values come with the supplier data.
 - Later: filters on the model page and in search, numeric range filters if a characteristic gets many values.
+
+## Customer accounts (2026-12-11)
+- Shop: /[locale]/account (orders, profile with default delivery address, password change, account deletion), /account/login, /account/register. Header link "Кабинет / Konto". Guest checkout stays.
+- Checkout: signed-in customers get their data pre-filled, the order is linked to the account (orders.customer_id), the account e-mail is always used, and "save to my profile" updates the profile.
+- Security: scrypt password hashes (Node built-in), random session token in an httpOnly SameSite=Lax cookie (`nc_session`, 30 days, Secure in production), only its SHA-256 stored in customer_sessions; 5 failed logins lock the account for 15 minutes; same response time for unknown e-mails; `next` redirect limited to the shop's own paths; password change and admin reset sign out all devices. Deleting an account keeps orders (customer_id becomes null) for accounting.
+- Guest orders are NOT attached to an account with the same e-mail, because e-mails are not verified yet (needs the e-mail service).
+- Admin: /admin/customers (search, orders, totals), customer page with unlock and "reset password" (temporary password shown once). Order page shows whether the order came from an account.
+- Legal drafts (pl, ru): account service in the terms, account data and session cookie in privacy and cookies policies. Lawyer review still needed.

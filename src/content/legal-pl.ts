@@ -15,6 +15,7 @@ export const legalPl: Record<string, LegalDoc> = {
       { h: "§2. Wymagania techniczne i usługi elektroniczne", p: [
         "Do korzystania ze sklepu potrzebne jest urządzenie z dostępem do internetu, aktualna przeglądarka internetowa i adres e-mail.",
         "Sprzedawca świadczy drogą elektroniczną usługi: wyszukiwarki, koszyka i formularza zamówienia. Umowa o te usługi jest zawierana na czas korzystania z nich i kończy się z chwilą opuszczenia sklepu.",
+        "Sprzedawca świadczy także usługę Konta klienta (historia zamówień, zapisane dane do zamówienia). Umowa o prowadzenie Konta jest zawierana na czas nieoznaczony z chwilą rejestracji. Klient może ją w każdej chwili rozwiązać, usuwając Konto w panelu „Moje konto”. Zamówienia można składać także bez Konta.",
         "Zakazane jest dostarczanie treści o charakterze bezprawnym.",
       ]},
       { h: "§3. Zamówienia i zawarcie umowy", p: [
@@ -60,6 +61,7 @@ export const legalPl: Record<string, LegalDoc> = {
         "Realizacja zamówienia i umowy sprzedaży: imię i nazwisko, e-mail, telefon, adres lub numer Paczkomatu, dane firmy i NIP (jeśli podane). Podstawa: art. 6 ust. 1 lit. b RODO.",
         "Wystawienie faktur i obowiązki księgowe i podatkowe. Podstawa: art. 6 ust. 1 lit. c RODO.",
         "Obsługa reklamacji, zwrotów i ewentualnych roszczeń. Podstawa: prawnie uzasadniony interes administratora (art. 6 ust. 1 lit. f RODO).",
+        "Prowadzenie Konta klienta (jeśli je założysz): e-mail, hasło w postaci zaszyfrowanego skrótu, imię i nazwisko, telefon, dane firmy, domyślny adres dostawy, historia zamówień. Podstawa: art. 6 ust. 1 lit. b RODO.",
         "Podanie danych jest dobrowolne, ale niezbędne do złożenia zamówienia.",
       ]},
       { h: "Odbiorcy danych", p: [
@@ -68,6 +70,7 @@ export const legalPl: Record<string, LegalDoc> = {
       ]},
       { h: "Jak długo przechowujemy dane", p: [
         "Dane zamówień: przez okres przedawnienia roszczeń oraz przez 5 lat od końca roku podatkowego ze względu na przepisy podatkowe.",
+        "Dane Konta: do czasu usunięcia Konta. Po usunięciu Konta zamówienia są przechowywane jak wyżej.",
       ]},
       { h: "Twoje prawa", p: [
         "Przysługuje Ci prawo dostępu do danych, ich sprostowania, usunięcia, ograniczenia przetwarzania, przenoszenia oraz sprzeciwu wobec przetwarzania na podstawie uzasadnionego interesu.",
@@ -104,6 +107,7 @@ export const legalPl: Record<string, LegalDoc> = {
     sections: [
       { h: "Co zapisujemy w przeglądarce", p: [
         "Sklep zapisuje w pamięci przeglądarki (localStorage) zawartość koszyka oraz informację o zamknięciu komunikatu o cookies. Te dane są niezbędne do działania sklepu i nie służą do śledzenia.",
+        "Po zalogowaniu do Konta sklep zapisuje plik cookie sesji (nc_session, ważny 30 dni lub do wylogowania). Jest niezbędny do działania Konta.",
         "Sklep nie używa obecnie plików cookie analitycznych ani marketingowych. Jeśli zostaną dodane, zapytamy o zgodę przed ich użyciem.",
       ]},
       { h: "Jak zarządzać", p: [

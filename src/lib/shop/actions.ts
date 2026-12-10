@@ -1,8 +1,10 @@
 "use server";
 
+import { eq } from "drizzle-orm";
 import { db } from "@/db";
 import * as s from "@/db/schema";
 import { isShopLocale, type ShopLocale } from "@/i18n/config";
+import { currentCustomer } from "@/lib/auth/session";
 import { getCartProducts, type ProductCard } from "./catalog";
 import { DELIVERY_METHODS, EMAIL_RE, isDeliveryMethod, newOrderNumber, orderTotals, POSTCODE_PL_RE } from "./orders";
 
@@ -25,6 +27,7 @@ export interface CheckoutInput {
   postcode: string;
   city: string;
   acceptTerms?: string;
+  saveToProfile?: string;
 }
 
 export type CheckoutResult = { ok: true; number: string } | { ok: false; fields: string[]; message?: string };
@@ -32,6 +35,9 @@ export type CheckoutResult = { ok: true; number: string } | { ok: false; fields:
 /** Creates an order with prices read from the database (never from the browser). Payment is not connected yet. */
 export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> {
   const locale: ShopLocale = isShopLocale(input.locale) ? input.locale : "pl";
+  const customer = await currentCustomer();
+  // A signed-in customer always orders with the account e-mail.
+  if (customer) input = { ...input, email: customer.email };
   const v = (k: keyof CheckoutInput) => String(input[k] ?? "").trim().slice(0, 200);
   const fields: string[] = [];
   if (input.acceptTerms !== "yes") fields.push("acceptTerms");
@@ -79,6 +85,7 @@ export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> 
       fullName: v("fullName"),
       companyName: v("companyName") || null,
       nip: nip || null,
+      customerId: customer?.id ?? null,
       deliveryMethod: method,
       deliveryAddress: address,
       deliveryCostPln: totals.deliveryPln,
@@ -86,6 +93,12 @@ export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> 
       totalPln: totals.totalPln,
     }).returning({ id: s.orders.id });
     await tx.insert(s.orderItems).values(items.map((i) => ({ ...i, orderId: order.id })));
+    if (customer && input.saveToProfile === "yes") {
+      await tx.update(s.customers).set({
+        fullName: v("fullName"), phone: v("phone"), companyName: v("companyName") || null, nip: nip || null,
+        address: { ...customer.address, ...(address ?? {}) },
+      }).where(eq(s.customers.id, customer.id));
+    }
   });
   return { ok: true, number };
 }
