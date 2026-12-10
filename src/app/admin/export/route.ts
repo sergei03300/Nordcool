@@ -19,8 +19,9 @@ export async function GET() {
       p.competitor_price_pln as competitor_net_pln, '' as competitor_url, p.vat_rate::int as vat_rate, p.stock_qty,
       p.weight_g, p.length_mm, p.width_mm, p.height_mm,
       (select string_agg(x, ';') from jsonb_array_elements_text(p.image_urls) x) as image_urls,
-      p.landed_cost_pln
+      p.landed_cost_pln, a.slug as assembly_slug
     from products p
+    left join assemblies a on a.id = p.assembly_id
     left join brands b on b.id = p.brand_id
     left join categories c on c.id = p.category_id
     left join product_translations ru on ru.product_id = p.id and ru.locale = 'ru'

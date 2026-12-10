@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ProductForm, type ProductFormData } from "./product-form";
-import { getProduct, listCategories, listEquipmentModels } from "@/lib/admin/products";
+import { getProduct, listAssemblies, listCategories, listEquipmentModels } from "@/lib/admin/products";
 import { DeleteProduct } from "./delete-product";
 
 export default function EditProductPage({ params }: PageProps<"/admin/products/[id]">) {
@@ -16,7 +16,7 @@ export default function EditProductPage({ params }: PageProps<"/admin/products/[
 async function EditProduct({ params }: { params: PageProps<"/admin/products/[id]">["params"] }) {
   const id = Number((await params).id);
   if (!Number.isInteger(id)) notFound();
-  const [data, models, categories] = await Promise.all([getProduct(id), listEquipmentModels(), listCategories()]);
+  const [data, models, categories, assemblies] = await Promise.all([getProduct(id), listEquipmentModels(), listCategories(), listAssemblies()]);
   if (!data) notFound();
   const { product: p, translations: t, aliases, modelIds, relations } = data;
 
@@ -37,6 +37,8 @@ async function EditProduct({ params }: { params: PageProps<"/admin/products/[id]
     status: p.status,
     categoryId: p.categoryId ? String(p.categoryId) : "",
     categories: categories.map((c) => ({ id: c.id, name: c.name ?? c.slug })),
+    assemblyId: p.assemblyId ? String(p.assemblyId) : "",
+    assemblies: assemblies.map((a) => ({ id: a.id, name: a.name ?? a.slug })),
     competitorName: p.competitorName ?? "",
     competitorPricePln: p.competitorPricePln ?? "",
     competitorCheckedAt: p.competitorCheckedAt ? p.competitorCheckedAt.toISOString().slice(0, 10) : "",

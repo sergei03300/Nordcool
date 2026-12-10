@@ -113,3 +113,10 @@ Brand name and domain: not chosen yet.
 - Markdown is parsed into a tree (src/lib/markdown.ts), no raw HTML; links only http(s) or site-relative.
 - SEO: sitemap entries, canonical/hreflang per available language, Article JSON-LD.
 - `npm run demo:enrich` adds one demo article (pl, ru) linked to 8 consumables.
+
+## Assemblies (2026-12-10, idea from the owner's reference tk78.ru: model -> assembly groups -> parts)
+- Tables assemblies + assembly_translations, products.assembly_id (migration drizzle/0003_assemblies.sql).
+- Default groups in src/lib/catalog.ts (ASSEMBLIES): engine, compressor, condenser, evaporator, refrigeration circuit, drive, electrical, fuel/exhaust, body. Import creates them; optional catalog column `assembly_slug`; export includes it.
+- Admin: /admin/assemblies (ru/pl names, order, add, delete); assembly select on the product page.
+- Shop: model page lists assemblies with counts and filters by assembly; category page has an assembly filter; product page shows the assembly in breadcrumbs/specs, and compatibility links open the model page at the same assembly.
+- Later idea from the same reference: exploded diagrams per model+assembly with numbered positions (needs drawings/photos).

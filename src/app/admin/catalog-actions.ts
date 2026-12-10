@@ -96,3 +96,37 @@ export async function deleteModel(fd: FormData) {
   await db.delete(s.equipmentModels).where(eq(s.equipmentModels.id, id));
   refresh();
 }
+
+// ---------- Assemblies ----------
+
+export async function saveAssembly(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const id = Number(str(fd, "id")) || null;
+  const nameRu = str(fd, "name_ru");
+  const namePl = str(fd, "name_pl");
+  const slug = slugify(str(fd, "slug") || namePl || nameRu).replace(/[^a-z0-9-]/g, "");
+  const sortOrder = Number(str(fd, "sortOrder")) || 0;
+  if (!nameRu || !namePl) return { ok: false, message: "Нужны названия на ru и pl" };
+  if (!slug) return { ok: false, message: "Адрес (slug) латиницей обязателен" };
+  const [taken] = await db.select({ id: s.assemblies.id }).from(s.assemblies).where(eq(s.assemblies.slug, slug));
+  if (taken && taken.id !== id) return { ok: false, message: `Адрес ${slug} уже занят` };
+  await db.transaction(async (tx) => {
+    let aid = id;
+    if (aid) await tx.update(s.assemblies).set({ slug, sortOrder }).where(eq(s.assemblies.id, aid));
+    else aid = (await tx.insert(s.assemblies).values({ slug, sortOrder }).returning({ id: s.assemblies.id }))[0].id;
+    for (const [locale, name] of [["ru", nameRu], ["pl", namePl]] as const) {
+      await tx.insert(s.assemblyTranslations).values({ assemblyId: aid, locale, name })
+        .onConflictDoUpdate({ target: [s.assemblyTranslations.assemblyId, s.assemblyTranslations.locale], set: { name } });
+    }
+  });
+  refresh();
+  return { ok: true, message: "Сохранено" };
+}
+
+export async function deleteAssembly(fd: FormData) {
+  await requireAdmin();
+  const id = Number(fd.get("id"));
+  if (!Number.isInteger(id) || fd.get("confirm") !== "yes") return;
+  await db.delete(s.assemblies).where(eq(s.assemblies.id, id)); // products keep working, their assembly becomes empty
+  refresh();
+}

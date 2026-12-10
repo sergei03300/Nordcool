@@ -6,7 +6,7 @@ import { Suspense } from "react";
 import { GridSkeleton } from "@/components/shop/loading";
 import { Pager } from "@/components/shop/pager";
 import { ProductGrid } from "@/components/shop/product-card";
-import { listCategories, listModels, listProducts } from "@/lib/shop/catalog";
+import { listAssemblies, listCategories, listModels, listProducts } from "@/lib/shop/catalog";
 import { one, shopLocale } from "@/lib/shop/locale";
 
 export async function generateMetadata({ params, searchParams }: PageProps<"/[locale]/c/[slug]">): Promise<Metadata> {
@@ -16,7 +16,7 @@ export async function generateMetadata({ params, searchParams }: PageProps<"/[lo
   const category = (await listCategories(locale)).find((c) => c.slug === slug);
   if (!category) return {};
   // Filtered and paged lists point their canonical to the plain category page.
-  const filtered = Boolean(one(sp.model) || (Number(one(sp.page)) || 1) > 1);
+  const filtered = Boolean(one(sp.model) || one(sp.assembly) || (Number(one(sp.page)) || 1) > 1);
   return {
     title: category.name,
     description: category.description ?? `${category.name}: ${category.count} ${t.catalog.products}. ${t.home.heroText}`,
@@ -38,17 +38,20 @@ async function Category({ params, searchParams }: PageProps<"/[locale]/c/[slug]"
   const { slug } = await params;
   const sp = await searchParams;
   const modelId = Number(one(sp.model)) || undefined;
+  const asm = one(sp.assembly) || undefined;
   const page = Number(one(sp.page)) || 1;
-  const [categories, models, list] = await Promise.all([
+  const [categories, models, assemblies, list] = await Promise.all([
     listCategories(locale),
     listModels(),
-    listProducts(locale, { categorySlug: slug, modelId, page }),
+    listAssemblies(locale, modelId, slug),
+    listProducts(locale, { categorySlug: slug, modelId, assemblySlug: asm, page }),
   ]);
   const category = categories.find((c) => c.slug === slug);
   if (!category) notFound();
-  const href = (p: { model?: number; page?: number }) => {
+  const href = (p: { model?: number; assembly?: string; page?: number }) => {
     const q = new URLSearchParams();
     if (p.model) q.set("model", String(p.model));
+    if (p.assembly) q.set("assembly", p.assembly);
     if (p.page && p.page > 1) q.set("page", String(p.page));
     const s = q.toString();
     return `/${locale}/c/${slug}${s ? `?${s}` : ""}`;
@@ -70,12 +73,25 @@ async function Category({ params, searchParams }: PageProps<"/[locale]/c/[slug]"
           </ul>
         </div>
         <div>
+          <div className="mb-2 font-semibold">{t.catalog.assembly}</div>
+          <ul className="space-y-1">
+            <li><Link href={href({ model: modelId })} className={!asm ? "font-medium text-brand-700" : "text-zinc-600 hover:text-brand-700"}>{t.catalog.allAssemblies}</Link></li>
+            {assemblies.filter((a) => a.count > 0).map((a) => (
+              <li key={a.id}>
+                <Link href={href({ model: modelId, assembly: a.slug })} className={asm === a.slug ? "font-medium text-brand-700" : "text-zinc-600 hover:text-brand-700"}>
+                  {a.name} <span className="text-zinc-400">({a.count})</span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </div>
+        <div>
           <div className="mb-2 font-semibold">{t.catalog.filterModel}</div>
           <ul className="space-y-1">
-            <li><Link href={href({})} className={!modelId ? "font-medium text-brand-700" : "text-zinc-600 hover:text-brand-700"}>{t.catalog.allModels}</Link></li>
+            <li><Link href={href({ assembly: asm })} className={!modelId ? "font-medium text-brand-700" : "text-zinc-600 hover:text-brand-700"}>{t.catalog.allModels}</Link></li>
             {models.map((m) => (
               <li key={m.id}>
-                <Link href={href({ model: m.id })} className={modelId === m.id ? "font-medium text-brand-700" : "text-zinc-600 hover:text-brand-700"}>
+                <Link href={href({ model: m.id, assembly: asm })} className={modelId === m.id ? "font-medium text-brand-700" : "text-zinc-600 hover:text-brand-700"}>
                   {m.make} {m.modelName}
                 </Link>
               </li>
@@ -87,7 +103,7 @@ async function Category({ params, searchParams }: PageProps<"/[locale]/c/[slug]"
         <h1 className="text-2xl font-semibold">{category.name}</h1>
         <p className="mb-4 text-sm text-zinc-500">{list.total} {t.catalog.products}</p>
         {list.items.length ? <ProductGrid items={list.items} locale={locale} t={t} /> : <p className="text-zinc-500">{t.catalog.empty}</p>}
-        <Pager page={list.page} pages={list.pages} href={(p) => href({ model: modelId, page: p })} t={t} />
+        <Pager page={list.page} pages={list.pages} href={(p) => href({ model: modelId, assembly: asm, page: p })} t={t} />
       </section>
     </div>
   );

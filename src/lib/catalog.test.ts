@@ -42,6 +42,8 @@ assert.ok(!warns([row({})], new Map([["A-1", 96]])).includes("cost_floor"));
 assert.ok(warns([row({ landed_cost_pln: "98.00" })], new Map([["A-1", 10]])).includes("cost_floor"));
 assert.ok(warns([row({})]).includes("no_cost"));
 assert.deepEqual(codes([row({ landed_cost_pln: "x" })]), ["bad_cost"]);
+assert.deepEqual(codes([row({ assembly_slug: "engine" })]), []);
+assert.deepEqual(codes([row({ assembly_slug: "wings" })]), ["bad_assembly"]);
 assert.ok(warns([row({ status: "active" })]).includes("active_incomplete"));
 
 assert.equal(slugify("Zawór rozprężny Ł-12"), "zawor-rozprezny-l-12");

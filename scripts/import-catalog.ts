@@ -5,7 +5,7 @@ import "dotenv/config";
 import { sql } from "drizzle-orm";
 import { db } from "../src/db";
 import * as s from "../src/db/schema";
-import { CATEGORIES, landedCostFor, slugify, splitList } from "../src/lib/catalog";
+import { ASSEMBLIES, CATEGORIES, landedCostFor, slugify, splitList } from "../src/lib/catalog";
 import { quotePrice } from "../src/lib/pricing";
 import { loadLandedCost, runValidation } from "./validate-catalog";
 
@@ -24,7 +24,7 @@ async function main() {
 
   const costs = loadLandedCost();
   await db.transaction(async (tx) => {
-    await tx.execute(sql`TRUNCATE products, brands, categories, equipment_models, product_compatibility, product_relations, product_aliases, product_translations, category_translations RESTART IDENTITY CASCADE`);
+    await tx.execute(sql`TRUNCATE products, brands, categories, assemblies, assembly_translations, equipment_models, product_compatibility, product_relations, product_aliases, product_translations, category_translations RESTART IDENTITY CASCADE`);
 
     // Brands from the catalog (our own brand: NORDCOOL).
     const brandIds = new Map<string, number>();
@@ -41,6 +41,17 @@ async function main() {
       await tx.insert(s.categoryTranslations).values([
         { categoryId: c.id, locale: "ru", name: names.ru },
         { categoryId: c.id, locale: "pl", name: names.pl },
+      ]);
+    }
+
+    const assemblyIds = new Map<string, number>();
+    order = 0;
+    for (const [slug, names] of Object.entries(ASSEMBLIES)) {
+      const [a] = await tx.insert(s.assemblies).values({ slug, sortOrder: order++ }).returning();
+      assemblyIds.set(slug, a.id);
+      await tx.insert(s.assemblyTranslations).values([
+        { assemblyId: a.id, locale: "ru", name: names.ru },
+        { assemblyId: a.id, locale: "pl", name: names.pl },
       ]);
     }
 
@@ -61,6 +72,7 @@ async function main() {
         status: (r.status || "draft") as "draft" | "active" | "archived",
         brandId: brandIds.get(r.brand || "NORDCOOL"),
         categoryId: catIds.get(r.category_slug),
+        assemblyId: r.assembly_slug ? assemblyIds.get(r.assembly_slug) : null,
         priceGrossPln: q.ourGrossPln,
         vatRate: vat,
         competitorName: COMPETITOR,
@@ -129,6 +141,7 @@ async function main() {
     "compatibility:", await count("product_compatibility"),
     "relations:", await count("product_relations"),
     "models:", await count("equipment_models"),
+    "assemblies:", await count("assemblies"),
   );
 }
 

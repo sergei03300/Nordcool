@@ -17,6 +17,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
           <nav className="flex gap-4 text-sm text-zinc-600">
             <Link href="/admin" className="hover:text-zinc-900">Товары</Link>
             <Link href="/admin/categories" className="hover:text-zinc-900">Категории</Link>
+            <Link href="/admin/assemblies" className="hover:text-zinc-900">Узлы</Link>
             <Link href="/admin/models" className="hover:text-zinc-900">Модели техники</Link>
             <Link href="/admin/articles" className="hover:text-zinc-900">Статьи</Link>
             <Link href="/admin/orders" className="hover:text-zinc-900">Заказы</Link>

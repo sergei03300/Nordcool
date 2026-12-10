@@ -4,6 +4,7 @@
 // - PL translations for every product
 // - analog relations (same component, shared equipment model) and accessories (consumables for the same models)
 // - status "active" for every product, so the shop shows them
+// - assembly group for every product (from the component name)
 // - one demo article (ru, pl) linked to service consumables
 // Run: npm run demo:enrich
 import "dotenv/config";
@@ -34,6 +35,17 @@ const PL_NODES: Record<string, string> = {
   "Двигатель (навесное, уплотнения)": "Silnik (osprzęt, uszczelnienia)",
   "Компрессор (уплотнения, клапаны)": "Sprężarka (uszczelnienia, zawory)",
   "Прочее (фитинги, подшипники)": "Inne (złączki, łożyska)",
+};
+
+// Component (from the stock sheet) -> assembly group.
+const NODE_ASSEMBLY: Record<string, string> = {
+  "Баки и ресиверы": "refrigeration-circuit", "Вентиляторы": "condenser", "Виброгасители": "refrigeration-circuit",
+  "Выхлоп": "fuel-exhaust", "Генератор": "electrical", "Датчики и реле давления": "refrigeration-circuit",
+  "Капремонт: двигатель": "engine", "Капремонт: компрессор": "compressor", "Клапаны": "refrigeration-circuit",
+  "Корпусные панели": "body", "Муфта": "drive", "Насосы и термостат": "engine", "Натяжители и ролики": "drive",
+  "Радиаторы / конденсатор": "condenser", "Ремни": "drive", "Соленоиды и катушки": "electrical", "Стартер": "electrical",
+  "Фильтры и осушители": "engine", "Электрика": "electrical", "Двигатель (навесное, уплотнения)": "engine",
+  "Компрессор (уплотнения, клапаны)": "compressor", "Прочее (фитинги, подшипники)": "refrigeration-circuit",
 };
 
 interface Row { id: number; sku: string; node: string; oem: string | null; category: string; models: number[]; modelNames: string[] }
@@ -77,6 +89,11 @@ async function main() {
           on conflict (product_id, locale) do update set slug = excluded.slug, name = excluded.name,
             short_description = excluded.short_description, description = excluded.description`);
       }
+    }
+
+    for (const p of products) {
+      const slug = NODE_ASSEMBLY[p.node];
+      if (slug) await tx.execute(sql`update products set assembly_id = (select id from assemblies where slug = ${slug}) where id = ${p.id}`);
     }
 
     await tx.execute(sql`delete from product_relations`);

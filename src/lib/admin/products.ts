@@ -75,6 +75,14 @@ export async function listCategories() {
     .orderBy(asc(s.categories.sortOrder));
 }
 
+export async function listAssemblies() {
+  return db
+    .select({ id: s.assemblies.id, slug: s.assemblies.slug, name: s.assemblyTranslations.name })
+    .from(s.assemblies)
+    .leftJoin(s.assemblyTranslations, and(eq(s.assemblyTranslations.assemblyId, s.assemblies.id), eq(s.assemblyTranslations.locale, "ru")))
+    .orderBy(asc(s.assemblies.sortOrder));
+}
+
 export async function listEquipmentModels() {
   return db.select().from(s.equipmentModels).orderBy(asc(s.equipmentModels.make), asc(s.equipmentModels.modelName));
 }

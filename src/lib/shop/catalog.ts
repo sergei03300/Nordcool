@@ -65,7 +65,21 @@ export async function getModel(id: number) {
   return m ?? null;
 }
 
+/** Assembly groups with the number of active products (optionally only those fitting one model). */
+export async function listAssemblies(locale: ShopLocale, modelId?: number, categorySlug?: string) {
+  const fits = modelId ? sql`and exists (select 1 from product_compatibility pc where pc.product_id = p.id and pc.equipment_model_id = ${modelId})` : sql``;
+  const inCat = categorySlug ? sql`and p.category_id = (select id from categories where slug = ${categorySlug})` : sql``;
+  return rows<{ id: number; slug: string; name: string; count: number }>(sql`
+    select a.id, a.slug, coalesce(tl.name, tr.name, a.slug) as name,
+      (select count(*)::int from products p where p.assembly_id = a.id and p.status = 'active' ${fits} ${inCat}) as count
+    from assemblies a
+    left join assembly_translations tl on tl.assembly_id = a.id and tl.locale = ${locale}
+    left join assembly_translations tr on tr.assembly_id = a.id and tr.locale = 'ru'
+    order by a.sort_order, a.id`);
+}
+
 export interface ListFilter {
+  assemblySlug?: string;
   categorySlug?: string;
   modelId?: number;
   page?: number;
@@ -74,6 +88,7 @@ export interface ListFilter {
 export async function listProducts(locale: ShopLocale, f: ListFilter) {
   const conds: SQL[] = [sql`p.status = 'active'`];
   if (f.categorySlug) conds.push(sql`p.category_id = (select id from categories where slug = ${f.categorySlug})`);
+  if (f.assemblySlug) conds.push(sql`p.assembly_id = (select id from assemblies where slug = ${f.assemblySlug})`);
   if (f.modelId) conds.push(sql`exists (select 1 from product_compatibility pc where pc.product_id = p.id and pc.equipment_model_id = ${f.modelId})`);
   const where = sql.join(conds, sql` and `);
   const page = Math.max(1, f.page ?? 1);
@@ -113,6 +128,7 @@ export async function searchProducts(locale: ShopLocale, q: string) {
 export async function getProductBySlug(locale: ShopLocale, slug: string) {
   const [p] = await rows<ProductCard & {
     categorySlug: string | null; categoryName: string | null; locale: string | null;
+    assemblySlug: string | null; assemblyName: string | null;
     shortDescription: string | null; description: string | null; specs: Record<string, string> | null;
     seoTitle: string | null; seoDescription: string | null;
     weightG: number | null; lengthMm: number | null; widthMm: number | null; heightMm: number | null;
@@ -120,6 +136,7 @@ export async function getProductBySlug(locale: ShopLocale, slug: string) {
   }>(sql`
     select ${cardColumns()},
       c.slug as "categorySlug", coalesce(ctl.name, ctr.name) as "categoryName",
+      asm.slug as "assemblySlug", coalesce(atl.name, atr.name) as "assemblyName",
       coalesce(tl.short_description, tr.short_description) as "shortDescription",
       coalesce(tl.description, tr.description) as description,
       coalesce(tl.specs, tr.specs) as specs,
@@ -132,6 +149,9 @@ export async function getProductBySlug(locale: ShopLocale, slug: string) {
     left join categories c on c.id = p.category_id
     left join category_translations ctl on ctl.category_id = c.id and ctl.locale = ${locale}
     left join category_translations ctr on ctr.category_id = c.id and ctr.locale = 'ru'
+    left join assemblies asm on asm.id = p.assembly_id
+    left join assembly_translations atl on atl.assembly_id = asm.id and atl.locale = ${locale}
+    left join assembly_translations atr on atr.assembly_id = asm.id and atr.locale = 'ru'
     where p.status = 'active' and exists (select 1 from product_translations t where t.product_id = p.id and t.slug = ${slug})
     limit 1`);
   if (!p) return null;

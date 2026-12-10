@@ -76,6 +76,7 @@ async function Product({ params }: PageProps<"/[locale]/p/[slug]">) {
       <nav className="text-sm text-zinc-500">
         <Link href={`/${locale}/c`} className="hover:text-brand-700">{t.catalog.title}</Link>
         {p.categorySlug && <> / <Link href={`/${locale}/c/${p.categorySlug}`} className="hover:text-brand-700">{p.categoryName}</Link></>}
+        {p.categorySlug && p.assemblySlug && <> / <Link href={`/${locale}/c/${p.categorySlug}?assembly=${p.assemblySlug}`} className="hover:text-brand-700">{p.assemblyName}</Link></>}
       </nav>
 
       <div className="grid gap-8 md:grid-cols-2">
@@ -99,7 +100,7 @@ async function Product({ params }: PageProps<"/[locale]/p/[slug]">) {
                 <dt className="font-medium text-zinc-500">{t.product.compatibility}</dt>
                 <dd className="mt-1 flex flex-wrap gap-2">
                   {models.map((m) => (
-                    <Link key={m.id} href={`/${locale}/models/${m.id}`} className="rounded-full border border-zinc-300 bg-white px-2.5 py-1 hover:border-brand-600 hover:text-brand-700">
+                    <Link key={m.id} href={`/${locale}/models/${m.id}${p.assemblySlug ? `?assembly=${p.assemblySlug}` : ""}`} className="rounded-full border border-zinc-300 bg-white px-2.5 py-1 hover:border-brand-600 hover:text-brand-700">
                       {m.make} {m.modelName}
                     </Link>
                   ))}
@@ -121,6 +122,7 @@ async function Product({ params }: PageProps<"/[locale]/p/[slug]">) {
           <table className="w-full text-sm">
             <tbody className="divide-y divide-zinc-200">
               <tr><td className="py-2 text-zinc-500">{t.product.sku}</td><td className="py-2 font-mono">{p.sku}</td></tr>
+              {p.assemblyName && <tr><td className="py-2 text-zinc-500">{t.catalog.assembly}</td><td className="py-2">{p.assemblyName}</td></tr>}
               {p.weightG ? <tr><td className="py-2 text-zinc-500">{t.product.weight}</td><td className="py-2">{(p.weightG / 1000).toLocaleString(locale)} kg</td></tr> : null}
               {dims && <tr><td className="py-2 text-zinc-500">{t.product.dimensions}</td><td className="py-2">{dims}</td></tr>}
               {Object.entries(p.specs ?? {}).map(([k, v]) => <tr key={k}><td className="py-2 text-zinc-500">{k}</td><td className="py-2">{v}</td></tr>)}

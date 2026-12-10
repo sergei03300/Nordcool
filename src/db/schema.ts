@@ -65,6 +65,26 @@ export const categoryTranslations = pgTable(
   (t) => [primaryKey({ columns: [t.categoryId, t.locale] })],
 );
 
+// Assembly groups of a refrigeration unit (condenser, evaporator, compressor, engine...).
+// Second axis next to categories: a model page lists its parts by assembly.
+export const assemblies = pgTable("assemblies", {
+  id: serial("id").primaryKey(),
+  slug: varchar("slug", { length: 120 }).notNull().unique(),
+  sortOrder: integer("sort_order").notNull().default(0),
+});
+
+export const assemblyTranslations = pgTable(
+  "assembly_translations",
+  {
+    assemblyId: integer("assembly_id")
+      .notNull()
+      .references(() => assemblies.id, { onDelete: "cascade" }),
+    locale: varchar("locale", { length: 5 }).notNull(),
+    name: varchar("name", { length: 200 }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.assemblyId, t.locale] })],
+);
+
 export const products = pgTable(
   "products",
   {
@@ -72,6 +92,7 @@ export const products = pgTable(
     sku: varchar("sku", { length: 64 }).notNull().unique(),
     brandId: integer("brand_id").references(() => brands.id),
     categoryId: integer("category_id").references(() => categories.id),
+    assemblyId: integer("assembly_id").references(() => assemblies.id, { onDelete: "set null" }),
     status: productStatus("status").notNull().default("draft"),
 
     // Prices are stored in PLN, gross (incl. VAT).
@@ -96,7 +117,11 @@ export const products = pgTable(
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
     updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [index("products_category_idx").on(t.categoryId), index("products_status_idx").on(t.status)],
+  (t) => [
+    index("products_category_idx").on(t.categoryId),
+    index("products_assembly_idx").on(t.assemblyId),
+    index("products_status_idx").on(t.status),
+  ],
 );
 
 export const productTranslations = pgTable(

@@ -42,6 +42,10 @@ export async function updateProduct(id: number, _prev: FormState, fd: FormData):
   const categoryId = categoryRaw ? Number(categoryRaw) : null;
   if (categoryId !== null && !Number.isInteger(categoryId)) errors.push("Неизвестная категория");
 
+  const assemblyRaw = str(fd, "assemblyId");
+  const assemblyId = assemblyRaw ? Number(assemblyRaw) : null;
+  if (assemblyId !== null && !Number.isInteger(assemblyId)) errors.push("Неизвестный узел");
+
   const vatRate = str(fd, "vatRate") || "23";
   if (!/^\d+$/.test(vatRate) || Number(vatRate) > 100) errors.push("НДС: целое число от 0 до 100");
 
@@ -117,7 +121,7 @@ export async function updateProduct(id: number, _prev: FormState, fd: FormData):
   try {
     await db.transaction(async (tx) => {
       await tx.update(s.products).set({
-        status, categoryId, vatRate, priceGrossPln, competitorPricePln, landedCostPln,
+        status, categoryId, assemblyId, vatRate, priceGrossPln, competitorPricePln, landedCostPln,
         competitorCheckedAt: str(fd, "competitorCheckedAt") ? new Date(str(fd, "competitorCheckedAt")) : null,
         stockQty, weightG, lengthMm, widthMm, heightMm, imageUrls,
         updatedAt: new Date(),

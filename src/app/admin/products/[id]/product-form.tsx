@@ -13,6 +13,8 @@ export interface ProductFormData {
   status: string;
   categoryId: string;
   categories: { id: number; name: string }[];
+  assemblyId: string;
+  assemblies: { id: number; name: string }[];
   competitorName: string;
   competitorPricePln: string;
   competitorCheckedAt: string;
@@ -101,6 +103,12 @@ export function ProductForm({ initial }: { initial: ProductFormData }) {
               <select name="categoryId" defaultValue={initial.categoryId} className={input}>
                 <option value="">— без категории —</option>
                 {initial.categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+              </select>
+            </Field>
+            <Field label="Узел">
+              <select name="assemblyId" defaultValue={initial.assemblyId} className={input}>
+                <option value="">— без узла —</option>
+                {initial.assemblies.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
               </select>
             </Field>
             <Field label="Остаток, шт.">
