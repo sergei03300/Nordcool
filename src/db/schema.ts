@@ -1,0 +1,250 @@
+import {
+  pgTable,
+  pgEnum,
+  serial,
+  integer,
+  text,
+  varchar,
+  boolean,
+  timestamp,
+  numeric,
+  jsonb,
+  primaryKey,
+  uniqueIndex,
+  index,
+} from "drizzle-orm/pg-core";
+
+// ---------- Enums ----------
+
+export const productStatus = pgEnum("product_status", ["draft", "active", "archived"]);
+export const relationKind = pgEnum("relation_kind", ["analog", "accessory", "kit", "replaces"]);
+export const aliasKind = pgEnum("alias_kind", ["oem", "interchange", "competitor"]);
+export const orderStatus = pgEnum("order_status", [
+  "pending",
+  "paid",
+  "shipped",
+  "delivered",
+  "cancelled",
+  "refunded",
+]);
+
+// Locales: ru, pl first; cs, sk, en, de, lt added later without schema changes.
+export const LOCALES = ["ru", "pl", "cs", "sk", "en", "de", "lt"] as const;
+
+// ---------- Catalog ----------
+
+export const brands = pgTable("brands", {
+  id: serial("id").primaryKey(),
+  slug: varchar("slug", { length: 120 }).notNull().unique(),
+  name: varchar("name", { length: 200 }).notNull(),
+  logoUrl: text("logo_url"),
+});
+
+export const categories = pgTable(
+  "categories",
+  {
+    id: serial("id").primaryKey(),
+    parentId: integer("parent_id"),
+    slug: varchar("slug", { length: 120 }).notNull().unique(),
+    sortOrder: integer("sort_order").notNull().default(0),
+    isActive: boolean("is_active").notNull().default(true),
+  },
+  (t) => [index("categories_parent_idx").on(t.parentId)],
+);
+
+export const categoryTranslations = pgTable(
+  "category_translations",
+  {
+    categoryId: integer("category_id")
+      .notNull()
+      .references(() => categories.id, { onDelete: "cascade" }),
+    locale: varchar("locale", { length: 5 }).notNull(),
+    name: varchar("name", { length: 200 }).notNull(),
+    description: text("description"),
+  },
+  (t) => [primaryKey({ columns: [t.categoryId, t.locale] })],
+);
+
+export const products = pgTable(
+  "products",
+  {
+    id: serial("id").primaryKey(),
+    sku: varchar("sku", { length: 64 }).notNull().unique(),
+    brandId: integer("brand_id").references(() => brands.id),
+    categoryId: integer("category_id").references(() => categories.id),
+    status: productStatus("status").notNull().default("draft"),
+
+    // Prices are stored in PLN, gross (incl. VAT).
+    priceGrossPln: numeric("price_gross_pln", { precision: 12, scale: 2 }).notNull(),
+    vatRate: numeric("vat_rate", { precision: 5, scale: 2 }).notNull().default("23"),
+
+    // Competitor tracking for the "3% below competitor" rule.
+    competitorName: varchar("competitor_name", { length: 200 }),
+    competitorPricePln: numeric("competitor_price_pln", { precision: 12, scale: 2 }),
+    competitorCheckedAt: timestamp("competitor_checked_at", { withTimezone: true }),
+
+    stockQty: integer("stock_qty").notNull().default(0),
+    weightG: integer("weight_g"),
+    lengthMm: integer("length_mm"),
+    widthMm: integer("width_mm"),
+    heightMm: integer("height_mm"),
+    imageUrls: jsonb("image_urls").$type<string[]>().notNull().default([]),
+
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("products_category_idx").on(t.categoryId), index("products_status_idx").on(t.status)],
+);
+
+export const productTranslations = pgTable(
+  "product_translations",
+  {
+    productId: integer("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    locale: varchar("locale", { length: 5 }).notNull(),
+    slug: varchar("slug", { length: 200 }).notNull(),
+    name: varchar("name", { length: 300 }).notNull(),
+    shortDescription: text("short_description"),
+    description: text("description"),
+    specs: jsonb("specs").$type<Record<string, string>>().notNull().default({}),
+    seoTitle: varchar("seo_title", { length: 70 }),
+    seoDescription: varchar("seo_description", { length: 170 }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.productId, t.locale] }),
+    uniqueIndex("product_translations_locale_slug_idx").on(t.locale, t.slug),
+  ],
+);
+
+// OEM numbers, interchange numbers and competitor article numbers.
+// Lets search find a part by any number a customer knows.
+export const productAliases = pgTable(
+  "product_aliases",
+  {
+    id: serial("id").primaryKey(),
+    productId: integer("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    number: varchar("number", { length: 120 }).notNull(),
+    kind: aliasKind("kind").notNull(),
+  },
+  (t) => [index("product_aliases_number_idx").on(t.number)],
+);
+
+// Refrigeration equipment, e.g. Thermo King / Carrier Transicold models.
+export const equipmentModels = pgTable(
+  "equipment_models",
+  {
+    id: serial("id").primaryKey(),
+    make: varchar("make", { length: 100 }).notNull(), // "Thermo King", "Carrier Transicold"
+    series: varchar("series", { length: 120 }), // e.g. "Magnum", "Ultra"
+    modelName: varchar("model_name", { length: 200 }).notNull(),
+    yearFrom: integer("year_from"),
+    yearTo: integer("year_to"),
+  },
+  (t) => [uniqueIndex("equipment_models_unique_idx").on(t.make, t.modelName)],
+);
+
+export const productCompatibility = pgTable(
+  "product_compatibility",
+  {
+    productId: integer("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    equipmentModelId: integer("equipment_model_id")
+      .notNull()
+      .references(() => equipmentModels.id, { onDelete: "cascade" }),
+  },
+  (t) => [primaryKey({ columns: [t.productId, t.equipmentModelId] })],
+);
+
+// Links between products: analogs, accessories, kits, replacements.
+export const productRelations = pgTable(
+  "product_relations",
+  {
+    fromProductId: integer("from_product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    toProductId: integer("to_product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    kind: relationKind("kind").notNull(),
+    sortOrder: integer("sort_order").notNull().default(0),
+  },
+  (t) => [primaryKey({ columns: [t.fromProductId, t.toProductId, t.kind] })],
+);
+
+// ---------- Content ----------
+
+export const articles = pgTable("articles", {
+  id: serial("id").primaryKey(),
+  status: productStatus("status").notNull().default("draft"),
+  coverUrl: text("cover_url"),
+  publishedAt: timestamp("published_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
+export const articleTranslations = pgTable(
+  "article_translations",
+  {
+    articleId: integer("article_id")
+      .notNull()
+      .references(() => articles.id, { onDelete: "cascade" }),
+    locale: varchar("locale", { length: 5 }).notNull(),
+    slug: varchar("slug", { length: 200 }).notNull(),
+    title: varchar("title", { length: 300 }).notNull(),
+    excerpt: text("excerpt"),
+    bodyMd: text("body_md").notNull().default(""),
+    seoTitle: varchar("seo_title", { length: 70 }),
+    seoDescription: varchar("seo_description", { length: 170 }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.articleId, t.locale] }),
+    uniqueIndex("article_translations_locale_slug_idx").on(t.locale, t.slug),
+  ],
+);
+
+// ---------- Orders ----------
+
+export const orders = pgTable(
+  "orders",
+  {
+    id: serial("id").primaryKey(),
+    number: varchar("number", { length: 32 }).notNull().unique(),
+    status: orderStatus("status").notNull().default("pending"),
+    locale: varchar("locale", { length: 5 }).notNull(),
+    email: varchar("email", { length: 254 }).notNull(),
+    phone: varchar("phone", { length: 32 }),
+    fullName: varchar("full_name", { length: 200 }).notNull(),
+    companyName: varchar("company_name", { length: 200 }),
+    nip: varchar("nip", { length: 20 }), // Polish VAT ID for B2B invoices
+
+    deliveryMethod: varchar("delivery_method", { length: 64 }).notNull(), // e.g. "inpost_locker"
+    deliveryAddress: jsonb("delivery_address").$type<Record<string, string>>(),
+    deliveryCostPln: numeric("delivery_cost_pln", { precision: 12, scale: 2 }).notNull().default("0"),
+
+    subtotalPln: numeric("subtotal_pln", { precision: 12, scale: 2 }).notNull(),
+    totalPln: numeric("total_pln", { precision: 12, scale: 2 }).notNull(),
+
+    paymentProvider: varchar("payment_provider", { length: 32 }).notNull().default("przelewy24"),
+    paymentSessionId: varchar("payment_session_id", { length: 120 }),
+    paidAt: timestamp("paid_at", { withTimezone: true }),
+
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("orders_status_idx").on(t.status)],
+);
+
+export const orderItems = pgTable("order_items", {
+  id: serial("id").primaryKey(),
+  orderId: integer("order_id")
+    .notNull()
+    .references(() => orders.id, { onDelete: "cascade" }),
+  // Snapshot of the product at purchase time, so later edits don't change old orders.
+  productId: integer("product_id").references(() => products.id, { onDelete: "set null" }),
+  sku: varchar("sku", { length: 64 }).notNull(),
+  name: varchar("name", { length: 300 }).notNull(),
+  unitPricePln: numeric("unit_price_pln", { precision: 12, scale: 2 }).notNull(),
+  quantity: integer("quantity").notNull(),
+});
