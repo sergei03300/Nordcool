@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { bulkSetStatus, recalcAllPrices } from "./actions";
+import { bulkUpdate, recalcAllPrices } from "./actions";
+import { BulkBar } from "./bulk-bar";
 import { STATUS_LABELS } from "@/lib/admin/labels";
-import { countByStatus, listCategories, listProducts, PRODUCT_ISSUES, STATUSES } from "@/lib/admin/products";
+import { countByStatus, listAssemblies, listAttributes, listCategories, listEquipmentModels, listProducts, PRODUCT_ISSUES, STATUSES } from "@/lib/admin/products";
 
 
 export default function AdminProductsPage({ searchParams }: PageProps<"/admin">) {
@@ -18,10 +19,13 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 async function ProductList({ searchParams }: { searchParams: PageProps<"/admin">["searchParams"] }) {
   const sp = await searchParams;
   const filter = { q: one(sp.q), status: one(sp.status), category: one(sp.category), issue: one(sp.issue), page: Number(one(sp.page)) || 1 };
-  const [{ items, total, page, pages }, categories, counts] = await Promise.all([
+  const [{ items, total, page, pages }, categories, counts, assemblies, attributes, models] = await Promise.all([
     listProducts(filter),
     listCategories(),
     countByStatus(),
+    listAssemblies(),
+    listAttributes(),
+    listEquipmentModels(),
   ]);
   const pageHref = (p: number) => {
     const u = new URLSearchParams({ ...filter, page: String(p) });
@@ -69,14 +73,14 @@ async function ProductList({ searchParams }: { searchParams: PageProps<"/admin">
         {(filter.q || filter.status || filter.category || filter.issue) && <Link href="/admin" className="px-2 py-1.5 text-sm text-zinc-500 underline">Сбросить</Link>}
       </form>
 
-      <form action={bulkSetStatus}>
-        <div className="mb-2 flex items-center gap-2 text-sm">
-          <span className="text-zinc-500">Найдено: {total}. Отмеченным:</span>
-          <select name="bulkStatus" className="rounded border border-zinc-300 px-2 py-1">
-            {STATUSES.map((st) => <option key={st} value={st}>{STATUS_LABELS[st]}</option>)}
-          </select>
-          <button className="rounded border border-zinc-300 bg-white px-2 py-1 hover:bg-zinc-100">Сменить статус</button>
-        </div>
+      <form action={bulkUpdate}>
+        <BulkBar
+          total={total}
+          categories={categories.map((c) => ({ id: c.id, name: c.name ?? c.slug }))}
+          assemblies={assemblies.map((a) => ({ id: a.id, name: a.name ?? a.slug }))}
+          attributes={attributes.map((a) => ({ id: a.id, name: a.nameRu ?? a.code, unit: a.unit }))}
+          models={models.map((m) => ({ id: m.id, name: `${m.make} ${m.modelName}` }))}
+        />
         <div className="overflow-x-auto rounded border border-zinc-200 bg-white">
           <table className="w-full text-sm">
             <thead className="bg-zinc-100 text-left text-xs uppercase text-zinc-500">

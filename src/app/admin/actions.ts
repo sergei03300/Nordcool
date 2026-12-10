@@ -193,12 +193,46 @@ export async function updateProduct(id: number, _prev: FormState, fd: FormData):
   return { ok: true, message: `Сохранено: ${priceGrossPln} PLN брутто${note}`, errors: [] };
 }
 
-export async function bulkSetStatus(fd: FormData) {
+/** Bulk change for the products ticked in the list: status, category, assembly, a characteristic or compatibility. */
+export async function bulkUpdate(fd: FormData) {
   await requireAdmin();
-  const status = str(fd, "bulkStatus") as ProductStatus;
-  const ids = fd.getAll("ids").map(Number).filter(Number.isInteger);
-  if (!STATUSES.includes(status) || !ids.length) return;
-  await db.update(s.products).set({ status, updatedAt: new Date() }).where(inArray(s.products.id, ids));
+  const ids = [...new Set(fd.getAll("ids").map(Number).filter(Number.isInteger))];
+  if (!ids.length) return;
+  const field = str(fd, "bulkField");
+  const value = str(fd, "bulkValue");
+  const now = new Date();
+  if (field === "status") {
+    if (!STATUSES.includes(value as ProductStatus)) return;
+    await db.update(s.products).set({ status: value as ProductStatus, updatedAt: now }).where(inArray(s.products.id, ids));
+  } else if (field === "category") {
+    const categoryId = Number(value);
+    if (!Number.isInteger(categoryId)) return;
+    await db.update(s.products).set({ categoryId, updatedAt: now }).where(inArray(s.products.id, ids));
+  } else if (field === "assembly") {
+    const assemblyId = value ? Number(value) : null;
+    if (assemblyId !== null && !Number.isInteger(assemblyId)) return;
+    await db.update(s.products).set({ assemblyId, updatedAt: now }).where(inArray(s.products.id, ids));
+  } else if (field === "attribute") {
+    const attributeId = Number(str(fd, "bulkAttribute"));
+    const [def] = await db.select().from(s.attributes).where(eq(s.attributes.id, attributeId));
+    if (!def) return;
+    if (!value) {
+      await db.delete(s.productAttributes).where(and(eq(s.productAttributes.attributeId, attributeId), inArray(s.productAttributes.productId, ids)));
+    } else {
+      const n = normalizeAttrValue(def.kind, value);
+      if ("error" in n) return;
+      await db.insert(s.productAttributes).values(ids.map((productId) => ({ productId, attributeId, ...n })))
+        .onConflictDoUpdate({ target: [s.productAttributes.productId, s.productAttributes.attributeId], set: { value: n.value, valueNum: n.valueNum } });
+    }
+  } else if (field === "addModel" || field === "removeModel") {
+    const equipmentModelId = Number(value);
+    if (!Number.isInteger(equipmentModelId)) return;
+    if (field === "addModel") {
+      await db.insert(s.productCompatibility).values(ids.map((productId) => ({ productId, equipmentModelId }))).onConflictDoNothing();
+    } else {
+      await db.delete(s.productCompatibility).where(and(eq(s.productCompatibility.equipmentModelId, equipmentModelId), inArray(s.productCompatibility.productId, ids)));
+    }
+  }
   refresh();
 }
 

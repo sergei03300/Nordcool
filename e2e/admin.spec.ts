@@ -76,3 +76,28 @@ test("CSV import from the admin: export, check, import back; bad file is refused
   await expect(form.getByText(/Ошибок: \d+/)).toBeVisible();
   await expect(form.getByRole("button", { name: "Импортировать" })).toBeDisabled();
 });
+
+test("bulk change: set and remove a characteristic for selected products", async ({ browser }) => {
+  const page = await adminPage(browser);
+  await page.goto("/admin?q=NC-000");
+  const rows = page.locator("tbody tr");
+  await rows.nth(0).locator('input[name="ids"]').check();
+  await rows.nth(1).locator('input[name="ids"]').check();
+  const bar = page.locator("[data-testid='bulk-bar']");
+  await bar.locator('select[name="bulkField"]').selectOption("attribute");
+  await bar.locator('select[name="bulkAttribute"]').selectOption({ label: "Материал" });
+  await bar.locator('input[name="bulkValue"]').fill("E2E-MAT");
+  await bar.getByRole("button", { name: "Применить" }).click();
+  const firstId = await rows.nth(0).locator('input[name="ids"]').getAttribute("value");
+  await page.goto(`/admin/products/${firstId}`);
+  await expect(page.locator("[data-testid='product-attributes'] label:has-text('Материал') input")).toHaveValue("E2E-MAT");
+
+  await page.goto("/admin?q=NC-000");
+  await rows.nth(0).locator('input[name="ids"]').check();
+  await rows.nth(1).locator('input[name="ids"]').check();
+  await bar.locator('select[name="bulkField"]').selectOption("attribute");
+  await bar.locator('select[name="bulkAttribute"]').selectOption({ label: "Материал" });
+  await bar.getByRole("button", { name: "Применить" }).click();
+  await page.goto(`/admin/products/${firstId}`);
+  await expect(page.locator("[data-testid='product-attributes'] label:has-text('Материал') input")).toHaveValue("");
+});

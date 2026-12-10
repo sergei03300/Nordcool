@@ -171,3 +171,6 @@ Brand name and domain: not chosen yet.
 - Optional "full catalog" mode archives products missing from the file (`--archive-missing` in the CLI, a checkbox in the admin).
 - Files may reference SKUs, categories and assemblies that already exist in the database (partial supplier price lists work).
 - Admin: /admin/import ("Импорт CSV" on the products page): check first (no changes), then import; errors and warnings are listed. Round trip export -> import tested in e2e.
+
+## Bulk editing (2026-12-11)
+- Product list: tick products (or "все на странице") and change status, category, assembly, a characteristic value (empty = remove), or add/remove a compatible equipment model in one step.
