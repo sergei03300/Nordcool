@@ -120,11 +120,21 @@ const INT_RE = /^\d+$/;
  * Validate catalog rows. Errors block the import; warnings are listed in the report.
  * landedCost: optional map SKU -> landed cost per unit in PLN (from data/prices.csv).
  */
+/** What already exists in the database; lets a file reference products, categories and assemblies it does not contain. */
+export interface ValidationContext {
+  knownSkus?: Set<string>;
+  categories?: Set<string>;
+  assemblies?: Set<string>;
+}
+
 export function validateCatalog(
   header: string[],
   rows: Record<string, string>[],
   landedCost?: Map<string, number>,
+  ctx: ValidationContext = {},
 ): ValidationResult {
+  const categoryOk = (slug: string) => Boolean(CATEGORIES[slug]) || Boolean(ctx.categories?.has(slug));
+  const assemblyOk = (slug: string) => Boolean(ASSEMBLIES[slug]) || Boolean(ctx.assemblies?.has(slug));
   const issues: Issue[] = [];
   const add = (severity: Severity, line: number, sku: string, code: string, message: string) =>
     issues.push({ severity, line, sku, code, message });
@@ -150,8 +160,8 @@ export function validateCatalog(
 
     const status = r.status || "draft";
     if (!PRODUCT_STATUSES.includes(status as (typeof PRODUCT_STATUSES)[number])) err("bad_status", `Статус "${r.status}"`);
-    if (!r.category_slug || !CATEGORIES[r.category_slug]) err("bad_category", `Категория "${r.category_slug ?? ""}"`);
-    if (r.assembly_slug && !ASSEMBLIES[r.assembly_slug]) err("bad_assembly", `Узел "${r.assembly_slug}"`);
+    if (!r.category_slug || !categoryOk(r.category_slug)) err("bad_category", `Категория "${r.category_slug ?? ""}"`);
+    if (r.assembly_slug && !assemblyOk(r.assembly_slug)) err("bad_assembly", `Узел "${r.assembly_slug}"`);
     if (r.specs) for (const e of parseSpecs(r.specs).errors) err("bad_specs", e);
 
     const cost = landedCostFor(r, landedCost);
@@ -179,7 +189,7 @@ export function validateCatalog(
     for (const col of ["analog_skus", "accessory_skus", "kit_skus"] as const) {
       for (const ref of splitList(r[col])) {
         if (ref === sku) err("self_relation", `${col}: ${ref}`);
-        else if (!skuLines.has(ref)) err("bad_relation", `${col}: ${ref}`);
+        else if (!skuLines.has(ref) && !ctx.knownSkus?.has(ref)) err("bad_relation", `${col}: ${ref}`);
       }
     }
 

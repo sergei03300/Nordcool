@@ -164,3 +164,10 @@ Brand name and domain: not chosen yet.
 - Dockerfile + docker-compose.yml (app + PostgreSQL 16 + volume for photos), migrations on start, `/api/health`. Guide: docs/DEPLOY.md (Docker on an EU VPS, or a managed platform with S3 storage for photos).
 - Checked in Docker: image builds, migrations apply, catalog import runs inside the container, all 20 e2e tests pass against the container (including photo upload).
 - Needed from the owner: hosting choice (see docs/DEPLOY.md), domain.
+
+## Safe catalog import (2026-12-11)
+- FIXED a data-loss risk: the old import did `TRUNCATE products ... CASCADE`, which would also wipe order lines, article links, photos and admin edits on a live shop. The import is now an update by SKU (src/lib/catalog-import.ts): new SKUs are created, known SKUs updated, nothing is deleted.
+- Empty cell = keep the current value; filled cell = replace. Characteristics merge per code. Prices are recalculated (−3%, never below cost + 20%). Default categories/assemblies are created only when missing (admin renames stay).
+- Optional "full catalog" mode archives products missing from the file (`--archive-missing` in the CLI, a checkbox in the admin).
+- Files may reference SKUs, categories and assemblies that already exist in the database (partial supplier price lists work).
+- Admin: /admin/import ("Импорт CSV" on the products page): check first (no changes), then import; errors and warnings are listed. Round trip export -> import tested in e2e.

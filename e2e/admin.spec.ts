@@ -57,3 +57,22 @@ test("overview links to products missing data", async ({ browser }) => {
   await expect(page).toHaveURL(/issue=no_photo/);
   await expect(page.locator('select[name="issue"]')).toHaveValue("no_photo");
 });
+
+test("CSV import from the admin: export, check, import back; bad file is refused", async ({ browser }) => {
+  const page = await adminPage(browser);
+  page.on("dialog", (d) => d.accept());
+  const csv = Buffer.from(await (await page.request.get("/admin/export")).body());
+  await page.goto("/admin/import");
+  const form = page.locator("[data-testid='import-form']");
+  await form.locator('input[type="file"]').setInputFiles({ name: "catalog.csv", mimeType: "text/csv", buffer: csv });
+  await form.getByRole("button", { name: "Проверить" }).click();
+  await expect(form.getByText("Ошибок нет. Можно импортировать.")).toBeVisible();
+  await form.getByRole("button", { name: "Импортировать" }).click();
+  await expect(form.getByText(/Готово: создано 0, обновлено \d+, в архив 0/)).toBeVisible({ timeout: 30_000 });
+
+  const bad = "sku,status\nNC-X,weird\n";
+  await form.locator('input[type="file"]').setInputFiles({ name: "bad.csv", mimeType: "text/csv", buffer: Buffer.from(bad) });
+  await form.getByRole("button", { name: "Проверить" }).click();
+  await expect(form.getByText(/Ошибок: \d+/)).toBeVisible();
+  await expect(form.getByRole("button", { name: "Импортировать" })).toBeDisabled();
+});

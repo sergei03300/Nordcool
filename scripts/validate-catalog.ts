@@ -3,7 +3,7 @@
 // Output: docs/CATALOG_VALIDATION.md (summary) and data/catalog-validation.csv (every issue).
 // Exit code 1 when there are errors.
 import { existsSync, readFileSync, writeFileSync } from "node:fs";
-import { issuesToCsv, parseCsv, renderReport, validateCatalog } from "../src/lib/catalog";
+import { issuesToCsv, parseCsv, renderReport, validateCatalog, type ValidationContext } from "../src/lib/catalog";
 
 export function loadLandedCost(file = "data/prices.csv"): Map<string, number> | undefined {
   if (!existsSync(file)) return undefined;
@@ -16,9 +16,9 @@ export function loadLandedCost(file = "data/prices.csv"): Map<string, number> | 
   return m;
 }
 
-export function runValidation(file: string) {
+export function runValidation(file: string, ctx: ValidationContext = {}) {
   const { header, rows } = parseCsv(readFileSync(file, "utf-8"));
-  const result = validateCatalog(header, rows, loadLandedCost());
+  const result = validateCatalog(header, rows, loadLandedCost(), ctx);
   const date = new Date().toISOString().slice(0, 10);
   writeFileSync("docs/CATALOG_VALIDATION.md", renderReport(result, file, date));
   writeFileSync("data/catalog-validation.csv", issuesToCsv(result.issues));
