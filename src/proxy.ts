@@ -1,8 +1,18 @@
 import { NextResponse, type NextRequest } from "next/server";
 import { checkAdminAuth } from "./lib/admin-auth";
+import { localeFromAcceptLanguage } from "./i18n/config";
 
-// Protects the admin area with HTTP Basic auth (ADMIN_USER / ADMIN_PASSWORD).
 export function proxy(request: NextRequest) {
+  const { pathname } = request.nextUrl;
+
+  // "/" -> the shop in the visitor's language (pl by default).
+  if (pathname === "/") {
+    const url = request.nextUrl.clone();
+    url.pathname = `/${localeFromAcceptLanguage(request.headers.get("accept-language"))}`;
+    return NextResponse.redirect(url);
+  }
+
+  // Admin area: HTTP Basic auth (ADMIN_USER / ADMIN_PASSWORD).
   const result = checkAdminAuth(request.headers.get("authorization"));
   if (result === "ok") return NextResponse.next();
   if (result === "not_configured") {
@@ -15,5 +25,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/admin", "/admin/:path*"],
+  matcher: ["/", "/admin", "/admin/:path*"],
 };

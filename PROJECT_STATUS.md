@@ -3,6 +3,12 @@
 Custom e-commerce site for refrigeration trailer/truck parts (Thermo King, Carrier Transicold aftermarket).
 Brand name and domain: not chosen yet.
 
+## Current focus (owner, 2026-12-10)
+- The catalog and prices are virtual (placeholder). Real supplier price lists come later; trade and pricing rules will be set when goods arrive.
+- Do not spend effort on pricing edge cases or catalog data quality now.
+- Focus: site structure, product cards, product relations (analogs, accessories, compatibility), admin management, and all functions working together.
+- `npm run demo:enrich` fills demo names/descriptions (ru, pl), relations and sets products active. DEMO DATA ONLY.
+
 ## Decisions
 - Stack: Next.js 16 (App Router) + TypeScript + Tailwind CSS 4, PostgreSQL 16, Drizzle ORM.
 - Prisma was dropped: its CLI must download engine binaries from binaries.prisma.sh, which the build sandbox cannot reach.
@@ -20,7 +26,7 @@ Brand name and domain: not chosen yet.
 ## Next steps
 1. ~~Catalog import with validation report~~ (done 2026-12-10, see below).
 2. ~~Admin panel (protected) for products, prices, relations, compatibility~~ (done 2026-12-10, see below). Later: orders, articles, CSV export.
-3. Design system and storefront pages: home, catalog, product card, search by number, cart, checkout.
+3. ~~Design system and storefront pages~~ (done 2026-12-10, see below). Later: real photos, filters by specs, customer accounts.
 4. Przelewy24 and InPost sandbox integrations.
 5. SEO: metadata, sitemap, hreflang, Product schema.org, redirects.
 6. Legal pages (regulamin, RODO privacy policy, returns, cookie consent).
@@ -61,3 +67,16 @@ Brand name and domain: not chosen yet.
 - products.landed_cost_pln (migration drizzle/0001_product_landed_cost.sql) stores the net landed cost. Import takes it from the optional catalog column `landed_cost_pln`, else from data/prices.csv.
 - Applies in: quotePrice(), import, admin save, "recalculate all prices", scripts/recalc-pricing.ts (data/prices.csv has a price_rule column).
 - Affected now: NC-0004, NC-0005, NC-0391, NC-0395, NC-0398. The competitor sells them below our cost, so our price is above theirs.
+
+## Storefront (step 3, 2026-12-10)
+- Routes: /{locale} with locale pl (default) and ru; "/" redirects by Accept-Language (src/proxy.ts). Dictionaries: src/i18n/dictionaries.ts (add cs/sk/en/de/lt there and in src/i18n/config.ts).
+- Two root layouts: src/app/(shop)/[locale]/layout.tsx (shop) and src/app/admin/layout.tsx (admin).
+- Pages: home (search, categories, models), /c (categories), /c/[slug] (filter by model, pagination), /models and /models/[id] (parts for a unit, filter by category),
+  /p/[slug] (price gross/net, OEM numbers linking to search, compatibility linking to model pages, analogs both ways, replaces, kit, accessories, schema.org Product JSON-LD, hreflang alternates; a slug from the other language redirects),
+  /search (exact number match first, ignores spaces/dashes), /cart (localStorage, fresh prices from DB), /checkout (InPost locker / courier / pickup), /order/[number].
+- Only products with status "active" are shown; admin status changes apply immediately (no caching yet).
+- Orders: prices are re-read from the DB on checkout; stored in orders/order_items with status "pending". Payment not connected; stock is not decremented yet.
+- Delivery prices are placeholders in src/lib/shop/orders.ts (15.99 / 19.99 / 0 PLN gross).
+- Admin: /admin/orders list and detail with status change; product edit links to the shop card.
+- Whole site is noindex while the catalog is a demo (remove robots in the shop layout at launch).
+- Demo data note: the import creates "SLXi"/"SL" models under both makes (from the source sheet); fix with the real catalog.

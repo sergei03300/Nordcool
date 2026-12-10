@@ -1,0 +1,147 @@
+import type { Metadata } from "next";
+import Link from "next/link";
+import { notFound, permanentRedirect } from "next/navigation";
+import { Suspense } from "react";
+import { AddToCart } from "@/components/shop/cart-widgets";
+import { PartImage, ProductGrid } from "@/components/shop/product-card";
+import type { ShopLocale } from "@/i18n/config";
+import { getProductBySlug } from "@/lib/shop/catalog";
+import { formatPln, netFromGross } from "@/lib/shop/format";
+import { shopLocale } from "@/lib/shop/locale";
+
+export async function generateMetadata({ params }: PageProps<"/[locale]/p/[slug]">): Promise<Metadata> {
+  const { locale } = await shopLocale();
+  const data = await getProductBySlug(locale, decodeURIComponent((await params).slug));
+  if (!data) return {};
+  const p = data.product;
+  return {
+    title: p.seoTitle || p.name,
+    description: p.seoDescription || p.shortDescription || undefined,
+    alternates: { languages: Object.fromEntries(Object.entries(p.slugs ?? {}).map(([l, s]) => [l, `/${l}/p/${s}`])) },
+  };
+}
+
+export default function ProductPage(props: PageProps<"/[locale]/p/[slug]">) {
+  return (
+    <Suspense fallback={<div className="h-96 animate-pulse rounded-lg bg-zinc-100" />}>
+      <Product {...props} />
+    </Suspense>
+  );
+}
+
+async function Product({ params }: PageProps<"/[locale]/p/[slug]">) {
+  const { locale, t } = await shopLocale();
+  const slug = decodeURIComponent((await params).slug);
+  const data = await getProductBySlug(locale, slug);
+  if (!data) notFound();
+  const { product: p, oem, interchange, models, analogs, accessories, kit, replaces } = data;
+  // A slug from the other language (e.g. after switching language) -> this language's address.
+  if (p.slug && p.slug !== slug) permanentRedirect(`/${locale}/p/${encodeURIComponent(p.slug)}`);
+
+  const dims = [p.lengthMm, p.widthMm, p.heightMm].every(Boolean) ? `${p.lengthMm}×${p.widthMm}×${p.heightMm} mm` : null;
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Product",
+    name: p.name,
+    sku: p.sku,
+    mpn: oem[0],
+    description: p.shortDescription ?? undefined,
+    image: p.images?.length ? p.images : undefined,
+    brand: { "@type": "Brand", name: "NORDCOOL" },
+    offers: {
+      "@type": "Offer",
+      priceCurrency: "PLN",
+      price: p.priceGrossPln,
+      availability: p.stockQty > 0 ? "https://schema.org/InStock" : "https://schema.org/BackOrder",
+      itemCondition: "https://schema.org/NewCondition",
+    },
+  };
+
+  return (
+    <div className="space-y-10">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <nav className="text-sm text-zinc-500">
+        <Link href={`/${locale}/c`} className="hover:text-brand-700">{t.catalog.title}</Link>
+        {p.categorySlug && <> / <Link href={`/${locale}/c/${p.categorySlug}`} className="hover:text-brand-700">{p.categoryName}</Link></>}
+      </nav>
+
+      <div className="grid gap-8 md:grid-cols-2">
+        <PartImage src={p.images?.[0] ?? null} alt={p.name} className="aspect-square w-full rounded-lg border border-zinc-200" />
+        <div className="space-y-5">
+          <h1 className="text-2xl font-semibold">{p.name}</h1>
+          <div className="text-sm text-zinc-500">{t.product.sku}: <span className="font-mono">{p.sku}</span></div>
+          <div>
+            <div className="text-3xl font-bold">{formatPln(locale, p.priceGrossPln)} <span className="text-base font-normal text-zinc-500">{t.product.priceGross}</span></div>
+            <div className="text-sm text-zinc-500">{formatPln(locale, netFromGross(p.priceGrossPln, p.vatRate))} {t.product.priceNet}</div>
+            <div className={`mt-1 text-sm font-medium ${p.stockQty > 0 ? "text-emerald-700" : "text-amber-700"}`}>{p.stockQty > 0 ? t.catalog.inStock : t.catalog.outOfStock}</div>
+          </div>
+          <AddToCart id={p.id} label={t.product.addToCart} addedLabel={t.product.added} />
+          {p.shortDescription && <p className="text-zinc-700">{p.shortDescription}</p>}
+
+          <dl className="space-y-3 rounded-lg bg-zinc-50 p-4 text-sm">
+            {oem.length > 0 && <Numbers label={t.product.oem} numbers={oem} locale={locale} />}
+            {interchange.length > 0 && <Numbers label={t.product.interchange} numbers={interchange} locale={locale} />}
+            {models.length > 0 && (
+              <div>
+                <dt className="font-medium text-zinc-500">{t.product.compatibility}</dt>
+                <dd className="mt-1 flex flex-wrap gap-2">
+                  {models.map((m) => (
+                    <Link key={m.id} href={`/${locale}/models/${m.id}`} className="rounded-full border border-zinc-300 bg-white px-2.5 py-1 hover:border-brand-600 hover:text-brand-700">
+                      {m.make} {m.modelName}
+                    </Link>
+                  ))}
+                </dd>
+              </div>
+            )}
+          </dl>
+          <p className="text-xs text-zinc-400">{t.product.aftermarket}</p>
+        </div>
+      </div>
+
+      <section className="grid gap-8 md:grid-cols-2">
+        <div>
+          <h2 className="mb-2 text-lg font-semibold">{t.product.description}</h2>
+          <p className="whitespace-pre-line text-zinc-700">{p.description || t.product.noDescription}</p>
+        </div>
+        <div>
+          <h2 className="mb-2 text-lg font-semibold">{t.product.specs}</h2>
+          <table className="w-full text-sm">
+            <tbody className="divide-y divide-zinc-200">
+              <tr><td className="py-2 text-zinc-500">{t.product.sku}</td><td className="py-2 font-mono">{p.sku}</td></tr>
+              {p.weightG ? <tr><td className="py-2 text-zinc-500">{t.product.weight}</td><td className="py-2">{(p.weightG / 1000).toLocaleString(locale)} kg</td></tr> : null}
+              {dims && <tr><td className="py-2 text-zinc-500">{t.product.dimensions}</td><td className="py-2">{dims}</td></tr>}
+              {Object.entries(p.specs ?? {}).map(([k, v]) => <tr key={k}><td className="py-2 text-zinc-500">{k}</td><td className="py-2">{v}</td></tr>)}
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      {[
+        [t.product.analogs, analogs],
+        [t.product.replaces, replaces],
+        [t.product.kit, kit],
+        [t.product.accessories, accessories],
+      ].map(([title, items]) =>
+        (items as typeof analogs).length ? (
+          <section key={title as string}>
+            <h2 className="mb-4 text-lg font-semibold">{title as string}</h2>
+            <ProductGrid items={items as typeof analogs} locale={locale} t={t} />
+          </section>
+        ) : null,
+      )}
+    </div>
+  );
+}
+
+function Numbers({ label, numbers, locale }: { label: string; numbers: string[]; locale: ShopLocale }) {
+  return (
+    <div>
+      <dt className="font-medium text-zinc-500">{label}</dt>
+      <dd className="mt-1 flex flex-wrap gap-2 font-mono">
+        {numbers.map((n) => (
+          <Link key={n} href={`/${locale}/search?q=${encodeURIComponent(n)}`} className="rounded bg-white px-2 py-0.5 ring-1 ring-zinc-200 hover:text-brand-700">{n}</Link>
+        ))}
+      </dd>
+    </div>
+  );
+}

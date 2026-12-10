@@ -1,4 +1,5 @@
 import Link from "next/link";
+import "../globals.css";
 
 export const metadata = { title: "Nordcool — админка", robots: { index: false, follow: false } };
 
@@ -7,16 +8,22 @@ export const instant = false;
 
 export default function AdminLayout({ children }: LayoutProps<"/admin">) {
   return (
+    <html lang="ru" className="h-full antialiased">
+      <body className="min-h-full font-sans">
     <div className="min-h-full bg-zinc-50 text-zinc-900">
       <header className="border-b border-zinc-200 bg-white">
         <div className="mx-auto flex max-w-7xl items-center gap-6 px-4 py-3">
           <Link href="/admin" className="font-semibold">Nordcool · админка</Link>
           <nav className="flex gap-4 text-sm text-zinc-600">
             <Link href="/admin" className="hover:text-zinc-900">Товары</Link>
+            <Link href="/admin/orders" className="hover:text-zinc-900">Заказы</Link>
+            <Link href="/ru" className="hover:text-zinc-900">Магазин ↗</Link>
           </nav>
         </div>
       </header>
       <main className="mx-auto max-w-7xl px-4 py-6">{children}</main>
     </div>
+      </body>
+    </html>
   );
 }

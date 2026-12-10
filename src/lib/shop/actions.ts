@@ -1,0 +1,89 @@
+"use server";
+
+import { db } from "@/db";
+import * as s from "@/db/schema";
+import { isShopLocale, type ShopLocale } from "@/i18n/config";
+import { getCartProducts, type ProductCard } from "./catalog";
+import { DELIVERY_METHODS, EMAIL_RE, isDeliveryMethod, newOrderNumber, orderTotals, POSTCODE_PL_RE } from "./orders";
+
+export async function loadCart(locale: string, ids: number[]): Promise<ProductCard[]> {
+  if (!isShopLocale(locale) || !Array.isArray(ids)) return [];
+  return getCartProducts(locale, ids.map(Number));
+}
+
+export interface CheckoutInput {
+  locale: string;
+  lines: { id: number; qty: number }[];
+  fullName: string;
+  email: string;
+  phone: string;
+  companyName: string;
+  nip: string;
+  deliveryMethod: string;
+  lockerId: string;
+  street: string;
+  postcode: string;
+  city: string;
+}
+
+export type CheckoutResult = { ok: true; number: string } | { ok: false; fields: string[]; message?: string };
+
+/** Creates an order with prices read from the database (never from the browser). Payment is not connected yet. */
+export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> {
+  const locale: ShopLocale = isShopLocale(input.locale) ? input.locale : "pl";
+  const v = (k: keyof CheckoutInput) => String(input[k] ?? "").trim().slice(0, 200);
+  const fields: string[] = [];
+  if (!v("fullName")) fields.push("fullName");
+  if (!EMAIL_RE.test(v("email"))) fields.push("email");
+  if (v("phone").replace(/\D/g, "").length < 9) fields.push("phone");
+  const method = v("deliveryMethod");
+  if (!isDeliveryMethod(method)) fields.push("deliveryMethod");
+  else {
+    const m = DELIVERY_METHODS[method];
+    if (m.needsLocker && !/^[A-Z0-9]{4,12}$/i.test(v("lockerId"))) fields.push("lockerId");
+    if (m.needsAddress) {
+      if (!v("street")) fields.push("street");
+      if (!POSTCODE_PL_RE.test(v("postcode"))) fields.push("postcode");
+      if (!v("city")) fields.push("city");
+    }
+  }
+  const nip = v("nip").replace(/[\s-]/g, "");
+  if (nip && !/^\d{10}$/.test(nip)) fields.push("nip");
+
+  const qty = new Map<number, number>();
+  for (const l of Array.isArray(input.lines) ? input.lines : []) {
+    const id = Number(l?.id), q = Number(l?.qty);
+    if (Number.isInteger(id) && Number.isInteger(q) && q > 0) qty.set(id, Math.min(999, (qty.get(id) ?? 0) + q));
+  }
+  const products = await getCartProducts(locale, [...qty.keys()]);
+  if (!products.length) return { ok: false, fields, message: "empty_cart" };
+  if (fields.length || !isDeliveryMethod(method)) return { ok: false, fields };
+
+  const items = products.map((p) => ({ productId: p.id, sku: p.sku, name: p.name, unitPricePln: p.priceGrossPln, quantity: qty.get(p.id)! }));
+  const totals = orderTotals(items, method);
+  const number = newOrderNumber();
+  const address: Record<string, string> | null = DELIVERY_METHODS[method].needsLocker
+    ? { lockerId: v("lockerId").toUpperCase() }
+    : DELIVERY_METHODS[method].needsAddress
+      ? { street: v("street"), postcode: v("postcode"), city: v("city"), country: "PL" }
+      : null;
+
+  await db.transaction(async (tx) => {
+    const [order] = await tx.insert(s.orders).values({
+      number,
+      locale,
+      email: v("email"),
+      phone: v("phone"),
+      fullName: v("fullName"),
+      companyName: v("companyName") || null,
+      nip: nip || null,
+      deliveryMethod: method,
+      deliveryAddress: address,
+      deliveryCostPln: totals.deliveryPln,
+      subtotalPln: totals.subtotalPln,
+      totalPln: totals.totalPln,
+    }).returning({ id: s.orders.id });
+    await tx.insert(s.orderItems).values(items.map((i) => ({ ...i, orderId: order.id })));
+  });
+  return { ok: true, number };
+}

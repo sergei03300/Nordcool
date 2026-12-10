@@ -61,6 +61,9 @@ async function EditProduct({ params }: { params: PageProps<"/admin/products/[id]
   return (
     <div className="space-y-4">
       <Link href="/admin" className="text-sm text-zinc-500 underline">← Все товары</Link>
+      {p.status === "active" && initial.ru.slug && (
+        <Link href={`/ru/p/${initial.ru.slug}`} className="float-right text-sm text-blue-700 underline">Открыть в магазине ↗</Link>
+      )}
       <h1 className="text-xl font-semibold">
         <span className="font-mono">{p.sku}</span> · {initial.ru.name || "без названия"}
       </h1>

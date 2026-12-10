@@ -192,3 +192,12 @@ export async function recalcAllPrices() {
   refresh();
 }
 
+
+export async function setOrderStatus(fd: FormData) {
+  await requireAdmin();
+  const id = Number(fd.get("id"));
+  const status = String(fd.get("status")) as (typeof s.orderStatus.enumValues)[number];
+  if (!Number.isInteger(id) || !s.orderStatus.enumValues.includes(status)) return;
+  await db.update(s.orders).set({ status, ...(status === "paid" ? { paidAt: new Date() } : {}) }).where(eq(s.orders.id, id));
+  refresh();
+}

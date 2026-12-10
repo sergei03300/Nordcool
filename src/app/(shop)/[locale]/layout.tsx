@@ -1,0 +1,78 @@
+import type { Metadata } from "next";
+import { Inter } from "next/font/google";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { locale as localeParam } from "next/root-params";
+import { Suspense } from "react";
+import "../../globals.css";
+import { CartProvider } from "@/components/shop/cart-context";
+import { CartBadge } from "@/components/shop/cart-widgets";
+import { LangSwitch } from "@/components/shop/lang-switch";
+import { isShopLocale, SHOP_LOCALES } from "@/i18n/config";
+import { getDictionary } from "@/i18n/dictionaries";
+
+const inter = Inter({ variable: "--font-inter", subsets: ["latin", "latin-ext", "cyrillic"] });
+
+export function generateStaticParams() {
+  return SHOP_LOCALES.map((locale) => ({ locale }));
+}
+
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await localeParam();
+  if (!isShopLocale(locale)) return {};
+  const t = getDictionary(locale);
+  return {
+    title: { default: `Nordcool — ${t.brandTagline}`, template: "%s | Nordcool" },
+    description: t.home.heroText,
+    // The store is a demo until the real catalog is loaded.
+    robots: { index: false, follow: false },
+  };
+}
+
+export default async function ShopLayout({ children }: LayoutProps<"/[locale]">) {
+  const locale = await localeParam();
+  if (!isShopLocale(locale)) notFound();
+  const t = getDictionary(locale);
+
+  return (
+    <html lang={locale} className={`${inter.variable} h-full antialiased`}>
+      <body className="flex min-h-full flex-col font-sans">
+        <CartProvider>
+          <header className="bg-brand-900 text-white">
+            <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-3 px-4 py-3">
+              <Link href={`/${locale}`} className="flex items-center gap-2">
+                <svg aria-hidden width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2" /></svg>
+                <span className="text-xl font-bold tracking-wide">NORDCOOL</span>
+              </Link>
+              <form action={`/${locale}/search`} className="order-last flex w-full md:order-none md:w-auto md:flex-1">
+                <input
+                  name="q"
+                  placeholder={t.search.placeholder}
+                  aria-label={t.nav.search}
+                  className="w-full rounded-l-md border-0 bg-white px-3 py-2 text-sm text-zinc-900 outline-none"
+                />
+                <button className="rounded-r-md bg-brand-600 px-4 text-sm font-medium hover:bg-brand-700">{t.search.button}</button>
+              </form>
+              <nav className="flex items-center gap-1 text-sm">
+                <Link href={`/${locale}/c`} className="rounded-md px-3 py-2 hover:bg-white/10">{t.nav.catalog}</Link>
+                <Link href={`/${locale}/models`} className="rounded-md px-3 py-2 hover:bg-white/10">{t.nav.models}</Link>
+                <CartBadge href={`/${locale}/cart`} label={t.nav.cart} />
+              </nav>
+              <Suspense fallback={null}>
+                <LangSwitch current={locale} />
+              </Suspense>
+            </div>
+          </header>
+          <div className="border-b border-amber-200 bg-amber-50 px-4 py-1.5 text-center text-xs text-amber-900">{t.home.demo}</div>
+          <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6">{children}</main>
+          <footer className="border-t border-zinc-200 bg-zinc-50">
+            <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-4 px-4 py-6 text-xs text-zinc-500">
+              <span>© Nordcool · {t.brandTagline}</span>
+              <span>{t.footer.demo}</span>
+            </div>
+          </footer>
+        </CartProvider>
+      </body>
+    </html>
+  );
+}
