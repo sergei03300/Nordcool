@@ -276,3 +276,14 @@ export async function findProductSlugBySkuSuffix(locale: ShopLocale, slug: strin
     where p.status = 'active' and lower(p.sku) = ${m[1]} limit 1`);
   return row?.slug ?? null;
 }
+
+/** Accessories and kit parts of the given products that are not among them: "bought together" in the cart. */
+export async function getCartSuggestions(locale: ShopLocale, ids: number[], limit = 4) {
+  const clean = [...new Set(ids.filter((n) => Number.isInteger(n) && n > 0))].slice(0, 100);
+  if (!clean.length) return [];
+  const arr = `{${clean.join(",")}}`;
+  return rows<ProductCard>(sql`select ${cardColumns()} from products p ${cardJoins(locale)}
+    where p.status = 'active' and p.id <> all(${arr}::int[])
+      and p.id in (select r.to_product_id from product_relations r where r.kind in ('accessory', 'kit') and r.from_product_id = any(${arr}::int[]))
+    order by p.stock_qty > 0 desc, p.sku limit ${limit}`);
+}

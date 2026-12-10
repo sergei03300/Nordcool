@@ -5,6 +5,7 @@ import { Suspense } from "react";
 import { GridSkeleton } from "@/components/shop/loading";
 import { listCategories, listModels } from "@/lib/shop/catalog";
 import { shopLocale } from "@/lib/shop/locale";
+import { RecentlyViewed } from "@/components/shop/product-strips";
 
 export async function generateMetadata(): Promise<Metadata> {
   const { locale } = await shopLocale();
@@ -27,6 +28,7 @@ export default async function HomePage() {
       <Suspense fallback={<GridSkeleton n={4} />}>
         <HomeSections />
       </Suspense>
+      <RecentlyViewed locale={locale} t={t} />
     </div>
   );
 }

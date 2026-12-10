@@ -60,6 +60,8 @@ const ru = {
   },
   model: { title: "Запчасти для", parts: "Подходящие запчасти", all: "Все модели", byAssembly: "Выберите узел" },
   cart: {
+    suggestions: "С этим покупают",
+    recent: "Вы недавно смотрели",
     title: "Корзина",
     empty: "Корзина пуста.",
     toCatalog: "Перейти в каталог",
@@ -224,6 +226,8 @@ const pl: Dict = {
   },
   model: { title: "Części do", parts: "Pasujące części", all: "Wszystkie modele", byAssembly: "Wybierz zespół" },
   cart: {
+    suggestions: "Często kupowane razem",
+    recent: "Ostatnio oglądane",
     title: "Koszyk",
     empty: "Koszyk jest pusty.",
     toCatalog: "Przejdź do katalogu",

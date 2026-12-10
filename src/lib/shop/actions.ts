@@ -10,8 +10,13 @@ import { currentCustomer } from "@/lib/auth/session";
 import { deliverPending, enqueueMail, staffAddress } from "@/lib/mail/outbox";
 import { newOrderStaffMail, orderConfirmationMail } from "@/lib/mail/templates";
 import { SITE_URL } from "@/lib/site";
-import { getCartProducts, type ProductCard } from "./catalog";
+import { getCartProducts, getCartSuggestions, type ProductCard } from "./catalog";
 import { DELIVERY_METHODS, EMAIL_RE, isDeliveryMethod, newOrderNumber, orderTotals, POSTCODE_PL_RE } from "./orders";
+
+export async function loadSuggestions(locale: string, ids: number[]): Promise<ProductCard[]> {
+  if (!isShopLocale(locale) || !Array.isArray(ids)) return [];
+  return getCartSuggestions(locale, ids.map(Number));
+}
 
 export async function loadCart(locale: string, ids: number[]): Promise<ProductCard[]> {
   if (!isShopLocale(locale) || !Array.isArray(ids)) return [];

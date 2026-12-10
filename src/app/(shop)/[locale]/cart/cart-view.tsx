@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useCart } from "@/components/shop/cart-context";
 import { PartImage } from "@/components/shop/product-card";
 import { useCartProducts } from "@/components/shop/use-cart-products";
+import { CartSuggestions } from "@/components/shop/product-strips";
 import type { ShopLocale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { groszToPln, plnToGrosz } from "@/lib/pricing";
@@ -25,6 +26,7 @@ export function CartView({ locale, t }: { locale: ShopLocale; t: Dictionary }) {
   const total = lines.reduce((s, l) => s + (byId.has(l.id) ? plnToGrosz(byId.get(l.id)!.priceGrossPln) * l.qty : 0), 0);
 
   return (
+    <div className="space-y-10">
     <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
       <ul className="divide-y divide-zinc-200 rounded-lg border border-zinc-200">
         {lines.map((l) => {
@@ -55,6 +57,8 @@ export function CartView({ locale, t }: { locale: ShopLocale; t: Dictionary }) {
         </div>
         <Link href={`/${locale}/checkout`} className="block rounded-md bg-brand-600 py-3 text-center font-medium text-white hover:bg-brand-700">{t.cart.checkout}</Link>
       </aside>
+    </div>
+    <CartSuggestions locale={locale} t={t} ids={lines.map((l) => l.id)} />
     </div>
   );
 }

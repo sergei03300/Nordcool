@@ -47,3 +47,15 @@ test("unknown product shows the not-found page and is not indexed", async ({ pag
   await expect(page.getByRole("heading", { name: "404" })).toBeVisible();
   await expect(page.locator('meta[name="robots"][content*="noindex"]').first()).toBeAttached();
 });
+
+test("recently viewed products and cart suggestions", async ({ page }) => {
+  await page.goto(`/pl/search?q=${encodeURIComponent(OEM)}`);
+  await page.locator(visible("main a[href*='/p/']")).first().click();
+  await expect(page.locator(visible("h1"))).toContainText("58-60524-03");
+  await page.goto("/pl");
+  await expect(page.locator(visible("[data-testid='recently-viewed']"))).toContainText("58-60524-03");
+  await page.goto(`/pl/search?q=${encodeURIComponent(OEM)}`);
+  await page.locator(visible("main button:has-text('Do koszyka')")).first().click();
+  await page.goto("/pl/cart");
+  await expect(page.locator(visible("[data-testid='cart-suggestions'] a[href*='/p/']")).first()).toBeVisible();
+});

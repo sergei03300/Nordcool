@@ -157,7 +157,7 @@ Brand name and domain: not chosen yet.
 ## Quality work (2026-12-11)
 - Accessibility: axe-core shows 0 violations on 13 shop pages at 1280px and 390px (contrast, landmarks, skip link, labelled cookie dialog, decorative card images). Header fits a 390px phone (account and cart become icons).
 - Search speed: expression indexes for the normalised OEM/SKU search (exact match uses the index).
-- Browser tests in the repo: `npm run e2e` (Playwright, 20 scenarios: shop, checkout, filters, models, blog, accounts, password reset answer, admin sections, product edit + photo upload, CSV export, overview, sitemap/robots/canonical). See README. Unit tests: `npm test`.
+- Browser tests in the repo: `npm run e2e` (Playwright, 23 scenarios: shop, checkout, filters, models, blog, accounts, password reset answer, admin sections, product edit + photo upload, CSV export, overview, sitemap/robots/canonical). See README. Unit tests: `npm test`.
 - Admin overview (/admin/overview, first item in the menu): orders today/7/30 days, what needs attention (unpaid, to ship, pending/failed e-mails), customers, catalog status, card completeness (no photo, no PL card, no description, no characteristics, no models, no assembly, no cost, no weight, out of stock) with links to the filtered product list. The product list has the same "Заполненность" filter.
 
 ## Deployment package (2026-12-11)
@@ -174,3 +174,9 @@ Brand name and domain: not chosen yet.
 
 ## Bulk editing (2026-12-11)
 - Product list: tick products (or "все на странице") and change status, category, assembly, a characteristic value (empty = remove), or add/remove a compatible equipment model in one step.
+
+## Shop extras (2026-12-11)
+- "Недавно просмотренные / Ostatnio oglądane" strip on the product page and the home page (stored in the visitor's browser only, last 8 products, no cookie needed).
+- Cart: "С этим покупают / Często kupowane razem" suggestions (same assembly and same equipment models as the cart items, active and in stock first).
+- Product page: BreadcrumbList structured data (catalog -> category -> product) for search results.
+- e2e: 23 scenarios.

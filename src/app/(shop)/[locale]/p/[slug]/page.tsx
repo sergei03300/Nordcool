@@ -8,6 +8,7 @@ import { ProductGallery } from "@/components/shop/product-gallery";
 import { absoluteImageUrl } from "@/lib/media";
 import type { ShopLocale } from "@/i18n/config";
 import { ArticleList } from "@/components/shop/article-list";
+import { RecentlyViewed } from "@/components/shop/product-strips";
 import { articlesForProduct } from "@/lib/articles";
 import { findProductSlugBySkuSuffix, getProductAttributes, getProductBySlug } from "@/lib/shop/catalog";
 import { displayValue } from "@/lib/attributes";
@@ -55,6 +56,16 @@ async function Product({ params }: PageProps<"/[locale]/p/[slug]">) {
 
   const [articles, attrs] = await Promise.all([articlesForProduct(locale, p.id), getProductAttributes(locale, p.id)]);
   const dims = [p.lengthMm, p.widthMm, p.heightMm].every(Boolean) ? `${p.lengthMm}×${p.widthMm}×${p.heightMm} mm` : null;
+  const crumbs: [string, string][] = [
+    [t.catalog.title, `/${locale}/c`],
+    ...(p.categorySlug ? [[p.categoryName ?? p.categorySlug, `/${locale}/c/${p.categorySlug}`] as [string, string]] : []),
+    [p.name, `/${locale}/p/${p.slug}`],
+  ];
+  const breadcrumbs = {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: crumbs.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: `${SITE_URL}${encodeURI(path)}` })),
+  };
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -79,6 +90,7 @@ async function Product({ params }: PageProps<"/[locale]/p/[slug]">) {
   return (
     <div className="space-y-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs).replace(/</g, "\\u003c") }} />
       <nav className="text-sm text-zinc-500">
         <Link href={`/${locale}/c`} className="hover:text-brand-700">{t.catalog.title}</Link>
         {p.categorySlug && <> / <Link href={`/${locale}/c/${p.categorySlug}`} className="hover:text-brand-700">{p.categoryName}</Link></>}
@@ -165,6 +177,7 @@ async function Product({ params }: PageProps<"/[locale]/p/[slug]">) {
           <ArticleList items={articles} locale={locale} readMore={t.blog.readMore} />
         </section>
       )}
+      <RecentlyViewed locale={locale} t={t} currentId={p.id} />
     </div>
   );
 }
