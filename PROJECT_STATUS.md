@@ -159,3 +159,8 @@ Brand name and domain: not chosen yet.
 - Search speed: expression indexes for the normalised OEM/SKU search (exact match uses the index).
 - Browser tests in the repo: `npm run e2e` (Playwright, 20 scenarios: shop, checkout, filters, models, blog, accounts, password reset answer, admin sections, product edit + photo upload, CSV export, overview, sitemap/robots/canonical). See README. Unit tests: `npm test`.
 - Admin overview (/admin/overview, first item in the menu): orders today/7/30 days, what needs attention (unpaid, to ship, pending/failed e-mails), customers, catalog status, card completeness (no photo, no PL card, no description, no characteristics, no models, no assembly, no cost, no weight, out of stock) with links to the filtered product list. The product list has the same "Заполненность" filter.
+
+## Deployment package (2026-12-11)
+- Dockerfile + docker-compose.yml (app + PostgreSQL 16 + volume for photos), migrations on start, `/api/health`. Guide: docs/DEPLOY.md (Docker on an EU VPS, or a managed platform with S3 storage for photos).
+- Checked in Docker: image builds, migrations apply, catalog import runs inside the container, all 20 e2e tests pass against the container (including photo upload).
+- Needed from the owner: hosting choice (see docs/DEPLOY.md), domain.
