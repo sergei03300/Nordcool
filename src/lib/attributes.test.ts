@@ -26,3 +26,10 @@ assert.deepEqual(sortValues("text", ["b", "A", "a"]).map((x) => x.toLowerCase())
 assert.deepEqual(specFiltersFromParams({ spec_voltage: ["12", "24", "12"], q: "x", "spec_BAD!": "1", spec_thread: "M8" }), { voltage: ["12", "24"], thread: ["M8"] });
 
 console.log("attribute tests passed");
+
+import { appendSpecParams, toggleSpec } from "./attributes";
+assert.deepEqual(toggleSpec({ voltage: ["12"] }, "voltage", "24"), { voltage: ["12", "24"] });
+assert.deepEqual(toggleSpec({ voltage: ["12"] }, "voltage", "12"), {});
+assert.deepEqual(toggleSpec({}, "thread", "M8"), { thread: ["M8"] });
+assert.equal(appendSpecParams(new URLSearchParams("model=3"), { voltage: ["12", "24"] }).toString(), "model=3&spec_voltage=12&spec_voltage=24");
+console.log("spec toggle tests passed");

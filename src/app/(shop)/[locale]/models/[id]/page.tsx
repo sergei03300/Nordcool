@@ -6,16 +6,23 @@ import { Suspense } from "react";
 import { GridSkeleton } from "@/components/shop/loading";
 import { Pager } from "@/components/shop/pager";
 import { ProductGrid } from "@/components/shop/product-card";
-import { getModel, listAssemblies, listProducts } from "@/lib/shop/catalog";
+import { getModel, listAssemblies, listFacets, listProducts } from "@/lib/shop/catalog";
+import { appendSpecParams, specFiltersFromParams } from "@/lib/attributes";
+import { SpecFilters } from "@/components/shop/spec-filters";
 import { one, shopLocale } from "@/lib/shop/locale";
 
-export async function generateMetadata({ params }: PageProps<"/[locale]/models/[id]">): Promise<Metadata> {
+export async function generateMetadata({ params, searchParams }: PageProps<"/[locale]/models/[id]">): Promise<Metadata> {
   const { locale, t } = await shopLocale();
   const id = Number((await params).id);
   const model = Number.isInteger(id) ? await getModel(id) : null;
   if (!model) return {};
   const title = `${t.model.title} ${model.make} ${model.modelName}`;
-  return { title, description: `${title}. ${t.home.heroText}`, alternates: localeAlternates(locale, () => `/models/${id}`) };
+  const sp = await searchParams;
+  const filtered = (Number(one(sp.page)) || 1) > 1 || Object.keys(specFiltersFromParams(sp)).length > 0;
+  return {
+    title, description: `${title}. ${t.home.heroText}`, alternates: localeAlternates(locale, () => `/models/${id}`),
+    ...(filtered ? { robots: { index: false, follow: true } } : {}),
+  };
 }
 
 export default function ModelPage(props: PageProps<"/[locale]/models/[id]">) {
@@ -34,13 +41,17 @@ async function Model({ params, searchParams }: PageProps<"/[locale]/models/[id]"
   const page = Number(one(sp.page)) || 1;
   const model = Number.isInteger(id) ? await getModel(id) : null;
   if (!model) notFound();
-  const [assemblies, list] = await Promise.all([
+  const specs = specFiltersFromParams(sp);
+  const [assemblies, list, facets] = await Promise.all([
     listAssemblies(locale, id),
-    listProducts(locale, { modelId: id, assemblySlug: asm, page }),
+    listProducts(locale, { modelId: id, assemblySlug: asm, specs, page }),
+    listFacets(locale, { modelId: id, assemblySlug: asm, specs }),
   ]);
-  const href = (p: { assembly?: string; page?: number }) => {
+  // Switching the assembly drops characteristic filters: they differ between assemblies.
+  const href = (p: { assembly?: string; page?: number; specs?: Record<string, string[]> }) => {
     const q = new URLSearchParams();
     if (p.assembly) q.set("assembly", p.assembly);
+    appendSpecParams(q, p.specs ?? {});
     if (p.page && p.page > 1) q.set("page", String(p.page));
     const s = q.toString();
     return `/${locale}/models/${id}${s ? `?${s}` : ""}`;
@@ -64,9 +75,18 @@ async function Model({ params, searchParams }: PageProps<"/[locale]/models/[id]"
           ))}
         </div>
       </section>
-      <p className="text-sm text-zinc-500">{list.total} {t.catalog.products}</p>
-      {list.items.length ? <ProductGrid items={list.items} locale={locale} t={t} /> : <p className="text-zinc-500">{t.catalog.empty}</p>}
-      <Pager page={list.page} pages={list.pages} href={(p) => href({ assembly: asm, page: p })} t={t} />
+      <div className={facets.length ? "grid gap-6 md:grid-cols-[220px_1fr]" : ""}>
+        {facets.length > 0 && (
+          <aside className="order-last text-sm md:order-none">
+            <SpecFilters facets={facets} specs={specs} locale={locale} t={t} href={(next) => href({ assembly: asm, specs: next })} />
+          </aside>
+        )}
+        <div className="space-y-5">
+          <p className="text-sm text-zinc-500">{list.total} {t.catalog.products}</p>
+          {list.items.length ? <ProductGrid items={list.items} locale={locale} t={t} /> : <p className="text-zinc-500">{t.catalog.empty}</p>}
+          <Pager page={list.page} pages={list.pages} href={(p) => href({ assembly: asm, page: p, specs })} t={t} />
+        </div>
+      </div>
     </div>
   );
 }

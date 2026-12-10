@@ -69,3 +69,18 @@ export function specFiltersFromParams(sp: Record<string, string | string[] | und
   }
   return out;
 }
+
+/** Adds or removes one value of a characteristic filter. */
+export function toggleSpec(specs: Record<string, string[]>, code: string, value: string): Record<string, string[]> {
+  const cur = specs[code] ?? [];
+  const next = cur.includes(value) ? cur.filter((v) => v !== value) : [...cur, value];
+  const out = { ...specs };
+  if (next.length) out[code] = next;
+  else delete out[code];
+  return out;
+}
+
+export function appendSpecParams(q: URLSearchParams, specs: Record<string, string[]>): URLSearchParams {
+  for (const [code, vals] of Object.entries(specs)) for (const v of vals) q.append(`spec_${code}`, v);
+  return q;
+}

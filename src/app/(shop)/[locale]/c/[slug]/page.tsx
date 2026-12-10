@@ -7,7 +7,8 @@ import { GridSkeleton } from "@/components/shop/loading";
 import { Pager } from "@/components/shop/pager";
 import { ProductGrid } from "@/components/shop/product-card";
 import { listAssemblies, listCategories, listFacets, listModels, listProducts } from "@/lib/shop/catalog";
-import { displayValue, specFiltersFromParams } from "@/lib/attributes";
+import { appendSpecParams, specFiltersFromParams } from "@/lib/attributes";
+import { SpecFilters } from "@/components/shop/spec-filters";
 import { one, shopLocale } from "@/lib/shop/locale";
 
 export async function generateMetadata({ params, searchParams }: PageProps<"/[locale]/c/[slug]">): Promise<Metadata> {
@@ -57,19 +58,11 @@ async function Category({ params, searchParams }: PageProps<"/[locale]/c/[slug]"
     const q = new URLSearchParams();
     if (p.model) q.set("model", String(p.model));
     if (p.assembly) q.set("assembly", p.assembly);
-    for (const [code, vals] of Object.entries(p.specs ?? specs)) for (const v of vals) q.append(`spec_${code}`, v);
+    appendSpecParams(q, p.specs ?? specs);
     if (p.page && p.page > 1) q.set("page", String(p.page));
     const s = q.toString();
     return `/${locale}/c/${slug}${s ? `?${s}` : ""}`;
   };
-  const toggle = (code: string, value: string) => {
-    const cur = specs[code] ?? [];
-    const next = cur.includes(value) ? cur.filter((v) => v !== value) : [...cur, value];
-    const { [code]: _drop, ...rest } = specs;
-    void _drop;
-    return href({ model: modelId, assembly: asm, specs: next.length ? { ...rest, [code]: next } : rest });
-  };
-  const hasSpecs = Object.keys(specs).length > 0;
 
   return (
     <div className="grid gap-6 md:grid-cols-[220px_1fr]">
@@ -99,34 +92,7 @@ async function Category({ params, searchParams }: PageProps<"/[locale]/c/[slug]"
             ))}
           </ul>
         </div>
-        {facets.length > 0 && (
-          <div className="space-y-4" data-testid="spec-filters">
-            <div>
-              <div className="font-semibold">{t.product.specs}</div>
-              {hasSpecs && <Link href={href({ model: modelId, assembly: asm, specs: {} })} className="text-xs text-brand-700 underline">{t.catalog.resetFilters}</Link>}
-            </div>
-            {facets.map((f) => (
-              <div key={f.code}>
-                <div className="mb-1 text-zinc-500">{f.name}</div>
-                <ul className="space-y-1">
-                  {f.values.map((v) => (
-                    <li key={v.value}>
-                      <Link
-                        href={toggle(f.code, v.value)}
-                        rel="nofollow"
-                        aria-current={v.selected || undefined}
-                        className={`flex items-center gap-2 ${v.count === 0 && !v.selected ? "pointer-events-none text-zinc-300" : v.selected ? "font-medium text-brand-700" : "text-zinc-600 hover:text-brand-700"}`}
-                      >
-                        <span className={`inline-block h-3.5 w-3.5 shrink-0 rounded-sm border ${v.selected ? "border-brand-600 bg-brand-600" : "border-zinc-400"}`} aria-hidden />
-                        {displayValue(v.value, f.unit, locale)} <span className="text-zinc-400">({v.count})</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            ))}
-          </div>
-        )}
+        <SpecFilters facets={facets} specs={specs} locale={locale} t={t} href={(next) => href({ model: modelId, assembly: asm, specs: next })} />
         <div>
           <div className="mb-2 font-semibold">{t.catalog.filterModel}</div>
           <ul className="space-y-1">
