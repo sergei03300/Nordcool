@@ -157,7 +157,7 @@ Brand name and domain: not chosen yet.
 ## Quality work (2026-12-11)
 - Accessibility: axe-core shows 0 violations on 13 shop pages at 1280px and 390px (contrast, landmarks, skip link, labelled cookie dialog, decorative card images). Header fits a 390px phone (account and cart become icons).
 - Search speed: expression indexes for the normalised OEM/SKU search (exact match uses the index).
-- Browser tests in the repo: `npm run e2e` (Playwright, 23 scenarios: shop, checkout, filters, models, blog, accounts, password reset answer, admin sections, product edit + photo upload, CSV export, overview, sitemap/robots/canonical). See README. Unit tests: `npm test`.
+- Browser tests in the repo: `npm run e2e` (Playwright, 24 scenarios: shop, checkout, filters, models, blog, accounts, password reset answer, admin sections, product edit + photo upload, CSV export, overview, sitemap/robots/canonical). See README. Unit tests: `npm test`.
 - Admin overview (/admin/overview, first item in the menu): orders today/7/30 days, what needs attention (unpaid, to ship, pending/failed e-mails), customers, catalog status, card completeness (no photo, no PL card, no description, no characteristics, no models, no assembly, no cost, no weight, out of stock) with links to the filtered product list. The product list has the same "Заполненность" filter.
 
 ## Deployment package (2026-12-11)
@@ -180,3 +180,9 @@ Brand name and domain: not chosen yet.
 - Cart: "С этим покупают / Często kupowane razem" suggestions (accessories and kit parts linked to the cart items in the admin's product relations; active only, in stock first).
 - Product page: BreadcrumbList structured data (catalog -> category -> product) for search results.
 - e2e: 23 scenarios.
+
+## Orders in the admin (2026-12-11)
+- /admin/orders: search by number, e-mail, name, company, NIP or phone (digits match regardless of spaces), date range (Warsaw days), counts per status, total sum of the found orders, 50 per page.
+- "Скачать CSV": the filtered orders, one row per order line (for accounting / a spreadsheet). Customer-entered text is protected against spreadsheet formula injection.
+- Build no longer warns about tracing the whole project (photo storage paths marked as runtime-only).
+- e2e: 24 scenarios.

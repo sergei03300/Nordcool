@@ -101,3 +101,18 @@ test("bulk change: set and remove a characteristic for selected products", async
   await page.goto(`/admin/products/${firstId}`);
   await expect(page.locator("[data-testid='product-attributes'] label:has-text('Материал') input")).toHaveValue("");
 });
+
+test("orders: search, date filter and CSV export", async ({ browser }) => {
+  const page = await adminPage(browser);
+  await page.goto("/admin/orders");
+  await page.fill('input[name="q"]', "no-such-customer-xyz");
+  await page.click("button:has-text('Найти')");
+  await expect(page).toHaveURL(/q=no-such-customer-xyz/);
+  await expect(page.getByTestId("orders-summary")).toContainText("Найдено: 0");
+  await page.goto("/admin/orders?from=2000-01-01&to=2000-01-02");
+  await expect(page.getByTestId("orders-summary")).toContainText("Найдено: 0");
+  const res = await page.request.get("/admin/orders/export?status=pending");
+  expect(res.status()).toBe(200);
+  const header = (await res.text()).replace(/^﻿/, "").split("\n")[0];
+  for (const col of ["number", "email", "total_pln", "sku", "quantity"]) expect(header.split(",")).toContain(col);
+});

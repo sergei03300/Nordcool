@@ -22,7 +22,7 @@ export const CONTENT_TYPES: Record<string, string> = {
 };
 
 export function uploadDir(env: Record<string, string | undefined> = process.env): string {
-  return path.resolve(env.UPLOAD_DIR || "uploads");
+  return path.resolve(/* turbopackIgnore: true */ process.cwd(), env.UPLOAD_DIR || "uploads");
 }
 
 /** Detects the image type by magic bytes, never by file name or the browser's MIME type. */
@@ -100,7 +100,7 @@ export async function readMediaFile(segments: string[]): Promise<{ body: Buffer;
   const file = resolveMediaPath(segments);
   if (!file) return null;
   try {
-    return { body: await readFile(file), contentType: CONTENT_TYPES[path.extname(file).toLowerCase()] };
+    return { body: await readFile(/* turbopackIgnore: true */ file), contentType: CONTENT_TYPES[path.extname(file).toLowerCase()] };
   } catch {
     return null;
   }
