@@ -13,6 +13,7 @@ import {
   uniqueIndex,
   index,
 } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
 
 // ---------- Enums ----------
 
@@ -123,6 +124,8 @@ export const products = pgTable(
     index("products_category_idx").on(t.categoryId),
     index("products_assembly_idx").on(t.assemblyId),
     index("products_status_idx").on(t.status),
+    // Matches the normalised number search in src/lib/shop/catalog.ts (spaces, dashes, dots, slashes removed).
+    index("products_sku_norm_idx").using("btree", sql`regexp_replace(upper(${t.sku}), '[\\s\\-./]', '', 'g')`),
   ],
 );
 
@@ -201,7 +204,10 @@ export const productAliases = pgTable(
     number: varchar("number", { length: 120 }).notNull(),
     kind: aliasKind("kind").notNull(),
   },
-  (t) => [index("product_aliases_number_idx").on(t.number)],
+  (t) => [
+    index("product_aliases_number_idx").on(t.number),
+    index("product_aliases_number_norm_idx").using("btree", sql`regexp_replace(upper(${t.number}), '[\\s\\-./]', '', 'g')`),
+  ],
 );
 
 // Refrigeration equipment, e.g. Thermo King / Carrier Transicold models.

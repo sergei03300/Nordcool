@@ -1,0 +1,2 @@
+CREATE INDEX "product_aliases_number_norm_idx" ON "product_aliases" USING btree (regexp_replace(upper("number"), '[\s\-./]', '', 'g'));--> statement-breakpoint
+CREATE INDEX "products_sku_norm_idx" ON "products" USING btree (regexp_replace(upper("sku"), '[\s\-./]', '', 'g'));
