@@ -15,6 +15,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
         <div className="mx-auto flex max-w-7xl items-center gap-6 px-4 py-3">
           <Link href="/admin" className="font-semibold">Nordcool · админка</Link>
           <nav className="flex gap-4 text-sm text-zinc-600">
+            <Link href="/admin/overview" className="hover:text-zinc-900">Сводка</Link>
             <Link href="/admin" className="hover:text-zinc-900">Товары</Link>
             <Link href="/admin/categories" className="hover:text-zinc-900">Категории</Link>
             <Link href="/admin/assemblies" className="hover:text-zinc-900">Узлы</Link>

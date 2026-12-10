@@ -11,7 +11,29 @@ export interface ProductListFilter {
   q?: string;
   status?: string;
   category?: string;
+  issue?: string;
   page?: number;
+}
+
+/** Card quality problems, shared by the product list filter and the overview page. Expects alias p for products. */
+export const PRODUCT_ISSUES = {
+  no_photo: { label: "Без фото", where: sql`jsonb_array_length(p.image_urls) = 0` },
+  no_pl: { label: "Без польской карточки", where: sql`not exists (select 1 from product_translations t where t.product_id = p.id and t.locale = 'pl')` },
+  no_description: { label: "Без описания", where: sql`not exists (select 1 from product_translations t where t.product_id = p.id and coalesce(t.description, '') <> '')` },
+  no_specs: { label: "Без характеристик", where: sql`not exists (select 1 from product_attributes pa where pa.product_id = p.id)` },
+  no_models: { label: "Без совместимых моделей", where: sql`not exists (select 1 from product_compatibility pc where pc.product_id = p.id)` },
+  no_assembly: { label: "Без узла", where: sql`p.assembly_id is null` },
+  no_cost: { label: "Без себестоимости", where: sql`p.landed_cost_pln is null` },
+  no_weight: { label: "Без веса", where: sql`p.weight_g is null` },
+  out_of_stock: { label: "Нет в наличии", where: sql`p.stock_qty <= 0` },
+} as const;
+export type ProductIssue = keyof typeof PRODUCT_ISSUES;
+export const isProductIssue = (v: string): v is ProductIssue => v in PRODUCT_ISSUES;
+
+export async function countIssues(): Promise<Record<ProductIssue, number>> {
+  const cols = Object.entries(PRODUCT_ISSUES).map(([k, v]) => sql`count(*) filter (where ${v.where})::int as ${sql.identifier(k)}`);
+  const [row] = (await db.execute(sql`select ${sql.join(cols, sql`, `)} from products p where p.status <> 'archived'`)).rows;
+  return row as Record<ProductIssue, number>;
 }
 
 /** Normalised part number: upper case, no spaces, dashes, dots or slashes. */
@@ -21,6 +43,9 @@ export async function listProducts(f: ProductListFilter) {
   const conds = [];
   if (f.status && (STATUSES as readonly string[]).includes(f.status)) conds.push(eq(s.products.status, f.status as ProductStatus));
   if (f.category) conds.push(eq(s.categories.slug, f.category));
+  if (f.issue && isProductIssue(f.issue)) {
+    conds.push(sql`exists (select 1 from products p where p.id = ${s.products.id} and ${PRODUCT_ISSUES[f.issue].where})`);
+  }
   const q = f.q?.trim();
   if (q) {
     const like = `%${q}%`;

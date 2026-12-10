@@ -153,3 +153,9 @@ Brand name and domain: not chosen yet.
 - Admin: /admin/mail (filter by status, preview in a sandboxed frame, text version, send pending, retry failed); order page lists its e-mails.
 - Checked end to end with a local test SMTP server: 7 of 7 e-mails delivered. No real e-mail was sent.
 - Needed from the owner: an e-mail service and sender address (see "Needed from the owner").
+
+## Quality work (2026-12-11)
+- Accessibility: axe-core shows 0 violations on 13 shop pages at 1280px and 390px (contrast, landmarks, skip link, labelled cookie dialog, decorative card images). Header fits a 390px phone (account and cart become icons).
+- Search speed: expression indexes for the normalised OEM/SKU search (exact match uses the index).
+- Browser tests in the repo: `npm run e2e` (Playwright, 20 scenarios: shop, checkout, filters, models, blog, accounts, password reset answer, admin sections, product edit + photo upload, CSV export, overview, sitemap/robots/canonical). See README. Unit tests: `npm test`.
+- Admin overview (/admin/overview, first item in the menu): orders today/7/30 days, what needs attention (unpaid, to ship, pending/failed e-mails), customers, catalog status, card completeness (no photo, no PL card, no description, no characteristics, no models, no assembly, no cost, no weight, out of stock) with links to the filtered product list. The product list has the same "Заполненность" filter.

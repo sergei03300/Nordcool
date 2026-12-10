@@ -2,7 +2,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { bulkSetStatus, recalcAllPrices } from "./actions";
 import { STATUS_LABELS } from "@/lib/admin/labels";
-import { countByStatus, listCategories, listProducts, STATUSES } from "@/lib/admin/products";
+import { countByStatus, listCategories, listProducts, PRODUCT_ISSUES, STATUSES } from "@/lib/admin/products";
 
 
 export default function AdminProductsPage({ searchParams }: PageProps<"/admin">) {
@@ -17,7 +17,7 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 
 async function ProductList({ searchParams }: { searchParams: PageProps<"/admin">["searchParams"] }) {
   const sp = await searchParams;
-  const filter = { q: one(sp.q), status: one(sp.status), category: one(sp.category), page: Number(one(sp.page)) || 1 };
+  const filter = { q: one(sp.q), status: one(sp.status), category: one(sp.category), issue: one(sp.issue), page: Number(one(sp.page)) || 1 };
   const [{ items, total, page, pages }, categories, counts] = await Promise.all([
     listProducts(filter),
     listCategories(),
@@ -60,8 +60,12 @@ async function ProductList({ searchParams }: { searchParams: PageProps<"/admin">
           <option value="">Все категории</option>
           {categories.map((c) => <option key={c.id} value={c.slug}>{c.name ?? c.slug}</option>)}
         </select>
+        <select name="issue" defaultValue={filter.issue} className="rounded border border-zinc-300 px-2 py-1.5 text-sm">
+          <option value="">Любая заполненность</option>
+          {Object.entries(PRODUCT_ISSUES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
+        </select>
         <button className="rounded bg-zinc-900 px-3 py-1.5 text-sm text-white">Найти</button>
-        {(filter.q || filter.status || filter.category) && <Link href="/admin" className="px-2 py-1.5 text-sm text-zinc-500 underline">Сбросить</Link>}
+        {(filter.q || filter.status || filter.category || filter.issue) && <Link href="/admin" className="px-2 py-1.5 text-sm text-zinc-500 underline">Сбросить</Link>}
       </form>
 
       <form action={bulkSetStatus}>

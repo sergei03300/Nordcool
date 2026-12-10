@@ -10,7 +10,7 @@ test("admin needs a password", async ({ request }) => {
 test("admin sections open", async ({ browser }) => {
   const page = await adminPage(browser);
   for (const [path, heading] of [
-    ["/admin", "Товары"], ["/admin/categories", "Категории"], ["/admin/assemblies", "Узлы"], ["/admin/attributes", "Характеристики"],
+    ["/admin/overview", "Сводка"], ["/admin", "Товары"], ["/admin/categories", "Категории"], ["/admin/assemblies", "Узлы"], ["/admin/attributes", "Характеристики"],
     ["/admin/models", "Модели"], ["/admin/articles", "Статьи"], ["/admin/orders", "Заказы"], ["/admin/customers", "Покупатели"], ["/admin/mail", "Письма"],
   ] as const) {
     await page.goto(path);
@@ -48,4 +48,12 @@ test("catalog CSV export has the import columns", async ({ browser }) => {
   expect(res.status()).toBe(200);
   const header = (await res.text()).replace(/^﻿/, "").split("\n")[0];
   for (const col of ["sku", "oem_numbers", "name_pl", "image_urls", "assembly_slug", "specs"]) expect(header.split(",")).toContain(col);
+});
+
+test("overview links to products missing data", async ({ browser }) => {
+  const page = await adminPage(browser);
+  await page.goto("/admin/overview");
+  await page.getByRole("link", { name: "Без фото" }).click();
+  await expect(page).toHaveURL(/issue=no_photo/);
+  await expect(page.locator('select[name="issue"]')).toHaveValue("no_photo");
 });
