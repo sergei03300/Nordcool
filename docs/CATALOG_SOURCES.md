@@ -24,7 +24,7 @@ Status: DRAFT. Every product is `draft`, stock is the owner's hypothesis, nothin
 - The stock sheet's summary shows 429 rows. Import gives 419 (see above).
 
 ## Conflicts to resolve
-- Pricing: the business plan (Claude Doc 4xEdwu7Fc5EYp4a6xKM25C) says the base price equals the competitor's net price, with a gross margin of about 75% on the starting stock. The rule given in this project is net -3%. Decide which one applies.
+- Pricing: resolved on 2026-12-10. The owner keeps net -3% from the competitor. The business plan's base-price wording is outdated for pricing; its other figures are still used. The 75% gross-margin figure and the scenarios in the plan assume the old base price and need recalculation.
 - Supplier prices on the "Поставщики Alibaba" sheet are unverified.
 
 ## Open checks

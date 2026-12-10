@@ -12,6 +12,7 @@ Working name: Nordcool. Brand and domain not yet confirmed (see trademark notes 
 - Later: Czech (cs), Slovak (sk), English (en), German (de), Lithuanian (lt).
 
 ## Pricing
+- Decided by the owner on 2026-12-10: -3% from the competitor's NET price. This overrides the base-price wording in the business plan (Claude Doc 4xEdwu7Fc5EYp4a6xKM25C).
 - Competitor reference: tk.istore.pl (CHŁODNICTWO Rakoniewice). Their listed net price is the reference.
 - Our NET price = competitor NET price x 0.97 (3% below). Rounded to grosz (0.01 PLN).
 - Our GROSS price = our NET x (1 + VAT rate). Default VAT rate 23%. Rounded to grosz.
@@ -31,3 +32,8 @@ Working name: Nordcool. Brand and domain not yet confirmed (see trademark notes 
 
 ## Legal (to be prepared before launch)
 - Terms of sale (regulamin), privacy policy (RODO), cookie consent, returns (14 days for consumers), seller details.
+
+## Business assumptions source
+- Business plan (Claude Doc 4xEdwu7Fc5EYp4a6xKM25C) is the source for budget, costs, duties, logistics, sales scenarios and the launch plan.
+- Starting stock: sheet "Стартовый склад" (https://claude.ai/artifact/Qux3dEtdmADVFbuqdFs1Ad), imported into data/catalog.csv.
+- Where the plan and this file differ, this file's pricing rule applies. Other sections of the plan are used as written, unless the owner says otherwise.
