@@ -2,7 +2,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ProductForm, type ProductFormData } from "./product-form";
-import { getProduct, listEquipmentModels } from "@/lib/admin/products";
+import { getProduct, listCategories, listEquipmentModels } from "@/lib/admin/products";
+import { DeleteProduct } from "./delete-product";
 
 export default function EditProductPage({ params }: PageProps<"/admin/products/[id]">) {
   return (
@@ -15,7 +16,7 @@ export default function EditProductPage({ params }: PageProps<"/admin/products/[
 async function EditProduct({ params }: { params: PageProps<"/admin/products/[id]">["params"] }) {
   const id = Number((await params).id);
   if (!Number.isInteger(id)) notFound();
-  const [data, models] = await Promise.all([getProduct(id), listEquipmentModels()]);
+  const [data, models, categories] = await Promise.all([getProduct(id), listEquipmentModels(), listCategories()]);
   if (!data) notFound();
   const { product: p, translations: t, aliases, modelIds, relations } = data;
 
@@ -34,6 +35,8 @@ async function EditProduct({ params }: { params: PageProps<"/admin/products/[id]
     id: p.id,
     sku: p.sku,
     status: p.status,
+    categoryId: p.categoryId ? String(p.categoryId) : "",
+    categories: categories.map((c) => ({ id: c.id, name: c.name ?? c.slug })),
     competitorName: p.competitorName ?? "",
     competitorPricePln: p.competitorPricePln ?? "",
     competitorCheckedAt: p.competitorCheckedAt ? p.competitorCheckedAt.toISOString().slice(0, 10) : "",
@@ -68,6 +71,7 @@ async function EditProduct({ params }: { params: PageProps<"/admin/products/[id]
         <span className="font-mono">{p.sku}</span> · {initial.ru.name || "без названия"}
       </h1>
       <ProductForm initial={initial} />
+      <DeleteProduct id={p.id} sku={p.sku} />
     </div>
   );
 }

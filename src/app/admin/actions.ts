@@ -2,6 +2,7 @@
 
 import { and, eq, inArray } from "drizzle-orm";
 import { refresh } from "next/cache";
+import { redirect } from "next/navigation";
 import { headers } from "next/headers";
 import { db } from "@/db";
 import * as s from "@/db/schema";
@@ -36,6 +37,10 @@ export async function updateProduct(id: number, _prev: FormState, fd: FormData):
 
   const status = str(fd, "status") as ProductStatus;
   if (!STATUSES.includes(status)) errors.push("Неизвестный статус");
+
+  const categoryRaw = str(fd, "categoryId");
+  const categoryId = categoryRaw ? Number(categoryRaw) : null;
+  if (categoryId !== null && !Number.isInteger(categoryId)) errors.push("Неизвестная категория");
 
   const vatRate = str(fd, "vatRate") || "23";
   if (!/^\d+$/.test(vatRate) || Number(vatRate) > 100) errors.push("НДС: целое число от 0 до 100");
@@ -112,7 +117,7 @@ export async function updateProduct(id: number, _prev: FormState, fd: FormData):
   try {
     await db.transaction(async (tx) => {
       await tx.update(s.products).set({
-        status, vatRate, priceGrossPln, competitorPricePln, landedCostPln,
+        status, categoryId, vatRate, priceGrossPln, competitorPricePln, landedCostPln,
         competitorCheckedAt: str(fd, "competitorCheckedAt") ? new Date(str(fd, "competitorCheckedAt")) : null,
         stockQty, weightG, lengthMm, widthMm, heightMm, imageUrls,
         updatedAt: new Date(),
@@ -200,4 +205,47 @@ export async function setOrderStatus(fd: FormData) {
   if (!Number.isInteger(id) || !s.orderStatus.enumValues.includes(status)) return;
   await db.update(s.orders).set({ status, ...(status === "paid" ? { paidAt: new Date() } : {}) }).where(eq(s.orders.id, id));
   refresh();
+}
+
+export async function createProduct(_prev: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const errors: string[] = [];
+  const sku = str(fd, "sku").toUpperCase();
+  const name = str(fd, "name_ru");
+  const categoryId = Number(str(fd, "categoryId")) || null;
+  if (!/^[A-Z0-9][A-Z0-9-]{1,63}$/.test(sku)) errors.push("SKU: латинские буквы, цифры и дефис, например NC-0500");
+  if (!name) errors.push("Название (ru) обязательно");
+  let priceGrossPln = "0.00";
+  let competitorPricePln: string | null = null;
+  if (str(fd, "competitorPricePln")) {
+    try {
+      const q = quotePrice(str(fd, "competitorPricePln"));
+      priceGrossPln = q.ourGrossPln;
+      competitorPricePln = q.competitorNetPln;
+    } catch { errors.push("Цена конкурента нетто: число вида 299.00"); }
+  }
+  if (!errors.length) {
+    const [dup] = await db.select({ id: s.products.id }).from(s.products).where(eq(s.products.sku, sku));
+    if (dup) errors.push(`SKU ${sku} уже есть`);
+  }
+  if (errors.length) return { ok: false, message: "Не создано", errors };
+
+  const id = await db.transaction(async (tx) => {
+    const [p] = await tx.insert(s.products).values({
+      sku, status: "draft", categoryId, priceGrossPln, competitorPricePln,
+      competitorCheckedAt: competitorPricePln ? new Date() : null,
+    }).returning({ id: s.products.id });
+    await tx.insert(s.productTranslations).values({ productId: p.id, locale: "ru", name, slug: slugify(`${name}-${sku}`) });
+    return p.id;
+  });
+  redirect(`/admin/products/${id}`);
+}
+
+/** Deletes a product. Past orders keep their own copy of SKU, name and price. */
+export async function deleteProduct(fd: FormData) {
+  await requireAdmin();
+  const id = Number(fd.get("id"));
+  if (!Number.isInteger(id) || fd.get("confirm") !== "yes") return;
+  await db.delete(s.products).where(eq(s.products.id, id));
+  redirect("/admin");
 }

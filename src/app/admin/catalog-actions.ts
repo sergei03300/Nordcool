@@ -1,0 +1,98 @@
+"use server";
+
+import { and, eq, sql } from "drizzle-orm";
+import { refresh } from "next/cache";
+import { headers } from "next/headers";
+import { db } from "@/db";
+import * as s from "@/db/schema";
+import { checkAdminAuth } from "@/lib/admin-auth";
+import { slugify } from "@/lib/catalog";
+
+async function requireAdmin() {
+  if (checkAdminAuth((await headers()).get("authorization")) !== "ok") throw new Error("Unauthorized");
+}
+const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
+
+export interface ActionState { ok: boolean; message: string }
+
+// ---------- Categories ----------
+
+export async function saveCategory(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const id = Number(str(fd, "id")) || null;
+  const nameRu = str(fd, "name_ru");
+  const namePl = str(fd, "name_pl");
+  const slug = slugify(str(fd, "slug") || namePl || nameRu).replace(/[^a-z0-9-]/g, "");
+  const sortOrder = Number(str(fd, "sortOrder")) || 0;
+  const isActive = fd.get("isActive") === "on";
+  if (!nameRu || !namePl) return { ok: false, message: "Нужны названия на ru и pl" };
+  if (!slug) return { ok: false, message: "Адрес (slug) латиницей обязателен" };
+  const [taken] = await db.select({ id: s.categories.id }).from(s.categories).where(eq(s.categories.slug, slug));
+  if (taken && taken.id !== id) return { ok: false, message: `Адрес ${slug} уже занят` };
+
+  await db.transaction(async (tx) => {
+    let catId = id;
+    if (catId) await tx.update(s.categories).set({ slug, sortOrder, isActive }).where(eq(s.categories.id, catId));
+    else catId = (await tx.insert(s.categories).values({ slug, sortOrder, isActive }).returning({ id: s.categories.id }))[0].id;
+    for (const [locale, name, description] of [["ru", nameRu, str(fd, "desc_ru")], ["pl", namePl, str(fd, "desc_pl")]] as const) {
+      await tx.insert(s.categoryTranslations).values({ categoryId: catId, locale, name, description: description || null })
+        .onConflictDoUpdate({ target: [s.categoryTranslations.categoryId, s.categoryTranslations.locale], set: { name, description: description || null } });
+    }
+  });
+  refresh();
+  return { ok: true, message: "Сохранено" };
+}
+
+export async function deleteCategory(fd: FormData) {
+  await requireAdmin();
+  const id = Number(fd.get("id"));
+  if (!Number.isInteger(id)) return;
+  const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(s.products).where(eq(s.products.categoryId, id));
+  if (n > 0) return; // the page only offers delete for empty categories
+  await db.delete(s.categories).where(eq(s.categories.id, id));
+  refresh();
+}
+
+// ---------- Equipment models ----------
+
+const optYear = (v: string) => (/^\d{4}$/.test(v) ? Number(v) : null);
+
+export async function saveModel(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const id = Number(str(fd, "id")) || null;
+  const make = str(fd, "make");
+  const modelName = str(fd, "modelName");
+  if (!make || !modelName) return { ok: false, message: "Нужны марка и модель" };
+  const [dup] = await db.select({ id: s.equipmentModels.id }).from(s.equipmentModels)
+    .where(and(eq(s.equipmentModels.make, make), eq(s.equipmentModels.modelName, modelName)));
+  if (dup && dup.id !== id) return { ok: false, message: `${make} ${modelName} уже есть. Используйте «Объединить».` };
+  const values = { make, modelName, series: str(fd, "series") || null, yearFrom: optYear(str(fd, "yearFrom")), yearTo: optYear(str(fd, "yearTo")) };
+  if (id) await db.update(s.equipmentModels).set(values).where(eq(s.equipmentModels.id, id));
+  else await db.insert(s.equipmentModels).values(values);
+  refresh();
+  return { ok: true, message: "Сохранено" };
+}
+
+/** Moves all compatibility from one model to another, then deletes the first. */
+export async function mergeModel(fd: FormData) {
+  await requireAdmin();
+  const from = Number(fd.get("id"));
+  const into = Number(fd.get("into"));
+  if (!Number.isInteger(from) || !Number.isInteger(into) || from === into) return;
+  await db.transaction(async (tx) => {
+    await tx.execute(sql`
+      insert into product_compatibility (product_id, equipment_model_id)
+      select product_id, ${into} from product_compatibility where equipment_model_id = ${from}
+      on conflict do nothing`);
+    await tx.delete(s.equipmentModels).where(eq(s.equipmentModels.id, from));
+  });
+  refresh();
+}
+
+export async function deleteModel(fd: FormData) {
+  await requireAdmin();
+  const id = Number(fd.get("id"));
+  if (!Number.isInteger(id) || fd.get("confirm") !== "yes") return;
+  await db.delete(s.equipmentModels).where(eq(s.equipmentModels.id, id));
+  refresh();
+}

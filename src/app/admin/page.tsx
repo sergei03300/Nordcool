@@ -38,11 +38,16 @@ async function ProductList({ searchParams }: { searchParams: PageProps<"/admin">
             {STATUSES.map((st) => `${STATUS_LABELS[st]}: ${counts[st] ?? 0}`).join(" · ")}
           </p>
         </div>
+        <div className="flex gap-2">
+        <Link href="/admin/products/new" className="rounded bg-zinc-900 px-3 py-1.5 text-sm text-white">+ Новый товар</Link>
+        {/* A file download, not a page: a plain link is intended. */}
+        <a href="/admin/export" download className="rounded border border-zinc-300 bg-white px-3 py-1.5 text-sm hover:bg-zinc-100">Экспорт CSV</a>
         <form action={recalcAllPrices}>
           <button className="rounded border border-zinc-300 bg-white px-3 py-1.5 text-sm hover:bg-zinc-100" title="Цена нетто = нетто конкурента × 0.97, но не ниже себестоимости; брутто = нетто × (1 + НДС)">
             Пересчитать все цены (−3%, не ниже себестоимости)
           </button>
         </form>
+        </div>
       </div>
 
       <form className="flex flex-wrap gap-2" action="/admin">

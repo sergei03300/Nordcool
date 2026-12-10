@@ -25,7 +25,7 @@ Brand name and domain: not chosen yet.
 
 ## Next steps
 1. ~~Catalog import with validation report~~ (done 2026-12-10, see below).
-2. ~~Admin panel (protected) for products, prices, relations, compatibility~~ (done 2026-12-10, see below). Later: orders, articles, CSV export.
+2. ~~Admin panel (protected) for products, prices, relations, compatibility~~ (done 2026-12-10, see below). Orders, categories, models and CSV export added too. Later: articles, photo upload.
 3. ~~Design system and storefront pages~~ (done 2026-12-10, see below). Later: real photos, filters by specs, customer accounts.
 4. Przelewy24 and InPost sandbox integrations: POSTPONED by the owner (2026-12-10), will be connected later.
 5. ~~SEO~~ (done 2026-12-10, see below).
@@ -37,6 +37,16 @@ Brand name and domain: not chosen yet.
 - `npm run catalog:validate` checks data/catalog.csv; `npm run catalog:import` validates, then loads it (replaces catalog tables).
 - `npm test` runs the unit tests (pricing, catalog validation, admin auth).
 - Admin: set ADMIN_PASSWORD (and optionally ADMIN_USER, default "admin") in .env, then open /admin. Without ADMIN_PASSWORD the admin answers 503.
+
+## Needed from the owner (development continues without it; placeholders stay)
+- Company details after registration: name, full address, NIP, REGON, register entry, phone, return address (COMPANY_* in .env; highlighted on legal pages).
+  Temporary (owner, 2026-12-10): COMPANY_EMAIL = owner's e-mail, COMPANY_ADDRESS = "Warszawa". Set them in .env / hosting env only; the repo is public, so the e-mail is not committed.
+- Lawyer's review of the legal page drafts; decisions marked [DO UZUPEŁNIENIA]: payment term, order processing time, EU delivery, B2B warranty exclusion.
+- Real catalog and supplier price lists; pricing/trade rules when goods arrive.
+- Przelewy24 and InPost accounts (sandbox first) when the owner decides to connect them.
+- Delivery prices (placeholders 15.99 / 19.99 / 0 PLN in src/lib/shop/orders.ts).
+- Brand/domain decision (NEXT_PUBLIC_SITE_URL), hosting.
+- Product photos.
 
 ## Open questions for the owner
 - Brand/product name and domain.
@@ -89,3 +99,9 @@ Brand name and domain: not chosen yet.
 - Legal pages /{locale}/legal/{terms|privacy|returns|cookies}: DRAFT texts in src/content/legal-pl.ts (binding) and legal-ru.ts (translation). Seller fields come from COMPANY_*; empty ones are highlighted. Marked [DO UZUPEŁNIENIA] where the owner must decide (payment, delivery times, B2B warranty).
 - Checkout requires accepting the terms and privacy policy; button text "Zamówienie z obowiązkiem zapłaty" (Polish consumer law).
 - Cookie notice: only necessary storage (cart in localStorage), so it is an information notice. Replace with opt-in consent when analytics/marketing is added.
+
+## Admin catalog management (2026-12-10)
+- Products: create (/admin/products/new, starts as draft), category select on the edit page, delete with confirmation (orders keep their copy; "Archive" status is the soft option).
+- /admin/categories: create/edit ru+pl names, SEO descriptions, slug, order, visibility; delete only when empty.
+- /admin/models: create/edit make, model, series, years; merge a duplicate into another model (moves compatibility); delete with confirmation.
+- /admin/export: whole catalog as CSV in the import format (+ landed_cost_pln). Export -> edit -> `npm run catalog:import` round-trips (validated: 0 errors).

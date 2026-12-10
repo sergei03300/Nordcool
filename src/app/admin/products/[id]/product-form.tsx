@@ -11,6 +11,8 @@ export interface ProductFormData {
   id: number;
   sku: string;
   status: string;
+  categoryId: string;
+  categories: { id: number; name: string }[];
   competitorName: string;
   competitorPricePln: string;
   competitorCheckedAt: string;
@@ -93,6 +95,12 @@ export function ProductForm({ initial }: { initial: ProductFormData }) {
             <Field label="Статус">
               <select name="status" defaultValue={initial.status} className={input}>
                 {Object.entries(STATUS_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
+              </select>
+            </Field>
+            <Field label="Категория">
+              <select name="categoryId" defaultValue={initial.categoryId} className={input}>
+                <option value="">— без категории —</option>
+                {initial.categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             </Field>
             <Field label="Остаток, шт.">
