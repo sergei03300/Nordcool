@@ -1,5 +1,6 @@
 // Catalog CSV parsing and validation, shared by the import script and its tests.
 // Column layout: docs/CATALOG_TEMPLATE.csv.
+import { parseSpecs } from "./attributes";
 import { isValidImageUrl } from "./media";
 import { plnToGrosz, quotePrice } from "./pricing";
 
@@ -11,8 +12,9 @@ export const CATALOG_COLUMNS = [
   "weight_g", "length_mm", "width_mm", "height_mm", "image_urls",
 ] as const;
 
-/** Optional columns: landed_cost_pln (net landed cost per unit; when absent, data/prices.csv is used) and assembly_slug. */
-export const OPTIONAL_COLUMNS = ["landed_cost_pln", "assembly_slug"] as const;
+/** Optional columns: landed_cost_pln (net landed cost per unit; when absent, data/prices.csv is used), assembly_slug
+ * and specs (characteristics "code=value;code=value"; codes from /admin/attributes, checked by the import). */
+export const OPTIONAL_COLUMNS = ["landed_cost_pln", "assembly_slug", "specs"] as const;
 
 export type CatalogRow = Record<(typeof CATALOG_COLUMNS)[number], string>;
 
@@ -99,6 +101,7 @@ export const ISSUE_TITLES: Record<string, string> = {
   no_models: "Нет совместимых моделей",
   bad_cost: "Себестоимость в неверном формате",
   bad_assembly: "Неизвестный узел (assembly_slug)",
+  bad_specs: "Характеристики (specs) в неверном формате: code=value;code=value",
   cost_floor: "−3% ниже себестоимости: цена = себестоимость + 20%",
   no_cost: "Нет себестоимости: защита «не ниже себестоимости» не работает",
   active_incomplete: "Статус active, но карточка неполная",
@@ -149,6 +152,7 @@ export function validateCatalog(
     if (!PRODUCT_STATUSES.includes(status as (typeof PRODUCT_STATUSES)[number])) err("bad_status", `Статус "${r.status}"`);
     if (!r.category_slug || !CATEGORIES[r.category_slug]) err("bad_category", `Категория "${r.category_slug ?? ""}"`);
     if (r.assembly_slug && !ASSEMBLIES[r.assembly_slug]) err("bad_assembly", `Узел "${r.assembly_slug}"`);
+    if (r.specs) for (const e of parseSpecs(r.specs).errors) err("bad_specs", e);
 
     const cost = landedCostFor(r, landedCost);
     let costOk = true;

@@ -3,7 +3,7 @@ import { connection } from "next/server";
 import { db } from "@/db";
 import { CATALOG_COLUMNS, OPTIONAL_COLUMNS } from "@/lib/catalog";
 
-// Exports the catalog from the database in the import format (docs/CATALOG_TEMPLATE.csv) plus landed_cost_pln.
+// Exports the catalog from the database in the import format (docs/CATALOG_TEMPLATE.csv) plus landed_cost_pln, assembly_slug and specs.
 // The admin proxy protects /admin/*, so this route needs no extra check.
 export async function GET() {
   await connection();
@@ -19,7 +19,9 @@ export async function GET() {
       p.competitor_price_pln as competitor_net_pln, '' as competitor_url, p.vat_rate::int as vat_rate, p.stock_qty,
       p.weight_g, p.length_mm, p.width_mm, p.height_mm,
       (select string_agg(x, ';') from jsonb_array_elements_text(p.image_urls) x) as image_urls,
-      p.landed_cost_pln, a.slug as assembly_slug
+      p.landed_cost_pln, a.slug as assembly_slug,
+      (select string_agg(at.code || '=' || replace(pa.value, ';', ','), ';' order by at.sort_order, at.id)
+        from product_attributes pa join attributes at on at.id = pa.attribute_id where pa.product_id = p.id) as specs
     from products p
     left join assemblies a on a.id = p.assembly_id
     left join brands b on b.id = p.brand_id

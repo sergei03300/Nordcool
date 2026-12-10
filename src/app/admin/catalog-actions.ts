@@ -6,6 +6,7 @@ import { headers } from "next/headers";
 import { db } from "@/db";
 import * as s from "@/db/schema";
 import { checkAdminAuth } from "@/lib/admin-auth";
+import { ATTRIBUTE_CODE_RE, normalizeAttrValue } from "@/lib/attributes";
 import { slugify } from "@/lib/catalog";
 
 async function requireAdmin() {
@@ -128,5 +129,61 @@ export async function deleteAssembly(fd: FormData) {
   const id = Number(fd.get("id"));
   if (!Number.isInteger(id) || fd.get("confirm") !== "yes") return;
   await db.delete(s.assemblies).where(eq(s.assemblies.id, id)); // products keep working, their assembly becomes empty
+  refresh();
+}
+
+// ---------- Characteristics (attributes) ----------
+
+export async function saveAttribute(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const id = Number(str(fd, "id")) || null;
+  const nameRu = str(fd, "name_ru");
+  const namePl = str(fd, "name_pl");
+  const code = (str(fd, "code") || slugify(namePl || nameRu).replace(/-/g, "_")).toLowerCase();
+  const kind = str(fd, "kind") === "number" ? "number" : "text";
+  const unit = str(fd, "unit") || null;
+  const filterable = fd.get("filterable") === "on";
+  const sortOrder = Number(str(fd, "sortOrder")) || 0;
+  if (!nameRu || !namePl) return { ok: false, message: "Нужны названия на ru и pl" };
+  if (!ATTRIBUTE_CODE_RE.test(code)) return { ok: false, message: "Код: латиница, цифры и _, начинается с буквы (например voltage)" };
+  if (unit && unit.length > 20) return { ok: false, message: "Единица: до 20 символов" };
+  const [taken] = await db.select({ id: s.attributes.id }).from(s.attributes).where(eq(s.attributes.code, code));
+  if (taken && taken.id !== id) return { ok: false, message: `Код ${code} уже занят` };
+
+  // Switching to "number" is allowed only when every stored value is a number.
+  const updates: { productId: number; value: string; valueNum: string | null }[] = [];
+  if (id) {
+    const values = await db.select().from(s.productAttributes).where(eq(s.productAttributes.attributeId, id));
+    const bad: string[] = [];
+    for (const v of values) {
+      const n = normalizeAttrValue(kind, v.value);
+      if ("error" in n) bad.push(v.value);
+      else updates.push({ productId: v.productId, ...n });
+    }
+    if (bad.length) return { ok: false, message: `Нельзя сделать числом: есть нечисловые значения (${[...new Set(bad)].slice(0, 5).join(", ")})` };
+  }
+
+  await db.transaction(async (tx) => {
+    let aid = id;
+    if (aid) await tx.update(s.attributes).set({ code, kind, unit, filterable, sortOrder }).where(eq(s.attributes.id, aid));
+    else aid = (await tx.insert(s.attributes).values({ code, kind, unit, filterable, sortOrder }).returning({ id: s.attributes.id }))[0].id;
+    for (const [locale, name] of [["ru", nameRu], ["pl", namePl]] as const) {
+      await tx.insert(s.attributeTranslations).values({ attributeId: aid, locale, name })
+        .onConflictDoUpdate({ target: [s.attributeTranslations.attributeId, s.attributeTranslations.locale], set: { name } });
+    }
+    for (const u of updates) {
+      await tx.update(s.productAttributes).set({ value: u.value, valueNum: u.valueNum })
+        .where(and(eq(s.productAttributes.attributeId, aid), eq(s.productAttributes.productId, u.productId)));
+    }
+  });
+  refresh();
+  return { ok: true, message: "Сохранено" };
+}
+
+export async function deleteAttribute(fd: FormData) {
+  await requireAdmin();
+  const id = Number(fd.get("id"));
+  if (!Number.isInteger(id) || fd.get("confirm") !== "yes") return;
+  await db.delete(s.attributes).where(eq(s.attributes.id, id)); // values on products are removed with it
   refresh();
 }

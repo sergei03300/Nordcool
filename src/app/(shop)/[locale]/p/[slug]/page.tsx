@@ -9,7 +9,8 @@ import { absoluteImageUrl } from "@/lib/media";
 import type { ShopLocale } from "@/i18n/config";
 import { ArticleList } from "@/components/shop/article-list";
 import { articlesForProduct } from "@/lib/articles";
-import { findProductSlugBySkuSuffix, getProductBySlug } from "@/lib/shop/catalog";
+import { findProductSlugBySkuSuffix, getProductAttributes, getProductBySlug } from "@/lib/shop/catalog";
+import { displayValue } from "@/lib/attributes";
 import { localeAlternates, SITE_URL } from "@/lib/site";
 import { formatPln, netFromGross } from "@/lib/shop/format";
 import { shopLocale } from "@/lib/shop/locale";
@@ -52,7 +53,7 @@ async function Product({ params }: PageProps<"/[locale]/p/[slug]">) {
   // A slug from the other language (e.g. after switching language) -> this language's address.
   if (p.slug && p.slug !== slug) permanentRedirect(`/${locale}/p/${encodeURIComponent(p.slug)}`);
 
-  const articles = await articlesForProduct(locale, p.id);
+  const [articles, attrs] = await Promise.all([articlesForProduct(locale, p.id), getProductAttributes(locale, p.id)]);
   const dims = [p.lengthMm, p.widthMm, p.heightMm].every(Boolean) ? `${p.lengthMm}×${p.widthMm}×${p.heightMm} mm` : null;
   const jsonLd = {
     "@context": "https://schema.org",
@@ -63,6 +64,9 @@ async function Product({ params }: PageProps<"/[locale]/p/[slug]">) {
     description: p.shortDescription ?? undefined,
     image: p.images?.length ? p.images.map((u: string) => absoluteImageUrl(u, SITE_URL)) : undefined,
     brand: { "@type": "Brand", name: "NORDCOOL" },
+    additionalProperty: attrs.length
+      ? attrs.map((a) => ({ "@type": "PropertyValue", name: a.name, value: a.value, ...(a.unit ? { unitText: a.unit } : {}) }))
+      : undefined,
     offers: {
       "@type": "Offer",
       priceCurrency: "PLN",
@@ -127,7 +131,16 @@ async function Product({ params }: PageProps<"/[locale]/p/[slug]">) {
               {p.assemblyName && <tr><td className="py-2 text-zinc-500">{t.catalog.assembly}</td><td className="py-2">{p.assemblyName}</td></tr>}
               {p.weightG ? <tr><td className="py-2 text-zinc-500">{t.product.weight}</td><td className="py-2">{(p.weightG / 1000).toLocaleString(locale)} kg</td></tr> : null}
               {dims && <tr><td className="py-2 text-zinc-500">{t.product.dimensions}</td><td className="py-2">{dims}</td></tr>}
-              {Object.entries(p.specs ?? {}).map(([k, v]) => <tr key={k}><td className="py-2 text-zinc-500">{k}</td><td className="py-2">{v}</td></tr>)}
+              {attrs.map((a) => (
+                <tr key={a.code}>
+                  <td className="py-2 text-zinc-500">{a.name}</td>
+                  <td className="py-2">
+                    {a.filterable && p.categorySlug
+                      ? <Link href={`/${locale}/c/${p.categorySlug}?spec_${a.code}=${encodeURIComponent(a.value)}`} title={t.catalog.sameSpec} className="hover:text-brand-700 hover:underline">{displayValue(a.value, a.unit, locale)}</Link>
+                      : displayValue(a.value, a.unit, locale)}
+                  </td>
+                </tr>
+              ))}
             </tbody>
           </table>
         </div>

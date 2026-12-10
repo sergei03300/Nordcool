@@ -29,6 +29,13 @@
       "when": 1796935006534,
       "tag": "0003_assemblies",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1796938335944,
+      "tag": "0004_product_attributes",
+      "breakpoints": true
     }
   ]
 }

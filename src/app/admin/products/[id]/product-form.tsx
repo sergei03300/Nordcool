@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { startTransition, useActionState, useState } from "react";
 import { updateProduct, type FormState } from "../../actions";
 import { STATUS_LABELS } from "@/lib/admin/labels";
@@ -36,6 +37,7 @@ export interface ProductFormData {
   kit: string;
   replaces: string;
   models: { id: number; label: string; checked: boolean }[];
+  attributes: { id: number; name: string; unit: string | null; kind: "number" | "text"; value: string }[];
 }
 
 const input = "w-full rounded border border-zinc-300 px-2 py-1.5 text-sm";
@@ -133,13 +135,23 @@ export function ProductForm({ initial }: { initial: ProductFormData }) {
           </div>
         </Section>
 
-        <Section title="Вес и габариты">
+        <Section title="Характеристики, вес и габариты">
           <div className="grid grid-cols-4 gap-3">
             <Field label="Вес, г"><input name="weightG" defaultValue={initial.weightG} inputMode="numeric" className={input} /></Field>
             <Field label="Длина, мм"><input name="lengthMm" defaultValue={initial.lengthMm} inputMode="numeric" className={input} /></Field>
             <Field label="Ширина, мм"><input name="widthMm" defaultValue={initial.widthMm} inputMode="numeric" className={input} /></Field>
             <Field label="Высота, мм"><input name="heightMm" defaultValue={initial.heightMm} inputMode="numeric" className={input} /></Field>
           </div>
+          {initial.attributes.length > 0 ? (
+            <div className="grid grid-cols-2 gap-3" data-testid="product-attributes">
+              {initial.attributes.map((a) => (
+                <Field key={a.id} label={`${a.name}${a.unit ? `, ${a.unit}` : ""}${a.kind === "number" ? " (число)" : ""}`}>
+                  <input name={`attr_${a.id}`} defaultValue={a.value} inputMode={a.kind === "number" ? "decimal" : undefined} className={input} />
+                </Field>
+              ))}
+            </div>
+          ) : null}
+          <p className="text-xs text-zinc-400">Пустое поле: характеристики у товара нет. Список характеристик: <Link href="/admin/attributes" className="underline">Характеристики</Link>.</p>
         </Section>
       </div>
 

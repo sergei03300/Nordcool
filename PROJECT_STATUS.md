@@ -26,7 +26,7 @@ Brand name and domain: not chosen yet.
 ## Next steps
 1. ~~Catalog import with validation report~~ (done 2026-12-10, see below).
 2. ~~Admin panel (protected) for products, prices, relations, compatibility~~ (done 2026-12-10, see below). Orders, categories, models, CSV export, articles and photo upload added too.
-3. ~~Design system and storefront pages~~ (done 2026-12-10, see below). Later: real photos, filters by specs, customer accounts.
+3. ~~Design system and storefront pages~~ (done 2026-12-10, see below). Later: real photos, customer accounts. Filters by characteristics done.
 4. Przelewy24 and InPost sandbox integrations: POSTPONED by the owner (2026-12-10), will be connected later.
 5. ~~SEO~~ (done 2026-12-10, see below).
 6. ~~Legal pages~~ drafts done 2026-12-10; need seller details and a lawyer's review before launch.
@@ -128,3 +128,11 @@ Brand name and domain: not chosen yet.
 - A file is deleted when it is removed from the last product that uses it (also when a product is deleted).
 - Shop: product page gallery (main photo + thumbnails); the first photo shows in catalog cards. JSON-LD uses absolute photo URLs.
 - CSV import/export accepts `/media/...` paths in `image_urls` besides http(s) links.
+
+## Product characteristics (2026-12-10)
+- Shared dictionary in /admin/attributes ("Характеристики"): code, RU/PL name, type (text or number), unit, "filter" flag, order. Values are language-neutral (12, R404A, 3/8" SAE); only names are translated. Switching a characteristic to "number" is refused while products hold non-numeric values.
+- Product edit page: one field per characteristic (empty = not set; numbers accept a comma).
+- Shop: characteristics table on the product page (filterable values link to the category filtered by that value), JSON-LD additionalProperty. Category pages show filters for characteristics that products in the current list have; values of one characteristic are OR-ed, different characteristics AND-ed; counts respect the other selected filters. Filtered pages are noindex, filter links nofollow.
+- CSV: optional column `specs` = `code=value;code=value`. Import stops on unknown codes or invalid numbers; the dictionary is not truncated by the import. Export writes the column, so export -> import keeps characteristics (checked: 554 values).
+- DEMO: `npm run demo:enrich` creates 9 demo characteristics (voltage, refrigerant, connection, diameter, belt length/profile, engine, compressor, material) with values picked by component. Real values come with the supplier data.
+- Later: filters on the model page and in search, numeric range filters if a characteristic gets many values.

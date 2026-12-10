@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ProductForm, type ProductFormData } from "./product-form";
-import { getProduct, listAssemblies, listCategories, listEquipmentModels } from "@/lib/admin/products";
+import { getProduct, listAssemblies, listAttributes, listCategories, listEquipmentModels } from "@/lib/admin/products";
 import { DeleteProduct } from "./delete-product";
 import { ProductPhotos } from "./product-photos";
 import { MAX_IMAGES_PER_PRODUCT } from "@/lib/media";
@@ -18,9 +18,9 @@ export default function EditProductPage({ params }: PageProps<"/admin/products/[
 async function EditProduct({ params }: { params: PageProps<"/admin/products/[id]">["params"] }) {
   const id = Number((await params).id);
   if (!Number.isInteger(id)) notFound();
-  const [data, models, categories, assemblies] = await Promise.all([getProduct(id), listEquipmentModels(), listCategories(), listAssemblies()]);
+  const [data, models, categories, assemblies, attributes] = await Promise.all([getProduct(id), listEquipmentModels(), listCategories(), listAssemblies(), listAttributes()]);
   if (!data) notFound();
-  const { product: p, translations: t, aliases, modelIds, relations } = data;
+  const { product: p, translations: t, aliases, modelIds, relations, attributeValues } = data;
 
   const aliasList = (kind: string) => aliases.filter((a) => a.kind === kind).map((a) => a.number).join("\n");
   const relList = (kind: string) => relations.filter((r) => r.kind === kind).map((r) => r.sku).join("\n");
@@ -62,6 +62,7 @@ async function EditProduct({ params }: { params: PageProps<"/admin/products/[id]
     kit: relList("kit"),
     replaces: relList("replaces"),
     models: models.map((m) => ({ id: m.id, label: `${m.make} · ${m.modelName}`, checked: modelIds.has(m.id) })),
+    attributes: attributes.map((a) => ({ id: a.id, name: a.nameRu ?? a.code, unit: a.unit, kind: a.kind, value: attributeValues[a.id] ?? "" })),
   };
 
   return (

@@ -6,6 +6,7 @@ import { sql } from "drizzle-orm";
 import { db } from "../src/db";
 import * as s from "../src/db/schema";
 import { ASSEMBLIES, CATEGORIES, landedCostFor, slugify, splitList } from "../src/lib/catalog";
+import { normalizeAttrValue, parseSpecs } from "../src/lib/attributes";
 import { quotePrice } from "../src/lib/pricing";
 import { loadLandedCost, runValidation } from "./validate-catalog";
 
@@ -23,6 +24,26 @@ async function main() {
   }
 
   const costs = loadLandedCost();
+
+  // Characteristics: the dictionary lives in the database (/admin/attributes) and survives the import.
+  const attrDefs = new Map((await db.select().from(s.attributes)).map((a) => [a.code, a]));
+  const specErrors: string[] = [];
+  const specsBySku = new Map<string, { attributeId: number; value: string; valueNum: string | null }[]>();
+  for (const r of rows) {
+    const vals = [];
+    for (const [code, raw] of parseSpecs(r.specs ?? "").pairs) {
+      const def = attrDefs.get(code);
+      if (!def) { specErrors.push(`${r.sku}: неизвестная характеристика ${code} (создайте её в /admin/attributes)`); continue; }
+      const n = normalizeAttrValue(def.kind, raw);
+      if ("error" in n) specErrors.push(`${r.sku}: ${code}: ${n.error}`);
+      else vals.push({ attributeId: def.id, ...n });
+    }
+    specsBySku.set(r.sku, vals);
+  }
+  if (specErrors.length) {
+    console.error(`Import stopped: ${specErrors.length} errors in specs:\n` + specErrors.slice(0, 30).join("\n"));
+    process.exit(1);
+  }
   await db.transaction(async (tx) => {
     await tx.execute(sql`TRUNCATE products, brands, categories, assemblies, assembly_translations, equipment_models, product_compatibility, product_relations, product_aliases, product_translations, category_translations RESTART IDENTITY CASCADE`);
 
@@ -87,6 +108,8 @@ async function main() {
         imageUrls: splitList(r.image_urls),
       }).returning();
       productIds.set(r.sku, p.id);
+      const specs = specsBySku.get(r.sku) ?? [];
+      if (specs.length) await tx.insert(s.productAttributes).values(specs.map((v) => ({ productId: p.id, ...v })));
 
       // Russian always gets a card (falls back to the Polish name); Polish only when it has a name.
       const translations = [

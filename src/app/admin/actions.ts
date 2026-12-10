@@ -9,6 +9,7 @@ import * as s from "@/db/schema";
 import { checkAdminAuth } from "@/lib/admin-auth";
 import { deleteUnusedMedia } from "@/lib/admin/media-cleanup";
 import { productIdsBySku, STATUSES, type ProductStatus } from "@/lib/admin/products";
+import { normalizeAttrValue } from "@/lib/attributes";
 import { slugify } from "@/lib/catalog";
 import { groszToPln, plnToGrosz, quotePrice } from "@/lib/pricing";
 
@@ -72,6 +73,16 @@ export async function updateProduct(id: number, _prev: FormState, fd: FormData):
   const widthMm = optInt(str(fd, "widthMm"), "Ширина", errors);
   const heightMm = optInt(str(fd, "heightMm"), "Высота", errors);
 
+
+  const attrDefs = await db.select({ id: s.attributes.id, kind: s.attributes.kind, code: s.attributes.code }).from(s.attributes);
+  const attrValues: { attributeId: number; value: string; valueNum: string | null }[] = [];
+  for (const a of attrDefs) {
+    const raw = str(fd, `attr_${a.id}`);
+    if (!raw) continue;
+    const n = normalizeAttrValue(a.kind, raw);
+    if ("error" in n) errors.push(`Характеристика ${a.code}: ${n.error}`);
+    else attrValues.push({ attributeId: a.id, ...n });
+  }
 
   const tr = (["ru", "pl"] as const).map((locale) => ({
     locale,
@@ -155,6 +166,9 @@ export async function updateProduct(id: number, _prev: FormState, fd: FormData):
       if (uniqueModels.length) {
         await tx.insert(s.productCompatibility).values(uniqueModels.map((equipmentModelId) => ({ productId: id, equipmentModelId })));
       }
+
+      await tx.delete(s.productAttributes).where(eq(s.productAttributes.productId, id));
+      if (attrValues.length) await tx.insert(s.productAttributes).values(attrValues.map((v) => ({ productId: id, ...v })));
 
       await tx.delete(s.productRelations).where(eq(s.productRelations.fromProductId, id));
       const rels = Object.entries(relationInput).flatMap(([kind, skus]) =>

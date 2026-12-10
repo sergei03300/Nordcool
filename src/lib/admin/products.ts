@@ -83,6 +83,18 @@ export async function listAssemblies() {
     .orderBy(asc(s.assemblies.sortOrder));
 }
 
+export async function listAttributes() {
+  return (await db.execute(sql`
+    select a.id, a.code, a.kind, a.unit, a.filterable, a.sort_order as "sortOrder",
+      max(t.name) filter (where t.locale = 'ru') as "nameRu", max(t.name) filter (where t.locale = 'pl') as "namePl",
+      (select count(*)::int from product_attributes pa where pa.attribute_id = a.id) as count
+    from attributes a left join attribute_translations t on t.attribute_id = a.id
+    group by a.id order by a.sort_order, a.id`)).rows as {
+      id: number; code: string; kind: "number" | "text"; unit: string | null; filterable: boolean; sortOrder: number;
+      nameRu: string | null; namePl: string | null; count: number;
+    }[];
+}
+
 export async function listEquipmentModels() {
   return db.select().from(s.equipmentModels).orderBy(asc(s.equipmentModels.make), asc(s.equipmentModels.modelName));
 }
@@ -90,7 +102,7 @@ export async function listEquipmentModels() {
 export async function getProduct(id: number) {
   const [product] = await db.select().from(s.products).where(eq(s.products.id, id));
   if (!product) return null;
-  const [translations, aliases, compat, relations] = await Promise.all([
+  const [translations, aliases, compat, relations, attrs] = await Promise.all([
     db.select().from(s.productTranslations).where(eq(s.productTranslations.productId, id)),
     db.select().from(s.productAliases).where(eq(s.productAliases.productId, id)).orderBy(asc(s.productAliases.id)),
     db.select({ id: s.productCompatibility.equipmentModelId }).from(s.productCompatibility).where(eq(s.productCompatibility.productId, id)),
@@ -100,6 +112,8 @@ export async function getProduct(id: number) {
       .innerJoin(s.products, eq(s.products.id, s.productRelations.toProductId))
       .where(eq(s.productRelations.fromProductId, id))
       .orderBy(asc(s.productRelations.sortOrder)),
+    db.select({ attributeId: s.productAttributes.attributeId, value: s.productAttributes.value })
+      .from(s.productAttributes).where(eq(s.productAttributes.productId, id)),
   ]);
   return {
     product,
@@ -107,6 +121,7 @@ export async function getProduct(id: number) {
     aliases,
     modelIds: new Set(compat.map((c) => c.id)),
     relations,
+    attributeValues: Object.fromEntries(attrs.map((a) => [a.attributeId, a.value])) as Record<number, string>,
   };
 }
 

@@ -6,6 +6,7 @@
 // - status "active" for every product, so the shop shows them
 // - assembly group for every product (from the component name)
 // - one demo article (ru, pl) linked to service consumables
+// - demo characteristics (voltage, refrigerant, connection, diameter, ...) with values picked by component
 // Run: npm run demo:enrich
 import "dotenv/config";
 import { sql } from "drizzle-orm";
@@ -47,6 +48,55 @@ const NODE_ASSEMBLY: Record<string, string> = {
   "Фильтры и осушители": "engine", "Электрика": "electrical", "Двигатель (навесное, уплотнения)": "engine",
   "Компрессор (уплотнения, клапаны)": "compressor", "Прочее (фитинги, подшипники)": "refrigeration-circuit",
 };
+
+// Demo characteristics. Upserted by code; owner-made characteristics are left alone.
+const DEMO_ATTRIBUTES = [
+  { code: "voltage", kind: "number", unit: "V", ru: "Напряжение", pl: "Napięcie" },
+  { code: "refrigerant", kind: "text", unit: null, ru: "Хладагент", pl: "Czynnik chłodniczy" },
+  { code: "connection", kind: "text", unit: null, ru: "Присоединение", pl: "Przyłącze" },
+  { code: "diameter", kind: "number", unit: "mm", ru: "Диаметр", pl: "Średnica" },
+  { code: "belt_length", kind: "number", unit: "mm", ru: "Длина ремня", pl: "Długość paska" },
+  { code: "belt_profile", kind: "text", unit: null, ru: "Профиль ремня", pl: "Profil paska" },
+  { code: "engine", kind: "text", unit: null, ru: "Двигатель", pl: "Silnik" },
+  { code: "compressor", kind: "text", unit: null, ru: "Компрессор", pl: "Sprężarka" },
+  { code: "material", kind: "text", unit: null, ru: "Материал", pl: "Materiał" },
+] as const;
+
+const V = {
+  voltage: ["12", "24"],
+  refrigerant: ["R404A", "R452A", "R134a"],
+  connection: ['1/4" SAE', '3/8" SAE', '1/2" ODF', '5/8" ODF'],
+  engine: ["Yanmar TK376", "Yanmar TK486", "Kubota V2203", "Kubota CT3-69"],
+  compressor: ["X426", "X430", "05G", "06D"],
+};
+const NODE_SPECS: Record<string, Record<string, readonly string[]>> = {
+  "Генератор": { voltage: V.voltage },
+  "Стартер": { voltage: V.voltage },
+  "Соленоиды и катушки": { voltage: V.voltage },
+  "Электрика": { voltage: V.voltage },
+  "Вентиляторы": { voltage: V.voltage, diameter: ["254", "305", "356"] },
+  "Датчики и реле давления": { voltage: V.voltage, refrigerant: V.refrigerant, connection: V.connection },
+  "Клапаны": { refrigerant: V.refrigerant, connection: V.connection },
+  "Баки и ресиверы": { refrigerant: V.refrigerant, connection: V.connection },
+  "Фильтры и осушители": { refrigerant: V.refrigerant, connection: V.connection },
+  "Радиаторы / конденсатор": { refrigerant: V.refrigerant },
+  "Компрессор (уплотнения, клапаны)": { compressor: V.compressor, refrigerant: V.refrigerant },
+  "Капремонт: компрессор": { compressor: V.compressor, refrigerant: V.refrigerant },
+  "Капремонт: двигатель": { engine: V.engine },
+  "Двигатель (навесное, уплотнения)": { engine: V.engine },
+  "Насосы и термостат": { engine: V.engine },
+  "Натяжители и ролики": { diameter: ["70", "76", "90"] },
+  "Муфта": { diameter: ["120", "135"], voltage: V.voltage },
+  "Ремни": { belt_length: ["875", "1050", "1180", "1275", "1405"], belt_profile: ["A", "XPA", "6PK", "8PK"] },
+  "Корпусные панели": { material: ["ABS", "GRP", "AlMg3"] },
+};
+
+/** Deterministic pick so re-runs give the same values. */
+function pick<T>(list: readonly T[], seed: string, salt: string): T {
+  let h = 0;
+  for (const ch of seed + salt) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return list[h % list.length];
+}
 
 interface Row { id: number; sku: string; node: string; oem: string | null; category: string; models: number[]; modelNames: string[] }
 
@@ -115,6 +165,27 @@ async function main() {
     }
     await tx.execute(sql`update products set status = 'active', updated_at = now()`);
 
+    // Demo characteristics.
+    const attrIds = new Map<string, number>();
+    for (const [i, a] of DEMO_ATTRIBUTES.entries()) {
+      const [{ id }] = (await tx.execute(sql`insert into attributes (code, kind, unit, filterable, sort_order)
+        values (${a.code}, ${a.kind}, ${a.unit}, true, ${i * 10})
+        on conflict (code) do update set kind = excluded.kind, unit = excluded.unit returning id`)).rows as { id: number }[];
+      attrIds.set(a.code, id);
+      for (const [locale, name] of [["ru", a.ru], ["pl", a.pl]]) {
+        await tx.execute(sql`insert into attribute_translations (attribute_id, locale, name) values (${id}, ${locale}, ${name})
+          on conflict (attribute_id, locale) do update set name = excluded.name`);
+      }
+    }
+    await tx.execute(sql`delete from product_attributes where attribute_id in (${sql.join([...attrIds.values()].map((x) => sql`${x}`), sql`, `)})`);
+    for (const p of products) {
+      for (const [code, values] of Object.entries(NODE_SPECS[p.node] ?? {})) {
+        const value = pick(values, p.sku, code);
+        const num = DEMO_ATTRIBUTES.find((a) => a.code === code)!.kind === "number" ? value : null;
+        await tx.execute(sql`insert into product_attributes (product_id, attribute_id, value, value_num) values (${p.id}, ${attrIds.get(code)!}, ${value}, ${num})`);
+      }
+    }
+
     // Demo article: replaced on every run (found by its Polish slug).
     await tx.execute(sql`delete from articles where id in (select article_id from article_translations where slug = 'demo-przeglad-agregatu-checklista')`);
     const [{ id: articleId }] = (await tx.execute(sql`insert into articles (status, published_at) values ('active', now()) returning id`)).rows as { id: number }[];
@@ -142,6 +213,7 @@ async function main() {
     "pl translations:", await n("select count(*)::int n from product_translations where locale = 'pl'"),
     "analog relations:", await n("select count(*)::int n from product_relations where kind = 'analog'"),
     "accessory relations:", await n("select count(*)::int n from product_relations where kind = 'accessory'"),
+    "characteristic values:", await n("select count(*)::int n from product_attributes"),
   );
 }
 

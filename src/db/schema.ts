@@ -19,6 +19,7 @@ import {
 export const productStatus = pgEnum("product_status", ["draft", "active", "archived"]);
 export const relationKind = pgEnum("relation_kind", ["analog", "accessory", "kit", "replaces"]);
 export const aliasKind = pgEnum("alias_kind", ["oem", "interchange", "competitor"]);
+export const attributeKind = pgEnum("attribute_kind", ["number", "text"]);
 export const orderStatus = pgEnum("order_status", [
   "pending",
   "paid",
@@ -142,6 +143,48 @@ export const productTranslations = pgTable(
   (t) => [
     primaryKey({ columns: [t.productId, t.locale] }),
     uniqueIndex("product_translations_locale_slug_idx").on(t.locale, t.slug),
+  ],
+);
+
+// Product characteristics: a shared dictionary (voltage, diameter, refrigerant, ...) managed in the
+// admin, and one value per product. Values are language-neutral (12, R404A, M8); names are translated.
+export const attributes = pgTable("attributes", {
+  id: serial("id").primaryKey(),
+  code: varchar("code", { length: 60 }).notNull().unique(),
+  kind: attributeKind("kind").notNull().default("text"),
+  unit: varchar("unit", { length: 20 }),
+  filterable: boolean("filterable").notNull().default(true),
+  sortOrder: integer("sort_order").notNull().default(0),
+});
+
+export const attributeTranslations = pgTable(
+  "attribute_translations",
+  {
+    attributeId: integer("attribute_id")
+      .notNull()
+      .references(() => attributes.id, { onDelete: "cascade" }),
+    locale: varchar("locale", { length: 5 }).notNull(),
+    name: varchar("name", { length: 120 }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.attributeId, t.locale] })],
+);
+
+export const productAttributes = pgTable(
+  "product_attributes",
+  {
+    productId: integer("product_id")
+      .notNull()
+      .references(() => products.id, { onDelete: "cascade" }),
+    attributeId: integer("attribute_id")
+      .notNull()
+      .references(() => attributes.id, { onDelete: "cascade" }),
+    value: varchar("value", { length: 200 }).notNull(),
+    // Filled for number attributes, for numeric sorting of filter values.
+    valueNum: numeric("value_num", { precision: 14, scale: 4 }),
+  },
+  (t) => [
+    primaryKey({ columns: [t.productId, t.attributeId] }),
+    index("product_attributes_value_idx").on(t.attributeId, t.value),
   ],
 );
 
