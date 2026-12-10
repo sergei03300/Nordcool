@@ -15,7 +15,7 @@ Working name: Nordcool. Brand and domain not yet confirmed (see trademark notes 
 - Decided by the owner on 2026-12-10: -3% from the competitor's NET price. This overrides the base-price wording in the business plan (Claude Doc 4xEdwu7Fc5EYp4a6xKM25C).
 - Competitor reference: tk.istore.pl (CHŁODNICTWO Rakoniewice). Their listed net price is the reference.
 - Our NET price = competitor NET price x 0.97 (3% below). Rounded to grosz (0.01 PLN).
-- The price is never below our landed cost (owner, 2026-12-10). If -3% would go below cost, the -3% rule does not apply and our NET price = landed cost (+ minimum markup, currently 0%), rounded up to the grosz.
+- The price is never below our landed cost (owner, 2026-12-10). If -3% would go below cost, the -3% rule does not apply and our NET price = landed cost + 20%, rounded up to the grosz. If -3% is at or above cost, -3% applies as usual.
 - Our GROSS price = our NET x (1 + VAT rate). Default VAT rate 23%. Rounded to grosz.
 - The competitor price, the date it was checked and our landed cost are stored on each product.
 - Implemented in src/lib/pricing.ts.

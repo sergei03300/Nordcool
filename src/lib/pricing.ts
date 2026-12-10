@@ -1,12 +1,13 @@
 // Pricing rule: our net price is 3% below the competitor's net price,
 // but never below our landed cost (owner's decision, 2026-12-10). When -3% would go below cost,
-// the -3% rule does not apply and the net price is the landed cost plus MIN_MARKUP_PERCENT.
+// the -3% rule does not apply and the net price is the landed cost plus MIN_MARKUP_PERCENT (owner chose 20%).
+// Items whose -3% price is at or above cost keep the -3% price, even if their margin is under 20%.
 // All arithmetic is done in integer grosz (1/100 PLN) to avoid floating-point errors.
 
 export const PRICE_DISCOUNT_PERCENT = 3;
 export const DEFAULT_VAT_PERCENT = 23;
-/** Markup over landed cost used when the -3% rule would sell below cost. Owner to confirm. */
-export const MIN_MARKUP_PERCENT = 0;
+/** Markup over landed cost used when the -3% rule would sell below cost (owner, 2026-12-10). */
+export const MIN_MARKUP_PERCENT = 20;
 
 /** Parse a PLN amount string such as "299.00" or "299,00" into grosz. */
 export function plnToGrosz(value: string | number): number {
@@ -40,12 +41,12 @@ export function grossFromNetGrosz(netGrosz: number, vatPercent = DEFAULT_VAT_PER
   return roundDiv(netGrosz * (100 + vatPercent), 100);
 }
 
-/** Lowest allowed net price (grosz) for a landed cost (grosz): cost plus the minimum markup, rounded up. */
+/** Net price (grosz) used instead of -3% when that is below cost: cost plus the markup, rounded up. */
 export function costFloorGrosz(landedCostGrosz: number, markupPercent = MIN_MARKUP_PERCENT): number {
   return Math.ceil((landedCostGrosz * (100 + markupPercent)) / 100);
 }
 
-/** "competitor-3%": the normal rule. "cost-floor": -3% would be below cost, so the price is the cost floor. */
+/** "competitor-3%": the normal rule. "cost-floor": -3% would be below cost, so the price is cost + MIN_MARKUP_PERCENT. */
 export type PriceRule = "competitor-3%" | "cost-floor";
 
 export interface PriceQuote {
@@ -68,9 +69,9 @@ export function quotePrice(
   let ourNet = ourNetGrosz(competitorNet);
   let rule: PriceRule = "competitor-3%";
   if (landedCostPln !== undefined && landedCostPln !== null && landedCostPln !== "") {
-    const floor = costFloorGrosz(plnToGrosz(landedCostPln));
-    if (ourNet < floor) {
-      ourNet = floor;
+    const cost = plnToGrosz(landedCostPln);
+    if (ourNet < cost) {
+      ourNet = costFloorGrosz(cost);
       rule = "cost-floor";
     }
   }

@@ -27,15 +27,17 @@ assert.equal(quotePrice("299.00", 23, "89.15").ourNetPln, "290.03");
 // Exactly at cost: still the -3% price.
 assert.equal(quotePrice("100.00", 23, "97.00").rule, "competitor-3%");
 
-// NC-0004: competitor 24.00, -3% = 23.28, landed cost 46.27 -> never below cost.
+// NC-0004: competitor 24.00, -3% = 23.28, landed cost 46.27 -> cost + 20% = 55.524 -> 55.53.
 assert.deepEqual(quotePrice("24.00", 23, "46.27"), {
   competitorNetPln: "24.00",
-  ourNetPln: "46.27",
-  ourGrossPln: "56.91",
+  ourNetPln: "55.53",
+  ourGrossPln: "68.30",
   rule: "cost-floor",
 });
-// One grosz above our -3% price triggers the floor.
-assert.equal(quotePrice("100.00", 23, "97.01").ourNetPln, "97.01");
+// Cost one grosz above our -3% price: cost + 20%.
+assert.equal(quotePrice("100.00", 23, "97.01").ourNetPln, "116.42");
+// Margin under 20% but not below cost: the -3% price stays.
+assert.equal(quotePrice("100.00", 23, "90.00").ourNetPln, "97.00");
 
 assert.equal(costFloorGrosz(4627, 10), 5090); // 46.27 + 10% = 50.897 -> rounded up
 assert.throws(() => plnToGrosz("abc"));

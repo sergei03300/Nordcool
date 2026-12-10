@@ -57,8 +57,7 @@ Brand name and domain: not chosen yet.
 - Next.js 16 note: cacheComponents is on, so DB reads in pages sit inside <Suspense>; admin layout sets `instant = false`.
 
 ## Pricing rule: never below cost (owner's decision, 2026-12-10)
-- The price must never be below landed cost. When competitor net x 0.97 is below cost, the -3% rule does not apply: our net = landed cost + MIN_MARKUP_PERCENT (src/lib/pricing.ts, currently 0%), rounded up to the grosz.
+- The price must never be below landed cost. When competitor net x 0.97 is below cost, the -3% rule does not apply: our net = landed cost + 20% (MIN_MARKUP_PERCENT in src/lib/pricing.ts, owner's choice), rounded up to the grosz. Items whose -3% price is at or above cost keep -3%, even with a margin under 20% (9 such items now).
 - products.landed_cost_pln (migration drizzle/0001_product_landed_cost.sql) stores the net landed cost. Import takes it from the optional catalog column `landed_cost_pln`, else from data/prices.csv.
 - Applies in: quotePrice(), import, admin save, "recalculate all prices", scripts/recalc-pricing.ts (data/prices.csv has a price_rule column).
 - Affected now: NC-0004, NC-0005, NC-0391, NC-0395, NC-0398. The competitor sells them below our cost, so our price is above theirs.
-- Open: the markup over cost for these items (MIN_MARKUP_PERCENT), 0% until the owner decides.

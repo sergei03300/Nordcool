@@ -163,7 +163,7 @@ export async function updateProduct(id: number, _prev: FormState, fd: FormData):
   }
 
   refresh();
-  const note = rule === "cost-floor" ? " (−3% ниже себестоимости, цена по себестоимости)" : "";
+  const note = rule === "cost-floor" ? " (−3% ниже себестоимости, цена = себестоимость + 20%)" : "";
   return { ok: true, message: `Сохранено: ${priceGrossPln} PLN брутто${note}`, errors: [] };
 }
 

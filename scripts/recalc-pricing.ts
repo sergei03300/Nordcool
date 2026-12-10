@@ -77,7 +77,7 @@ for (const [k, b] of byBlock) {
   md.push(`| ${k} | ${b.skus} | ${f2(b.units)} | ${f2(b.revenue)} | ${f2(b.cost)} | ${pct(b.revenue ? (b.revenue - b.cost) / b.revenue : 0)} |`);
 }
 md.push("");
-md.push(`## Цена поднята до себестоимости (${floored.length})`);
+md.push(`## Цена: себестоимость + наценка (${floored.length})`);
 md.push("");
 if (floored.length) {
   md.push("| SKU | OEM | Конкурент нетто | Себестоимость | Наша нетто | Наша брутто |");

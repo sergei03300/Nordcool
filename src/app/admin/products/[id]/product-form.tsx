@@ -72,7 +72,7 @@ export function ProductForm({ initial }: { initial: ProductFormData }) {
     try { if (cost) validCost = quotePrice(cost, 0).competitorNetPln; } catch {}
     const q = quotePrice(competitor, Number(vat) || 0, validCost);
     preview = `Наша цена: ${q.ourNetPln} нетто · ${q.ourGrossPln} брутто`;
-    if (q.rule === "cost-floor") floorNote = "−3% ниже себестоимости: правило −3% не применяется, цена = себестоимость.";
+    if (q.rule === "cost-floor") floorNote = "−3% ниже себестоимости: правило −3% не применяется, цена = себестоимость + 20%.";
   } catch {
     preview = "Введите цену вида 299.00";
   }
