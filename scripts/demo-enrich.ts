@@ -101,6 +101,11 @@ function pick<T>(list: readonly T[], seed: string, salt: string): T {
 interface Row { id: number; sku: string; node: string; oem: string | null; category: string; models: number[]; modelNames: string[] }
 
 async function main() {
+  // Demo data rewrites names, relations and statuses: never on a live shop.
+  if (process.env.SITE_INDEXABLE === "true" && !process.argv.includes("--force")) {
+    console.error("Refusing to write demo data: SITE_INDEXABLE=true looks like a live shop. Use --force if you are sure.");
+    process.exit(1);
+  }
   const products = (await db.execute(sql`
     select p.id, p.sku, t.name as node, c.slug as category,
       (select string_agg(a.number, ', ' order by a.id) from product_aliases a where a.product_id = p.id and a.kind = 'oem') as oem,
