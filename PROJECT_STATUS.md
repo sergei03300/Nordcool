@@ -25,7 +25,7 @@ Brand name and domain: not chosen yet.
 
 ## Next steps
 1. ~~Catalog import with validation report~~ (done 2026-12-10, see below).
-2. ~~Admin panel (protected) for products, prices, relations, compatibility~~ (done 2026-12-10, see below). Orders, categories, models, CSV export and articles added too. Later: photo upload.
+2. ~~Admin panel (protected) for products, prices, relations, compatibility~~ (done 2026-12-10, see below). Orders, categories, models, CSV export, articles and photo upload added too.
 3. ~~Design system and storefront pages~~ (done 2026-12-10, see below). Later: real photos, filters by specs, customer accounts.
 4. Przelewy24 and InPost sandbox integrations: POSTPONED by the owner (2026-12-10), will be connected later.
 5. ~~SEO~~ (done 2026-12-10, see below).
@@ -46,7 +46,7 @@ Brand name and domain: not chosen yet.
 - Przelewy24 and InPost accounts (sandbox first) when the owner decides to connect them.
 - Delivery prices (placeholders 15.99 / 19.99 / 0 PLN in src/lib/shop/orders.ts).
 - Brand/domain decision (NEXT_PUBLIC_SITE_URL), hosting.
-- Product photos.
+- Product photos (upload works in the admin; real photos needed). Hosting choice also decides photo storage: local disk now, S3-compatible bucket later.
 
 ## Open questions for the owner
 - Brand/product name and domain.
@@ -120,3 +120,11 @@ Brand name and domain: not chosen yet.
 - Admin: /admin/assemblies (ru/pl names, order, add, delete); assembly select on the product page.
 - Shop: model page lists assemblies with counts and filters by assembly; category page has an assembly filter; product page shows the assembly in breadcrumbs/specs, and compatibility links open the model page at the same assembly.
 - Later idea from the same reference: exploded diagrams per model+assembly with numbered positions (needs drawings/photos).
+
+## Product photos (2026-12-10)
+- Admin product page: "Фото" block. Upload several files at once (button or drag and drop), make a photo the main one, reorder with arrows, delete, or add an external https link. Changes save immediately and do not touch unsaved edits in the main form.
+- Files are checked by content (JPG, PNG, WebP, GIF; up to 10 MB; max 12 photos per product), auto-rotated, resized to max 1600 px and stored as WebP with a random name.
+- Storage: `UPLOAD_DIR` (default `./uploads`, git-ignored), served at `/media/...` with long cache headers. Path traversal is blocked. `src/lib/media.ts` is the single place to switch to S3-compatible storage after the hosting choice; keep the `/media/...` URL contract or migrate URLs. Backups of the upload folder are needed on the server.
+- A file is deleted when it is removed from the last product that uses it (also when a product is deleted).
+- Shop: product page gallery (main photo + thumbnails); the first photo shows in catalog cards. JSON-LD uses absolute photo URLs.
+- CSV import/export accepts `/media/...` paths in `image_urls` besides http(s) links.

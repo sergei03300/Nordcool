@@ -7,6 +7,7 @@ import { headers } from "next/headers";
 import { db } from "@/db";
 import * as s from "@/db/schema";
 import { checkAdminAuth } from "@/lib/admin-auth";
+import { deleteUnusedMedia } from "@/lib/admin/media-cleanup";
 import { productIdsBySku, STATUSES, type ProductStatus } from "@/lib/admin/products";
 import { slugify } from "@/lib/catalog";
 import { groszToPln, plnToGrosz, quotePrice } from "@/lib/pricing";
@@ -71,8 +72,6 @@ export async function updateProduct(id: number, _prev: FormState, fd: FormData):
   const widthMm = optInt(str(fd, "widthMm"), "Ширина", errors);
   const heightMm = optInt(str(fd, "heightMm"), "Высота", errors);
 
-  const imageUrls = lines(str(fd, "imageUrls"));
-  for (const u of imageUrls) if (!/^https?:\/\//i.test(u)) errors.push(`Фото: ссылка должна начинаться с http(s)://: ${u}`);
 
   const tr = (["ru", "pl"] as const).map((locale) => ({
     locale,
@@ -123,7 +122,7 @@ export async function updateProduct(id: number, _prev: FormState, fd: FormData):
       await tx.update(s.products).set({
         status, categoryId, assemblyId, vatRate, priceGrossPln, competitorPricePln, landedCostPln,
         competitorCheckedAt: str(fd, "competitorCheckedAt") ? new Date(str(fd, "competitorCheckedAt")) : null,
-        stockQty, weightG, lengthMm, widthMm, heightMm, imageUrls,
+        stockQty, weightG, lengthMm, widthMm, heightMm,
         updatedAt: new Date(),
       }).where(eq(s.products.id, id));
 
@@ -250,6 +249,7 @@ export async function deleteProduct(fd: FormData) {
   await requireAdmin();
   const id = Number(fd.get("id"));
   if (!Number.isInteger(id) || fd.get("confirm") !== "yes") return;
-  await db.delete(s.products).where(eq(s.products.id, id));
+  const [gone] = await db.delete(s.products).where(eq(s.products.id, id)).returning({ imageUrls: s.products.imageUrls });
+  if (gone) await deleteUnusedMedia(gone.imageUrls);
   redirect("/admin");
 }

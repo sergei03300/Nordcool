@@ -26,7 +26,6 @@ export interface ProductFormData {
   lengthMm: string;
   widthMm: string;
   heightMm: string;
-  imageUrls: string;
   ru: LocaleFields;
   pl: LocaleFields;
   oem: string;
@@ -134,16 +133,13 @@ export function ProductForm({ initial }: { initial: ProductFormData }) {
           </div>
         </Section>
 
-        <Section title="Вес, габариты, фото">
+        <Section title="Вес и габариты">
           <div className="grid grid-cols-4 gap-3">
             <Field label="Вес, г"><input name="weightG" defaultValue={initial.weightG} inputMode="numeric" className={input} /></Field>
             <Field label="Длина, мм"><input name="lengthMm" defaultValue={initial.lengthMm} inputMode="numeric" className={input} /></Field>
             <Field label="Ширина, мм"><input name="widthMm" defaultValue={initial.widthMm} inputMode="numeric" className={input} /></Field>
             <Field label="Высота, мм"><input name="heightMm" defaultValue={initial.heightMm} inputMode="numeric" className={input} /></Field>
           </div>
-          <Field label="Ссылки на фото" hint="По одной в строке, https://…">
-            <textarea name="imageUrls" defaultValue={initial.imageUrls} rows={3} className={area} />
-          </Field>
         </Section>
       </div>
 

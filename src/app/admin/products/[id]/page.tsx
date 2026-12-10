@@ -4,6 +4,8 @@ import { Suspense } from "react";
 import { ProductForm, type ProductFormData } from "./product-form";
 import { getProduct, listAssemblies, listCategories, listEquipmentModels } from "@/lib/admin/products";
 import { DeleteProduct } from "./delete-product";
+import { ProductPhotos } from "./product-photos";
+import { MAX_IMAGES_PER_PRODUCT } from "@/lib/media";
 
 export default function EditProductPage({ params }: PageProps<"/admin/products/[id]">) {
   return (
@@ -50,7 +52,6 @@ async function EditProduct({ params }: { params: PageProps<"/admin/products/[id]
     lengthMm: p.lengthMm?.toString() ?? "",
     widthMm: p.widthMm?.toString() ?? "",
     heightMm: p.heightMm?.toString() ?? "",
-    imageUrls: p.imageUrls.join("\n"),
     ru: tr("ru"),
     pl: tr("pl"),
     oem: aliasList("oem"),
@@ -72,6 +73,7 @@ async function EditProduct({ params }: { params: PageProps<"/admin/products/[id]
       <h1 className="text-xl font-semibold">
         <span className="font-mono">{p.sku}</span> · {initial.ru.name || "без названия"}
       </h1>
+      <ProductPhotos id={p.id} images={p.imageUrls} max={MAX_IMAGES_PER_PRODUCT} />
       <ProductForm initial={initial} />
       <DeleteProduct id={p.id} sku={p.sku} />
     </div>

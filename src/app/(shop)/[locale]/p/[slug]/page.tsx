@@ -3,12 +3,14 @@ import Link from "next/link";
 import { notFound, permanentRedirect } from "next/navigation";
 import { Suspense } from "react";
 import { AddToCart } from "@/components/shop/cart-widgets";
-import { PartImage, ProductGrid } from "@/components/shop/product-card";
+import { ProductGrid } from "@/components/shop/product-card";
+import { ProductGallery } from "@/components/shop/product-gallery";
+import { absoluteImageUrl } from "@/lib/media";
 import type { ShopLocale } from "@/i18n/config";
 import { ArticleList } from "@/components/shop/article-list";
 import { articlesForProduct } from "@/lib/articles";
 import { findProductSlugBySkuSuffix, getProductBySlug } from "@/lib/shop/catalog";
-import { localeAlternates } from "@/lib/site";
+import { localeAlternates, SITE_URL } from "@/lib/site";
 import { formatPln, netFromGross } from "@/lib/shop/format";
 import { shopLocale } from "@/lib/shop/locale";
 
@@ -59,7 +61,7 @@ async function Product({ params }: PageProps<"/[locale]/p/[slug]">) {
     sku: p.sku,
     mpn: oem[0],
     description: p.shortDescription ?? undefined,
-    image: p.images?.length ? p.images : undefined,
+    image: p.images?.length ? p.images.map((u: string) => absoluteImageUrl(u, SITE_URL)) : undefined,
     brand: { "@type": "Brand", name: "NORDCOOL" },
     offers: {
       "@type": "Offer",
@@ -80,7 +82,7 @@ async function Product({ params }: PageProps<"/[locale]/p/[slug]">) {
       </nav>
 
       <div className="grid gap-8 md:grid-cols-2">
-        <PartImage src={p.images?.[0] ?? null} alt={p.name} className="aspect-square w-full rounded-lg border border-zinc-200" />
+        <ProductGallery images={p.images ?? []} alt={p.name} />
         <div className="space-y-5">
           <h1 className="text-2xl font-semibold">{p.name}</h1>
           <div className="text-sm text-zinc-500">{t.product.sku}: <span className="font-mono">{p.sku}</span></div>

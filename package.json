@@ -7,7 +7,7 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "tsx src/lib/pricing.test.ts && tsx src/lib/catalog.test.ts && tsx src/lib/admin-auth.test.ts && tsx src/lib/shop/orders.test.ts && tsx src/lib/markdown.test.ts",
+    "test": "tsx src/lib/pricing.test.ts && tsx src/lib/catalog.test.ts && tsx src/lib/admin-auth.test.ts && tsx src/lib/shop/orders.test.ts && tsx src/lib/markdown.test.ts && tsx src/lib/media.test.ts",
     "catalog:validate": "tsx scripts/validate-catalog.ts",
     "catalog:import": "tsx scripts/import-catalog.ts",
     "demo:enrich": "tsx scripts/demo-enrich.ts"
@@ -18,7 +18,8 @@
     "next": "16.5.1",
     "pg": "^8.23.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
     "@tailwindcss/turbopack": "4.3.3",

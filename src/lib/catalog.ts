@@ -1,5 +1,6 @@
 // Catalog CSV parsing and validation, shared by the import script and its tests.
 // Column layout: docs/CATALOG_TEMPLATE.csv.
+import { isValidImageUrl } from "./media";
 import { plnToGrosz, quotePrice } from "./pricing";
 
 export const CATALOG_COLUMNS = [
@@ -178,8 +179,9 @@ export function validateCatalog(
       }
     }
 
-    for (const url of [r.competitor_url, ...splitList(r.image_urls)].filter(Boolean)) {
-      if (!/^https?:\/\//i.test(url)) err("bad_url", url);
+    if (r.competitor_url && !/^https?:\/\//i.test(r.competitor_url)) err("bad_url", r.competitor_url);
+    for (const url of splitList(r.image_urls)) {
+      if (!isValidImageUrl(url)) err("bad_url", url);
     }
 
     if (!r.name_ru && !r.name_pl) err("no_name", "Пустые name_ru и name_pl");
