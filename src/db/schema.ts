@@ -83,6 +83,9 @@ export const products = pgTable(
     competitorPricePln: numeric("competitor_price_pln", { precision: 12, scale: 2 }),
     competitorCheckedAt: timestamp("competitor_checked_at", { withTimezone: true }),
 
+    // Landed cost per unit, net PLN (purchase + freight + duty + broker). The price never goes below it.
+    landedCostPln: numeric("landed_cost_pln", { precision: 12, scale: 2 }),
+
     stockQty: integer("stock_qty").notNull().default(0),
     weightG: integer("weight_g"),
     lengthMm: integer("length_mm"),

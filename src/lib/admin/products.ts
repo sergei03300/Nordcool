@@ -47,6 +47,7 @@ export async function listProducts(f: ProductListFilter) {
       stockQty: s.products.stockQty,
       priceGrossPln: s.products.priceGrossPln,
       competitorPricePln: s.products.competitorPricePln,
+      landedCostPln: s.products.landedCostPln,
       hasPl: sql<boolean>`exists (select 1 from ${s.productTranslations} t where t.product_id = ${s.products.id} and t.locale = 'pl')`,
       oem: sql<string>`(select string_agg(a.number, ', ') from ${s.productAliases} a where a.product_id = ${s.products.id} and a.kind = 'oem')`,
     })

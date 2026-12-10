@@ -3,7 +3,6 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ProductForm, type ProductFormData } from "./product-form";
 import { getProduct, listEquipmentModels } from "@/lib/admin/products";
-import { quotePrice } from "@/lib/pricing";
 
 export default function EditProductPage({ params }: PageProps<"/admin/products/[id]">) {
   return (
@@ -30,8 +29,6 @@ async function EditProduct({ params }: { params: PageProps<"/admin/products/[id]
     seoTitle: t[locale]?.seoTitle ?? "",
     seoDesc: t[locale]?.seoDescription ?? "",
   });
-  let ourNet = "";
-  try { if (p.competitorPricePln) ourNet = quotePrice(p.competitorPricePln, Number(p.vatRate)).ourNetPln; } catch {}
 
   const initial: ProductFormData = {
     id: p.id,
@@ -42,7 +39,7 @@ async function EditProduct({ params }: { params: PageProps<"/admin/products/[id]
     competitorCheckedAt: p.competitorCheckedAt ? p.competitorCheckedAt.toISOString().slice(0, 10) : "",
     vatRate: String(Number(p.vatRate)),
     priceGrossPln: p.priceGrossPln,
-    ourNetPln: ourNet,
+    landedCostPln: p.landedCostPln ?? "",
     stockQty: String(p.stockQty),
     weightG: p.weightG?.toString() ?? "",
     lengthMm: p.lengthMm?.toString() ?? "",

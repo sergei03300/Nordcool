@@ -49,9 +49,16 @@ Brand name and domain: not chosen yet.
   Errors block the import (bad SKU/price/category/status/numbers/URLs, unknown relation SKUs, bad "Make|Model").
   Warnings list what a card still lacks (PL name, descriptions, dimensions, photos), duplicate OEM numbers and products priced below landed cost.
   Report: docs/CATALOG_VALIDATION.md; per-row list: data/catalog-validation.csv.
-- Current catalog: 419 rows, 0 errors, 1718 warnings. 5 products sell below landed cost at -3% (NC-0004, NC-0005, NC-0391, NC-0395, NC-0398): owner to decide (raise price, drop, or accept). 37 rows share an OEM number with another row: check for duplicates.
+- Current catalog: 419 rows, 0 errors. 37 rows share an OEM number with another row: check for duplicates.
 - Import now also loads PL names/descriptions, interchange numbers, relations, dimensions, images, row status and PL category names, in one transaction.
 - Admin panel at /admin, HTTP Basic auth in src/proxy.ts (+ re-check in every server action):
   product list with search by SKU/OEM (ignores spaces and dashes)/name, filters, pagination, bulk status change, "recalculate all prices";
   product edit page: status, competitor net price with live -3% preview, VAT, stock, weight/dimensions, photos, RU/PL texts and SEO, OEM/interchange/competitor numbers, relations by SKU, compatibility (+ add new models).
 - Next.js 16 note: cacheComponents is on, so DB reads in pages sit inside <Suspense>; admin layout sets `instant = false`.
+
+## Pricing rule: never below cost (owner's decision, 2026-12-10)
+- The price must never be below landed cost. When competitor net x 0.97 is below cost, the -3% rule does not apply: our net = landed cost + MIN_MARKUP_PERCENT (src/lib/pricing.ts, currently 0%), rounded up to the grosz.
+- products.landed_cost_pln (migration drizzle/0001_product_landed_cost.sql) stores the net landed cost. Import takes it from the optional catalog column `landed_cost_pln`, else from data/prices.csv.
+- Applies in: quotePrice(), import, admin save, "recalculate all prices", scripts/recalc-pricing.ts (data/prices.csv has a price_rule column).
+- Affected now: NC-0004, NC-0005, NC-0391, NC-0395, NC-0398. The competitor sells them below our cost, so our price is above theirs.
+- Open: the markup over cost for these items (MIN_MARKUP_PERCENT), 0% until the owner decides.

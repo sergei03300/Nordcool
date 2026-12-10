@@ -35,9 +35,13 @@ const warns = (r: Record<string, string>[], cost?: Map<string, number>) =>
   validateCatalog(header, r, cost).issues.filter((i) => i.severity === "warning").map((i) => i.code);
 assert.ok(warns([row({ oem_numbers: "" })]).includes("no_oem"));
 assert.ok(warns([row({}), row({ sku: "A-2", oem_numbers: "1 2" })]).includes("duplicate_oem"));
-// Our net for 100.00 is 97.00; cost 98 is a loss, 96 is not.
-assert.ok(warns([row({})], new Map([["A-1", 98]])).includes("negative_margin"));
-assert.ok(!warns([row({})], new Map([["A-1", 96]])).includes("negative_margin"));
+// Our net for 100.00 is 97.00; cost 98 raises the price to cost, 96 does not.
+assert.ok(warns([row({})], new Map([["A-1", 98]])).includes("cost_floor"));
+assert.ok(!warns([row({})], new Map([["A-1", 96]])).includes("cost_floor"));
+// The catalog column wins over data/prices.csv.
+assert.ok(warns([row({ landed_cost_pln: "98.00" })], new Map([["A-1", 10]])).includes("cost_floor"));
+assert.ok(warns([row({})]).includes("no_cost"));
+assert.deepEqual(codes([row({ landed_cost_pln: "x" })]), ["bad_cost"]);
 assert.ok(warns([row({ status: "active" })]).includes("active_incomplete"));
 
 assert.equal(slugify("Zawór rozprężny Ł-12"), "zawor-rozprezny-l-12");

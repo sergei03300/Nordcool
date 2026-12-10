@@ -10,6 +10,9 @@ export const CATALOG_COLUMNS = [
   "weight_g", "length_mm", "width_mm", "height_mm", "image_urls",
 ] as const;
 
+/** Optional columns: landed_cost_pln (net landed cost per unit). When absent, data/prices.csv is used. */
+export const OPTIONAL_COLUMNS = ["landed_cost_pln"] as const;
+
 export type CatalogRow = Record<(typeof CATALOG_COLUMNS)[number], string>;
 
 /** Store categories. Slugs are referenced by category_slug in the catalog. */
@@ -80,7 +83,9 @@ export const ISSUE_TITLES: Record<string, string> = {
   no_dimensions: "Нет габаритов",
   no_images: "Нет фото",
   no_models: "Нет совместимых моделей",
-  negative_margin: "Себестоимость выше нашей цены нетто",
+  bad_cost: "Себестоимость в неверном формате",
+  cost_floor: "−3% ниже себестоимости: цена поднята до себестоимости",
+  no_cost: "Нет себестоимости: защита «не ниже себестоимости» не работает",
   active_incomplete: "Статус active, но карточка неполная",
 };
 
@@ -129,10 +134,13 @@ export function validateCatalog(
     if (!PRODUCT_STATUSES.includes(status as (typeof PRODUCT_STATUSES)[number])) err("bad_status", `Статус "${r.status}"`);
     if (!r.category_slug || !CATEGORIES[r.category_slug]) err("bad_category", `Категория "${r.category_slug ?? ""}"`);
 
-    let ourNet: number | null = null;
+    const cost = landedCostFor(r, landedCost);
+    let costOk = true;
+    if (cost) { try { plnToGrosz(cost); } catch { costOk = false; err("bad_cost", `landed_cost_pln "${cost}"`); } }
+    let quote: ReturnType<typeof quotePrice> | null = null;
     try {
       if (!r.competitor_net_pln) throw new Error("empty");
-      ourNet = Number(quotePrice(r.competitor_net_pln).ourNetPln);
+      quote = quotePrice(r.competitor_net_pln, /^\d+$/.test(r.vat_rate ?? "") ? Number(r.vat_rate) : 23, costOk ? cost : null);
       if (plnToGrosz(r.competitor_net_pln) === 0) err("bad_price", "Цена конкурента 0");
     } catch {
       err("bad_price", `Цена "${r.competitor_net_pln ?? ""}"`);
@@ -177,9 +185,9 @@ export function validateCatalog(
     if (splitList(r.equipment_models).length === 0) warn("no_models", "equipment_models пустой");
     if (status === "active" && gaps.length) warn("active_incomplete", `Не хватает: ${gaps.join(", ")}`);
 
-    const cost = landedCost?.get(sku);
-    if (cost !== undefined && ourNet !== null && cost > ourNet) {
-      warn("negative_margin", `Себестоимость ${cost.toFixed(2)} PLN > наша цена нетто ${ourNet.toFixed(2)} PLN`);
+    if (!cost) warn("no_cost", "Себестоимость не указана");
+    else if (quote?.rule === "cost-floor") {
+      warn("cost_floor", `Конкурент ${quote.competitorNetPln} нетто, −3% ниже себестоимости ${cost}. Наша цена: ${quote.ourNetPln} нетто, ${quote.ourGrossPln} брутто`);
     }
   });
 
@@ -199,6 +207,13 @@ export function validateCatalog(
     warnings: issues.filter((x) => x.severity === "warning").length,
     rows: rows.length,
   };
+}
+
+/** Landed cost for a row: the catalog column wins, then data/prices.csv. Returns "" when unknown. */
+export function landedCostFor(r: Record<string, string>, landedCost?: Map<string, number>): string {
+  if (r.landed_cost_pln) return r.landed_cost_pln;
+  const v = landedCost?.get(r.sku);
+  return v === undefined ? "" : v.toFixed(2);
 }
 
 /** Markdown report: summary by issue type, then every error. Full list goes to the CSV. */
@@ -235,9 +250,9 @@ export function renderReport(result: ValidationResult, source: string, date: str
     for (const e of errors.slice(0, 200)) lines.push(`| ${e.line} | ${e.sku} | ${ISSUE_TITLES[e.code] ?? e.code} | ${e.message.replace(/\|/g, "\\|")} |`);
     if (errors.length > 200) lines.push(`| … | | ещё ${errors.length - 200} | см. CSV |`);
   }
-  const neg = byCode.get("negative_margin");
+  const neg = byCode.get("cost_floor");
   if (neg?.length) {
-    lines.push("", "## Товары в минус", "", "При цене −3% от конкурента эти позиции продаются дешевле себестоимости:", "", "| SKU | Подробности |", "|---|---|");
+    lines.push("", "## Цена поднята до себестоимости", "", "Цена никогда не ниже себестоимости. У этих позиций −3% от конкурента ниже себестоимости, поэтому правило −3% не применяется:", "", "| SKU | Подробности |", "|---|---|");
     for (const i of neg) lines.push(`| ${i.sku} | ${i.message} |`);
   }
   return lines.join("\n") + "\n";

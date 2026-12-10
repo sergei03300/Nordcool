@@ -1,0 +1,1 @@
+ALTER TABLE "products" ADD COLUMN "landed_cost_pln" numeric(12, 2);

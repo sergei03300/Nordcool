@@ -39,8 +39,8 @@ async function ProductList({ searchParams }: { searchParams: PageProps<"/admin">
           </p>
         </div>
         <form action={recalcAllPrices}>
-          <button className="rounded border border-zinc-300 bg-white px-3 py-1.5 text-sm hover:bg-zinc-100" title="Цена брутто = нетто конкурента × 0.97 × (1 + НДС)">
-            Пересчитать все цены по правилу −3%
+          <button className="rounded border border-zinc-300 bg-white px-3 py-1.5 text-sm hover:bg-zinc-100" title="Цена нетто = нетто конкурента × 0.97, но не ниже себестоимости; брутто = нетто × (1 + НДС)">
+            Пересчитать все цены (−3%, не ниже себестоимости)
           </button>
         </form>
       </div>
@@ -79,6 +79,7 @@ async function ProductList({ searchParams }: { searchParams: PageProps<"/admin">
                 <th className="p-2">Статус</th>
                 <th className="p-2 text-right">Остаток</th>
                 <th className="p-2 text-right">Конкурент нетто</th>
+                <th className="p-2 text-right">Себест. нетто</th>
                 <th className="p-2 text-right">Наша брутто</th>
                 <th className="p-2">PL</th>
               </tr>
@@ -94,12 +95,13 @@ async function ProductList({ searchParams }: { searchParams: PageProps<"/admin">
                   <td className="p-2">{STATUS_LABELS[p.status]}</td>
                   <td className="p-2 text-right">{p.stockQty}</td>
                   <td className="p-2 text-right">{p.competitorPricePln ?? "—"}</td>
+                  <td className="p-2 text-right">{p.landedCostPln ?? <span className="text-amber-600">нет</span>}</td>
                   <td className="p-2 text-right font-medium">{p.priceGrossPln}</td>
                   <td className="p-2">{p.hasPl ? "✓" : <span className="text-amber-600">нет</span>}</td>
                 </tr>
               ))}
               {items.length === 0 && (
-                <tr><td colSpan={10} className="p-6 text-center text-zinc-500">Ничего не найдено</td></tr>
+                <tr><td colSpan={11} className="p-6 text-center text-zinc-500">Ничего не найдено</td></tr>
               )}
             </tbody>
           </table>

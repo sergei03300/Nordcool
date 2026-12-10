@@ -5,9 +5,9 @@ import "dotenv/config";
 import { sql } from "drizzle-orm";
 import { db } from "../src/db";
 import * as s from "../src/db/schema";
-import { CATEGORIES, slugify, splitList } from "../src/lib/catalog";
+import { CATEGORIES, landedCostFor, slugify, splitList } from "../src/lib/catalog";
 import { quotePrice } from "../src/lib/pricing";
-import { runValidation } from "./validate-catalog";
+import { loadLandedCost, runValidation } from "./validate-catalog";
 
 const COMPETITOR = "tk.istore.pl";
 const COMPETITOR_CHECKED_AT = new Date("2026-12-10T00:00:00Z");
@@ -22,6 +22,7 @@ async function main() {
     process.exit(1);
   }
 
+  const costs = loadLandedCost();
   await db.transaction(async (tx) => {
     await tx.execute(sql`TRUNCATE products, brands, categories, equipment_models, product_compatibility, product_relations, product_aliases, product_translations, category_translations RESTART IDENTITY CASCADE`);
 
@@ -53,7 +54,8 @@ async function main() {
     const productIds = new Map<string, number>();
     for (const r of rows) {
       const vat = r.vat_rate || "23";
-      const q = quotePrice(r.competitor_net_pln, Number(vat));
+      const cost = landedCostFor(r, costs) || null;
+      const q = quotePrice(r.competitor_net_pln, Number(vat), cost);
       const [p] = await tx.insert(s.products).values({
         sku: r.sku,
         status: (r.status || "draft") as "draft" | "active" | "archived",
@@ -64,6 +66,7 @@ async function main() {
         competitorName: COMPETITOR,
         competitorPricePln: q.competitorNetPln,
         competitorCheckedAt: COMPETITOR_CHECKED_AT,
+        landedCostPln: cost,
         stockQty: Number(r.stock_qty) || 0,
         weightG: int(r.weight_g),
         lengthMm: int(r.length_mm),

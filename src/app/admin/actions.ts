@@ -8,7 +8,7 @@ import * as s from "@/db/schema";
 import { checkAdminAuth } from "@/lib/admin-auth";
 import { productIdsBySku, STATUSES, type ProductStatus } from "@/lib/admin/products";
 import { slugify } from "@/lib/catalog";
-import { quotePrice } from "@/lib/pricing";
+import { groszToPln, plnToGrosz, quotePrice } from "@/lib/pricing";
 
 export interface FormState {
   ok: boolean;
@@ -40,12 +40,18 @@ export async function updateProduct(id: number, _prev: FormState, fd: FormData):
   const vatRate = str(fd, "vatRate") || "23";
   if (!/^\d+$/.test(vatRate) || Number(vatRate) > 100) errors.push("НДС: целое число от 0 до 100");
 
+  let landedCostPln: string | null = str(fd, "landedCostPln") || null;
+  if (landedCostPln) {
+    try { landedCostPln = groszToPln(plnToGrosz(landedCostPln)); } catch { errors.push("Себестоимость: число вида 46.27"); landedCostPln = null; }
+  }
   let priceGrossPln = "";
   let competitorPricePln = "";
+  let rule = "";
   try {
-    const q = quotePrice(str(fd, "competitorPricePln"), Number(vatRate));
+    const q = quotePrice(str(fd, "competitorPricePln"), Number(vatRate), landedCostPln);
     priceGrossPln = q.ourGrossPln;
     competitorPricePln = q.competitorNetPln;
+    rule = q.rule;
   } catch {
     errors.push("Цена конкурента нетто: число вида 299.00");
   }
@@ -106,7 +112,7 @@ export async function updateProduct(id: number, _prev: FormState, fd: FormData):
   try {
     await db.transaction(async (tx) => {
       await tx.update(s.products).set({
-        status, vatRate, priceGrossPln, competitorPricePln,
+        status, vatRate, priceGrossPln, competitorPricePln, landedCostPln,
         competitorCheckedAt: str(fd, "competitorCheckedAt") ? new Date(str(fd, "competitorCheckedAt")) : null,
         stockQty, weightG, lengthMm, widthMm, heightMm, imageUrls,
         updatedAt: new Date(),
@@ -157,7 +163,8 @@ export async function updateProduct(id: number, _prev: FormState, fd: FormData):
   }
 
   refresh();
-  return { ok: true, message: `Сохранено: ${priceGrossPln} PLN брутто`, errors: [] };
+  const note = rule === "cost-floor" ? " (−3% ниже себестоимости, цена по себестоимости)" : "";
+  return { ok: true, message: `Сохранено: ${priceGrossPln} PLN брутто${note}`, errors: [] };
 }
 
 export async function bulkSetStatus(fd: FormData) {
@@ -169,14 +176,16 @@ export async function bulkSetStatus(fd: FormData) {
   refresh();
 }
 
-/** Recalculate every product's gross price from its stored competitor net price (-3% rule). */
+/** Recalculate every product's gross price from its stored competitor net price (-3% rule, never below cost). */
 export async function recalcAllPrices() {
   await requireAdmin();
-  const rows = await db.select({ id: s.products.id, c: s.products.competitorPricePln, vat: s.products.vatRate }).from(s.products);
+  const rows = await db
+    .select({ id: s.products.id, c: s.products.competitorPricePln, vat: s.products.vatRate, cost: s.products.landedCostPln })
+    .from(s.products);
   await db.transaction(async (tx) => {
     for (const r of rows) {
       if (!r.c) continue;
-      const q = quotePrice(r.c, Number(r.vat));
+      const q = quotePrice(r.c, Number(r.vat), r.cost);
       await tx.update(s.products).set({ priceGrossPln: q.ourGrossPln }).where(eq(s.products.id, r.id));
     }
   });

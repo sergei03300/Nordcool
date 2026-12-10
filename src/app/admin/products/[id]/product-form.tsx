@@ -16,7 +16,7 @@ export interface ProductFormData {
   competitorCheckedAt: string;
   vatRate: string;
   priceGrossPln: string;
-  ourNetPln: string;
+  landedCostPln: string;
   stockQty: string;
   weightG: string;
   lengthMm: string;
@@ -63,11 +63,16 @@ export function ProductForm({ initial }: { initial: ProductFormData }) {
   const [state, action, pending] = useActionState(updateProduct.bind(null, initial.id), initialState);
   const [competitor, setCompetitor] = useState(initial.competitorPricePln);
   const [vat, setVat] = useState(initial.vatRate);
+  const [cost, setCost] = useState(initial.landedCostPln);
 
   let preview = "";
+  let floorNote = "";
   try {
-    const q = quotePrice(competitor, Number(vat) || 0);
+    let validCost: string | null = null;
+    try { if (cost) validCost = quotePrice(cost, 0).competitorNetPln; } catch {}
+    const q = quotePrice(competitor, Number(vat) || 0, validCost);
     preview = `Наша цена: ${q.ourNetPln} нетто · ${q.ourGrossPln} брутто`;
+    if (q.rule === "cost-floor") floorNote = "−3% ниже себестоимости: правило −3% не применяется, цена = себестоимость.";
   } catch {
     preview = "Введите цену вида 299.00";
   }
@@ -102,9 +107,13 @@ export function ProductForm({ initial }: { initial: ProductFormData }) {
             <Field label="НДС, %">
               <input name="vatRate" value={vat} onChange={(e) => setVat(e.target.value)} inputMode="numeric" className={input} />
             </Field>
-            <div className="self-end rounded bg-zinc-100 px-3 py-2 text-sm">
+            <Field label="Себестоимость нетто, PLN" hint="Закупка + фрахт + пошлина + брокер. Цена никогда не ниже неё.">
+              <input name="landedCostPln" value={cost} onChange={(e) => setCost(e.target.value)} inputMode="decimal" className={input} />
+            </Field>
+            <div className="col-span-2 rounded bg-zinc-100 px-3 py-2 text-sm">
               <div className="font-medium">{preview}</div>
-              <div className="text-xs text-zinc-500">Сейчас в базе: {initial.priceGrossPln} брутто. Правило: −3% от нетто конкурента.</div>
+              {floorNote && <div className="text-xs font-medium text-amber-700">{floorNote}</div>}
+              <div className="text-xs text-zinc-500">Сейчас в базе: {initial.priceGrossPln} брутто. Правило: −3% от нетто конкурента, но не ниже себестоимости.</div>
             </div>
           </div>
         </Section>
