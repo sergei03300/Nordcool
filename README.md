@@ -10,7 +10,7 @@ Project decisions, progress and what is needed from the owner: **PROJECT_STATUS.
 3. `npm ci`
 4. `npx drizzle-kit migrate`
 5. `npm run catalog:import` (validates data/catalog.csv first), then `npm run demo:enrich` for demo texts and relations.
-6. `npm run dev`, open http://localhost:3000 (shop) and http://localhost:3000/admin (admin).
+6. `npm run dev`, open http://localhost:3000 (shop) and http://localhost:3000/admin (admin). Admin guide in Russian: docs/ADMIN_GUIDE.md.
 
 ## Checks
 `npm test`, `npm run lint`, `npm run build`.
