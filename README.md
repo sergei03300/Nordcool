@@ -14,3 +14,16 @@ Project decisions, progress and what is needed from the owner: **PROJECT_STATUS.
 
 ## Checks
 `npm test`, `npm run lint`, `npm run build`.
+
+## Browser tests (Playwright)
+
+Needs the database with the demo catalog and a production build:
+
+```
+npm run catalog:import && npm run demo:enrich
+npm run build
+npm run e2e
+```
+
+The tests start `next start -p 3100` themselves (or reuse a running one) and read ADMIN_USER / ADMIN_PASSWORD from `.env`.
+They create test orders and accounts with `@example.com` addresses, so run them against a local or staging database, not production.

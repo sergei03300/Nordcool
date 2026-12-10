@@ -10,7 +10,8 @@
     "test": "tsx src/lib/pricing.test.ts && tsx src/lib/catalog.test.ts && tsx src/lib/admin-auth.test.ts && tsx src/lib/shop/orders.test.ts && tsx src/lib/markdown.test.ts && tsx src/lib/media.test.ts && tsx src/lib/attributes.test.ts && tsx src/lib/auth/password.test.ts && tsx src/lib/shop/account-paths.test.ts && tsx src/lib/mail/templates.test.ts",
     "catalog:validate": "tsx scripts/validate-catalog.ts",
     "catalog:import": "tsx scripts/import-catalog.ts",
-    "demo:enrich": "tsx scripts/demo-enrich.ts"
+    "demo:enrich": "tsx scripts/demo-enrich.ts",
+    "e2e": "playwright test"
   },
   "dependencies": {
     "dotenv": "^18.0.10",
@@ -23,6 +24,7 @@
     "sharp": "^0.35.6"
   },
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
     "@types/nodemailer": "^8.0.2",

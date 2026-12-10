@@ -1,0 +1,51 @@
+import { expect, test } from "@playwright/test";
+import sharp from "sharp";
+import { adminPage } from "./helpers";
+
+test("admin needs a password", async ({ request }) => {
+  const res = await request.get("/admin", { headers: {} });
+  expect([401, 503]).toContain(res.status());
+});
+
+test("admin sections open", async ({ browser }) => {
+  const page = await adminPage(browser);
+  for (const [path, heading] of [
+    ["/admin", "Товары"], ["/admin/categories", "Категории"], ["/admin/assemblies", "Узлы"], ["/admin/attributes", "Характеристики"],
+    ["/admin/models", "Модели"], ["/admin/articles", "Статьи"], ["/admin/orders", "Заказы"], ["/admin/customers", "Покупатели"], ["/admin/mail", "Письма"],
+  ] as const) {
+    await page.goto(path);
+    await expect(page.locator("h1").first()).toContainText(heading);
+  }
+});
+
+test("product edit: validation keeps input, photo upload and removal", async ({ browser }) => {
+  const page = await adminPage(browser);
+  page.on("dialog", (d) => d.accept());
+  await page.goto("/admin/products/2");
+  await page.fill('input[name="stockQty"]', "abc");
+  await page.click("button:has-text('Сохранить')");
+  await expect(page.getByText("Остаток: нужно целое число")).toBeVisible();
+  await expect(page.locator('input[name="stockQty"]')).toHaveValue("abc");
+  await page.fill('input[name="stockQty"]', "5");
+  await page.click("button:has-text('Сохранить')");
+  await expect(page.getByText("Сохранено:")).toBeVisible();
+
+  const photos = page.locator("[data-testid='product-photos']");
+  const before = await photos.locator("ul.grid > li img").count();
+  const png = await sharp({ create: { width: 400, height: 300, channels: 3, background: "#0b5cab" } }).png().toBuffer();
+  await photos.locator('input[type="file"]').setInputFiles({ name: "e2e.png", mimeType: "image/png", buffer: png });
+  await expect(photos.getByText("e2e.png: загружено")).toBeVisible();
+  await expect(photos.locator("ul.grid > li img")).toHaveCount(before + 1);
+  const src = await photos.locator("ul.grid > li img").last().getAttribute("src");
+  expect((await page.request.get(src!)).headers()["content-type"]).toBe("image/webp");
+  await photos.locator("ul.grid > li").last().locator("button[aria-label='Удалить фото']").click();
+  await expect(photos.locator("ul.grid > li img")).toHaveCount(before);
+});
+
+test("catalog CSV export has the import columns", async ({ browser }) => {
+  const page = await adminPage(browser);
+  const res = await page.request.get("/admin/export");
+  expect(res.status()).toBe(200);
+  const header = (await res.text()).replace(/^﻿/, "").split("\n")[0];
+  for (const col of ["sku", "oem_numbers", "name_pl", "image_urls", "assembly_slug", "specs"]) expect(header.split(",")).toContain(col);
+});
