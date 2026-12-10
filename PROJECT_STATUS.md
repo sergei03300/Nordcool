@@ -176,7 +176,7 @@ Brand name and domain: not chosen yet.
 - Product list: tick products (or "все на странице") and change status, category, assembly, a characteristic value (empty = remove), or add/remove a compatible equipment model in one step.
 
 ## Shop extras (2026-12-11)
-- "Недавно просмотренные / Ostatnio oglądane" strip on the product page and the home page (stored in the visitor's browser only, last 8 products, no cookie needed).
-- Cart: "С этим покупают / Często kupowane razem" suggestions (same assembly and same equipment models as the cart items, active and in stock first).
+- "Недавно просмотренные / Ostatnio oglądane" strip on the product page and the home page (stored in the visitor's browser only, last 12 products, no cookie needed).
+- Cart: "С этим покупают / Często kupowane razem" suggestions (accessories and kit parts linked to the cart items in the admin's product relations; active only, in stock first).
 - Product page: BreadcrumbList structured data (catalog -> category -> product) for search results.
 - e2e: 23 scenarios.
