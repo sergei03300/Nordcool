@@ -1,0 +1,33 @@
+# Business rules (Nordcool)
+
+Working name: Nordcool. Brand and domain not yet confirmed (see trademark notes in PROJECT_STATUS.md).
+
+## Scope
+- Aftermarket (analog) refrigeration parts for trailer and truck reefer units: Thermo King and Carrier Transicold.
+- No original (OEM-brand) parts sold as originals.
+- Single brand for the store's own products.
+
+## Languages
+- Launch: Russian (ru), Polish (pl).
+- Later: Czech (cs), Slovak (sk), English (en), German (de), Lithuanian (lt).
+
+## Pricing
+- Competitor reference: tk.istore.pl (CHŁODNICTWO Rakoniewice). Their listed net price is the reference.
+- Our NET price = competitor NET price x 0.97 (3% below). Rounded to grosz (0.01 PLN).
+- Our GROSS price = our NET x (1 + VAT rate). Default VAT rate 23%. Rounded to grosz.
+- The competitor price and the date it was checked are stored on each product.
+- Implemented in src/lib/pricing.ts.
+
+## Catalog
+- Owner creates the catalog in data/catalog.csv using data/catalog-template.csv as the template.
+- Each product needs: SKU, brand, category, names and descriptions in ru and pl, competitor net price, stock, weight and dimensions.
+- Compatibility (equipment models) and relations (analogs, accessories, kits) are referenced by SKU.
+- Import into the database is a separate step, not yet built.
+
+## Delivery and payments (planned)
+- Payments: Przelewy24 (BLIK included). Not yet connected.
+- Delivery: InPost first, then other popular services. Not yet connected.
+- Free-delivery thresholds, return policy and terms: to be decided by the owner.
+
+## Legal (to be prepared before launch)
+- Terms of sale (regulamin), privacy policy (RODO), cookie consent, returns (14 days for consumers), seller details.

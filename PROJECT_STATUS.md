@@ -34,3 +34,9 @@ Brand name and domain: not chosen yet.
 - Full catalog file (even partial), and the competitor name and where its prices come from.
 - Company details for invoices and legal pages.
 - Hosting and payment accounts (to be created by the owner; no secrets in chat).
+
+## Added 2026-12-10
+- docs/BUSINESS_RULES.md: scope, languages, pricing rule, catalog process, legal checklist.
+- docs/CATALOG_TEMPLATE.csv: column layout for the owner's catalog (data/catalog.csv, to be created by the owner).
+- src/lib/pricing.ts + pricing.test.ts: price rule (our net = competitor net x 0.97, gross = net x 1.23), integer arithmetic, tests pass.
+- Competitor for pricing: tk.istore.pl (net prices shown next to gross).
