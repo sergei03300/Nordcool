@@ -43,6 +43,13 @@
       "when": 1796939432610,
       "tag": "0005_customers",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796939857951,
+      "tag": "0006_mail_outbox",
+      "breakpoints": true
     }
   ]
 }

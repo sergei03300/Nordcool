@@ -4,6 +4,10 @@ import { and, eq, inArray } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { headers } from "next/headers";
+import { after } from "next/server";
+import { deliverPending, enqueueMail } from "@/lib/mail/outbox";
+import { orderStatusMail } from "@/lib/mail/templates";
+import { SITE_URL } from "@/lib/site";
 import { db } from "@/db";
 import * as s from "@/db/schema";
 import { checkAdminAuth } from "@/lib/admin-auth";
@@ -220,7 +224,17 @@ export async function setOrderStatus(fd: FormData) {
   const id = Number(fd.get("id"));
   const status = String(fd.get("status")) as (typeof s.orderStatus.enumValues)[number];
   if (!Number.isInteger(id) || !s.orderStatus.enumValues.includes(status)) return;
+  const [before] = await db.select().from(s.orders).where(eq(s.orders.id, id));
+  if (!before) return;
   await db.update(s.orders).set({ status, ...(status === "paid" ? { paidAt: new Date() } : {}) }).where(eq(s.orders.id, id));
+  if (fd.get("notify") === "yes" && status !== before.status && status !== "pending") {
+    const locale = before.locale === "ru" ? "ru" : "pl";
+    await enqueueMail(db, {
+      kind: "order_status", to: before.email, orderId: id,
+      mail: orderStatusMail({ number: before.number, locale, fullName: before.fullName, status, orderUrl: `${SITE_URL}/${locale}/order/${before.number}` }),
+    });
+    after(() => deliverPending().catch((e) => console.error("mail delivery failed", e)));
+  }
   refresh();
 }
 

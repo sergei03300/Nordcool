@@ -1,12 +1,17 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { randomBytes } from "node:crypto";
+import { and, eq, gt, isNull, sql } from "drizzle-orm";
 import { redirect } from "next/navigation";
+import { after } from "next/server";
 import { db } from "@/db";
 import * as s from "@/db/schema";
 import { isShopLocale, type ShopLocale } from "@/i18n/config";
 import { DUMMY_HASH, hashPassword, passwordProblem, verifyPassword } from "@/lib/auth/password";
-import { currentCustomer, endAllSessions, endSession, startSession } from "@/lib/auth/session";
+import { currentCustomer, endAllSessions, endSession, startSession, tokenHash } from "@/lib/auth/session";
+import { deliverPending, enqueueMail } from "@/lib/mail/outbox";
+import { passwordResetMail, welcomeMail } from "@/lib/mail/templates";
+import { SITE_URL } from "@/lib/site";
 import { safeNextPath } from "./account-paths";
 import { EMAIL_RE, POSTCODE_PL_RE } from "./orders";
 
@@ -35,6 +40,8 @@ export async function register(_prev: AccountState, fd: FormData): Promise<Accou
   const [created] = await db.insert(s.customers).values({ email, fullName, passwordHash, locale })
     .onConflictDoNothing({ target: s.customers.email }).returning({ id: s.customers.id });
   if (!created) return { ok: false, error: "exists", field: "email" };
+  await enqueueMail(db, { kind: "welcome", to: email, mail: welcomeMail({ locale, fullName, accountUrl: `${SITE_URL}/${locale}/account` }) });
+  after(() => deliverPending().catch((e) => console.error("mail delivery failed", e)));
   await startSession(created.id);
   redirect(safeNextPath(locale, str(fd, "next")) ?? `/${locale}/account`);
 }
@@ -108,4 +115,49 @@ export async function deleteAccount(_prev: AccountState, fd: FormData): Promise<
   // Orders stay for accounting; their customer_id becomes null (FK on delete set null).
   await db.delete(s.customers).where(eq(s.customers.id, c.id));
   redirect(`/${loc(fd)}`);
+}
+
+const RESET_MINUTES = 60;
+const RESETS_PER_HOUR = 3;
+
+/** Always answers the same way, so the form does not reveal which e-mails have accounts. */
+export async function requestPasswordReset(_prev: AccountState, fd: FormData): Promise<AccountState> {
+  const locale = loc(fd);
+  const email = str(fd, "email", 254).toLowerCase();
+  if (!EMAIL_RE.test(email)) return { ok: false, error: "email", field: "email" };
+  const [c] = await db.select().from(s.customers).where(eq(s.customers.email, email));
+  if (c) {
+    const recent = await db.select({ n: sql<number>`count(*)::int` }).from(s.passwordResets)
+      .where(and(eq(s.passwordResets.customerId, c.id), gt(s.passwordResets.createdAt, new Date(Date.now() - 3600_000))));
+    if ((recent[0]?.n ?? 0) < RESETS_PER_HOUR) {
+      const token = randomBytes(32).toString("base64url");
+      await db.insert(s.passwordResets).values({ tokenHash: tokenHash(token), customerId: c.id, expiresAt: new Date(Date.now() + RESET_MINUTES * 60_000) });
+      const mailLocale = c.locale === "ru" || c.locale === "pl" ? c.locale : locale;
+      await enqueueMail(db, {
+        kind: "password_reset", to: c.email,
+        mail: passwordResetMail({ locale: mailLocale, fullName: c.fullName, resetUrl: `${SITE_URL}/${mailLocale}/account/reset?token=${token}` }),
+      });
+      after(() => deliverPending().catch((e) => console.error("mail delivery failed", e)));
+    }
+  }
+  return { ok: true };
+}
+
+export async function resetPassword(_prev: AccountState, fd: FormData): Promise<AccountState> {
+  const locale = loc(fd);
+  const token = str(fd, "token", 100);
+  const password = String(fd.get("password") ?? "");
+  const problem = passwordProblem(password);
+  if (problem) return { ok: false, error: problem, field: "password" };
+  if (password !== String(fd.get("password2") ?? "")) return { ok: false, error: "mismatch", field: "password2" };
+  const hash = tokenHash(token);
+  // Mark the link used atomically, so it works exactly once.
+  const [r] = await db.update(s.passwordResets).set({ usedAt: new Date() })
+    .where(and(eq(s.passwordResets.tokenHash, hash), isNull(s.passwordResets.usedAt), gt(s.passwordResets.expiresAt, new Date())))
+    .returning({ customerId: s.passwordResets.customerId });
+  if (!r) return { ok: false, error: "badToken" };
+  await db.update(s.customers).set({ passwordHash: await hashPassword(password), failedLogins: 0, lockedUntil: null }).where(eq(s.customers.id, r.customerId));
+  await endAllSessions(r.customerId);
+  await startSession(r.customerId);
+  redirect(`/${locale}/account`);
 }

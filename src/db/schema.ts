@@ -20,6 +20,7 @@ export const productStatus = pgEnum("product_status", ["draft", "active", "archi
 export const relationKind = pgEnum("relation_kind", ["analog", "accessory", "kit", "replaces"]);
 export const aliasKind = pgEnum("alias_kind", ["oem", "interchange", "competitor"]);
 export const attributeKind = pgEnum("attribute_kind", ["number", "text"]);
+export const mailStatus = pgEnum("mail_status", ["pending", "sent", "failed"]);
 export const orderStatus = pgEnum("order_status", [
   "pending",
   "paid",
@@ -367,4 +368,38 @@ export const orderItems = pgTable("order_items", {
   name: varchar("name", { length: 300 }).notNull(),
   unitPricePln: numeric("unit_price_pln", { precision: 12, scale: 2 }).notNull(),
   quantity: integer("quantity").notNull(),
+});
+
+// ---------- E-mail outbox ----------
+
+// Every e-mail is stored first and then sent (outbox pattern): nothing is lost while no mail service
+// is configured or when it is down. Pending e-mails are sent once SMTP_URL is set (see src/lib/mail).
+export const mailOutbox = pgTable(
+  "mail_outbox",
+  {
+    id: serial("id").primaryKey(),
+    kind: varchar("kind", { length: 40 }).notNull(), // order_confirmation, order_new, order_status, welcome, password_reset
+    toAddress: varchar("to_address", { length: 254 }).notNull(),
+    subject: varchar("subject", { length: 300 }).notNull(),
+    text: text("text").notNull(),
+    html: text("html").notNull(),
+    orderId: integer("order_id").references(() => orders.id, { onDelete: "set null" }),
+    status: mailStatus("status").notNull().default("pending"),
+    attempts: integer("attempts").notNull().default(0),
+    lastError: text("last_error"),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+    sentAt: timestamp("sent_at", { withTimezone: true }),
+  },
+  (t) => [index("mail_outbox_status_idx").on(t.status)],
+);
+
+// One-time password reset links. Only the SHA-256 of the token is stored.
+export const passwordResets = pgTable("password_resets", {
+  tokenHash: varchar("token_hash", { length: 64 }).primaryKey(),
+  customerId: integer("customer_id")
+    .notNull()
+    .references(() => customers.id, { onDelete: "cascade" }),
+  expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+  usedAt: timestamp("used_at", { withTimezone: true }),
+  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
 });

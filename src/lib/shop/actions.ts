@@ -1,10 +1,15 @@
 "use server";
 
 import { eq } from "drizzle-orm";
+import { after } from "next/server";
 import { db } from "@/db";
 import * as s from "@/db/schema";
 import { isShopLocale, type ShopLocale } from "@/i18n/config";
+import { getDictionary } from "@/i18n/dictionaries";
 import { currentCustomer } from "@/lib/auth/session";
+import { deliverPending, enqueueMail, staffAddress } from "@/lib/mail/outbox";
+import { newOrderStaffMail, orderConfirmationMail } from "@/lib/mail/templates";
+import { SITE_URL } from "@/lib/site";
 import { getCartProducts, type ProductCard } from "./catalog";
 import { DELIVERY_METHODS, EMAIL_RE, isDeliveryMethod, newOrderNumber, orderTotals, POSTCODE_PL_RE } from "./orders";
 
@@ -93,6 +98,21 @@ export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> 
       totalPln: totals.totalPln,
     }).returning({ id: s.orders.id });
     await tx.insert(s.orderItems).values(items.map((i) => ({ ...i, orderId: order.id })));
+
+    const mailData = {
+      number, locale, fullName: v("fullName"), items,
+      subtotalPln: totals.subtotalPln, deliveryPln: totals.deliveryPln, totalPln: totals.totalPln,
+      deliveryLabel: getDictionary(locale).checkout.deliveryMethods[method], deliveryAddress: address,
+      orderUrl: `${SITE_URL}/${locale}/order/${number}`,
+    };
+    await enqueueMail(tx, { kind: "order_confirmation", to: v("email"), mail: orderConfirmationMail(mailData), orderId: order.id });
+    const staff = staffAddress();
+    if (staff) {
+      await enqueueMail(tx, {
+        kind: "order_new", to: staff, orderId: order.id,
+        mail: newOrderStaffMail({ ...mailData, email: v("email"), phone: v("phone"), companyName: v("companyName") || null, nip: nip || null, adminUrl: `${SITE_URL}/admin/orders/${order.id}` }),
+      });
+    }
     if (customer && input.saveToProfile === "yes") {
       await tx.update(s.customers).set({
         fullName: v("fullName"), phone: v("phone"), companyName: v("companyName") || null, nip: nip || null,
@@ -100,5 +120,6 @@ export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> 
       }).where(eq(s.customers.id, customer.id));
     }
   });
+  after(() => deliverPending().catch((e) => console.error("mail delivery failed", e)));
   return { ok: true, number };
 }

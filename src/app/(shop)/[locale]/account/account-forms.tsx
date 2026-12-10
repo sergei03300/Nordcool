@@ -4,7 +4,7 @@ import { startTransition, useActionState } from "react";
 import type { ShopLocale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import {
-  changePassword, deleteAccount, login, register, updateProfile, type AccountState,
+  changePassword, deleteAccount, login, register, requestPasswordReset, resetPassword, updateProfile, type AccountState,
 } from "@/lib/shop/account-actions";
 
 type A = Dictionary["account"];
@@ -130,6 +130,33 @@ export function DeleteAccountForm({ locale, a }: { locale: ShopLocale; a: A }) {
       <Field name="currentPassword" label={a.currentPassword} type="password" autoComplete="current-password" required state={state} />
       <Message state={state} a={a} />
       <button disabled={pending} className="rounded-md border border-red-300 px-4 py-2 text-sm text-red-700 hover:bg-red-50 disabled:opacity-50">{a.deleteButton}</button>
+    </form>
+  );
+}
+
+export function ForgotForm({ locale, a }: { locale: ShopLocale; a: A }) {
+  const [state, action, pending] = useActionState(requestPasswordReset, initial);
+  if (state.ok) return <p role="status" className="rounded-md bg-emerald-50 p-4 text-sm text-emerald-900">{a.forgotSent}</p>;
+  return (
+    <form onSubmit={submitWith(action)} className="space-y-4">
+      <input type="hidden" name="locale" value={locale} />
+      <Field name="email" label={a.email} type="email" autoComplete="email" required state={state} />
+      <Message state={state} a={a} />
+      <button disabled={pending} className={`${button} w-full`}>{a.forgotButton}</button>
+    </form>
+  );
+}
+
+export function ResetForm({ locale, a, token }: { locale: ShopLocale; a: A; token: string }) {
+  const [state, action, pending] = useActionState(resetPassword, initial);
+  return (
+    <form onSubmit={submitWith(action)} className="space-y-4">
+      <input type="hidden" name="locale" value={locale} />
+      <input type="hidden" name="token" value={token} />
+      <Field name="password" label={a.newPassword} type="password" autoComplete="new-password" minLength={8} required state={state} />
+      <Field name="password2" label={a.password2} type="password" autoComplete="new-password" minLength={8} required state={state} />
+      <Message state={state} a={a} />
+      <button disabled={pending} className={`${button} w-full`}>{a.resetButton}</button>
     </form>
   );
 }

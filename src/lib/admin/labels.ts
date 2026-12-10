@@ -2,3 +2,13 @@ export const STATUS_LABELS: Record<string, string> = { draft: "Черновик"
 export const ORDER_STATUS_LABELS: Record<string, string> = {
   pending: "Ожидает оплаты", paid: "Оплачен", shipped: "Отправлен", delivered: "Доставлен", cancelled: "Отменён", refunded: "Возврат",
 };
+
+export const MAIL_KIND_LABELS: Record<string, string> = {
+  order_confirmation: "Подтверждение заказа",
+  order_new: "Новый заказ (магазину)",
+  order_status: "Смена статуса",
+  welcome: "Регистрация",
+  password_reset: "Восстановление пароля",
+};
+
+export const MAIL_STATUS_LABELS: Record<string, string> = { pending: "ждёт отправки", sent: "отправлено", failed: "ошибка" };

@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { setOrderStatus } from "../../actions";
 import { db } from "@/db";
 import * as s from "@/db/schema";
-import { ORDER_STATUS_LABELS } from "@/lib/admin/labels";
+import { MAIL_KIND_LABELS, MAIL_STATUS_LABELS, ORDER_STATUS_LABELS } from "@/lib/admin/labels";
 
 export default function OrderPage(props: PageProps<"/admin/orders/[id]">) {
   return <Suspense fallback={<p className="text-sm text-zinc-500">Загрузка…</p>}><Order {...props} /></Suspense>;
@@ -36,16 +36,20 @@ async function Order({ params }: PageProps<"/admin/orders/[id]">) {
         </section>
         <section className="rounded border border-zinc-200 bg-white p-4 text-sm">
           <h2 className="mb-2 font-semibold">Статус</h2>
-          <form action={setOrderStatus} className="flex gap-2">
+          <form action={setOrderStatus} className="space-y-2">
             <input type="hidden" name="id" value={o.id} />
-            <select name="status" defaultValue={o.status} className="rounded border border-zinc-300 px-2 py-1">
-              {Object.entries(ORDER_STATUS_LABELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
-            </select>
-            <button className="rounded bg-zinc-900 px-3 py-1 text-white">Сохранить</button>
+            <div className="flex gap-2">
+              <select name="status" defaultValue={o.status} className="rounded border border-zinc-300 px-2 py-1">
+                {Object.entries(ORDER_STATUS_LABELS).map(([k, l]) => <option key={k} value={k}>{l}</option>)}
+              </select>
+              <button className="rounded bg-zinc-900 px-3 py-1 text-white">Сохранить</button>
+            </div>
+            <label className="flex items-center gap-1.5 text-xs text-zinc-600"><input type="checkbox" name="notify" value="yes" defaultChecked /> Уведомить покупателя письмом</label>
           </form>
           <p className="mt-2 text-zinc-500">Оплата: {o.paymentProvider}{o.paidAt ? `, оплачен ${o.paidAt.toLocaleString("ru-RU")}` : ", не подключена"}</p>
         </section>
       </div>
+      <Mails orderId={o.id} />
       <table className="w-full rounded border border-zinc-200 bg-white text-sm">
         <thead className="bg-zinc-100 text-left text-xs uppercase text-zinc-500"><tr><th className="p-2">SKU</th><th className="p-2">Товар</th><th className="p-2 text-right">Цена</th><th className="p-2 text-right">Кол-во</th></tr></thead>
         <tbody>
@@ -59,5 +63,24 @@ async function Order({ params }: PageProps<"/admin/orders/[id]">) {
         </tbody>
       </table>
     </div>
+  );
+}
+
+async function Mails({ orderId }: { orderId: number }) {
+  const mails = await db.select({ id: s.mailOutbox.id, kind: s.mailOutbox.kind, to: s.mailOutbox.toAddress, status: s.mailOutbox.status, createdAt: s.mailOutbox.createdAt })
+    .from(s.mailOutbox).where(eq(s.mailOutbox.orderId, orderId)).orderBy(s.mailOutbox.id);
+  if (!mails.length) return null;
+  return (
+    <section className="rounded border border-zinc-200 bg-white p-4 text-sm">
+      <h2 className="mb-2 font-semibold">Письма по заказу</h2>
+      <ul className="space-y-1">
+        {mails.map((m) => (
+          <li key={m.id}>
+            <Link href={`/admin/mail/${m.id}`} className="text-blue-700 underline">{MAIL_KIND_LABELS[m.kind] ?? m.kind}</Link>
+            {" "}→ {m.to} · {MAIL_STATUS_LABELS[m.status]} · {m.createdAt.toISOString().slice(0, 16).replace("T", " ")}
+          </li>
+        ))}
+      </ul>
+    </section>
   );
 }

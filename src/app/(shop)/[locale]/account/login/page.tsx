@@ -21,7 +21,7 @@ async function Login({ searchParams }: PageProps<"/[locale]/account/login">) {
     <div className="mx-auto max-w-sm space-y-6">
       <h1 className="text-2xl font-semibold">{t.account.login}</h1>
       <LoginForm locale={locale} a={t.account} next={next} />
-      <p className="text-sm text-zinc-500">{t.account.forgot}</p>
+      <p className="text-sm"><Link href={`/${locale}/account/forgot`} className="text-brand-700 underline">{t.account.forgot}</Link></p>
       <p className="text-sm">
         {t.account.noAccount}{" "}
         <Link href={`/${locale}/account/register${next ? `?next=${encodeURIComponent(next)}` : ""}`} className="text-brand-700 underline">{t.account.register}</Link>
