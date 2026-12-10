@@ -1,0 +1,1719 @@
+severity,line,sku,code,problem,details
+warning,2,NC-0001,no_name_pl,Нет названия на польском,name_pl пустой
+warning,2,NC-0001,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,2,NC-0001,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,2,NC-0001,no_images,Нет фото,image_urls пустой
+warning,3,NC-0002,no_name_pl,Нет названия на польском,name_pl пустой
+warning,3,NC-0002,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,3,NC-0002,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,3,NC-0002,no_images,Нет фото,image_urls пустой
+warning,4,NC-0003,no_name_pl,Нет названия на польском,name_pl пустой
+warning,4,NC-0003,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,4,NC-0003,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,4,NC-0003,no_images,Нет фото,image_urls пустой
+warning,5,NC-0004,no_name_pl,Нет названия на польском,name_pl пустой
+warning,5,NC-0004,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,5,NC-0004,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,5,NC-0004,no_images,Нет фото,image_urls пустой
+warning,5,NC-0004,negative_margin,Себестоимость выше нашей цены нетто,Себестоимость 46.27 PLN > наша цена нетто 23.28 PLN
+warning,6,NC-0005,no_name_pl,Нет названия на польском,name_pl пустой
+warning,6,NC-0005,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,6,NC-0005,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,6,NC-0005,no_images,Нет фото,image_urls пустой
+warning,6,NC-0005,negative_margin,Себестоимость выше нашей цены нетто,Себестоимость 39.06 PLN > наша цена нетто 24.25 PLN
+warning,7,NC-0006,no_name_pl,Нет названия на польском,name_pl пустой
+warning,7,NC-0006,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,7,NC-0006,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,7,NC-0006,no_images,Нет фото,image_urls пустой
+warning,8,NC-0007,no_name_pl,Нет названия на польском,name_pl пустой
+warning,8,NC-0007,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,8,NC-0007,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,8,NC-0007,no_images,Нет фото,image_urls пустой
+warning,9,NC-0008,no_name_pl,Нет названия на польском,name_pl пустой
+warning,9,NC-0008,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,9,NC-0008,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,9,NC-0008,no_images,Нет фото,image_urls пустой
+warning,10,NC-0009,no_name_pl,Нет названия на польском,name_pl пустой
+warning,10,NC-0009,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,10,NC-0009,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,10,NC-0009,no_images,Нет фото,image_urls пустой
+warning,11,NC-0010,no_name_pl,Нет названия на польском,name_pl пустой
+warning,11,NC-0010,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,11,NC-0010,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,11,NC-0010,no_images,Нет фото,image_urls пустой
+warning,12,NC-0011,no_name_pl,Нет названия на польском,name_pl пустой
+warning,12,NC-0011,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,12,NC-0011,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,12,NC-0011,no_images,Нет фото,image_urls пустой
+warning,13,NC-0012,no_name_pl,Нет названия на польском,name_pl пустой
+warning,13,NC-0012,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,13,NC-0012,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,13,NC-0012,no_images,Нет фото,image_urls пустой
+warning,14,NC-0013,no_name_pl,Нет названия на польском,name_pl пустой
+warning,14,NC-0013,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,14,NC-0013,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,14,NC-0013,no_images,Нет фото,image_urls пустой
+warning,15,NC-0014,no_name_pl,Нет названия на польском,name_pl пустой
+warning,15,NC-0014,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,15,NC-0014,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,15,NC-0014,no_images,Нет фото,image_urls пустой
+warning,16,NC-0015,no_name_pl,Нет названия на польском,name_pl пустой
+warning,16,NC-0015,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,16,NC-0015,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,16,NC-0015,no_images,Нет фото,image_urls пустой
+warning,17,NC-0016,no_name_pl,Нет названия на польском,name_pl пустой
+warning,17,NC-0016,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,17,NC-0016,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,17,NC-0016,no_images,Нет фото,image_urls пустой
+warning,18,NC-0017,no_name_pl,Нет названия на польском,name_pl пустой
+warning,18,NC-0017,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,18,NC-0017,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,18,NC-0017,no_images,Нет фото,image_urls пустой
+warning,19,NC-0018,no_name_pl,Нет названия на польском,name_pl пустой
+warning,19,NC-0018,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,19,NC-0018,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,19,NC-0018,no_images,Нет фото,image_urls пустой
+warning,20,NC-0019,no_name_pl,Нет названия на польском,name_pl пустой
+warning,20,NC-0019,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,20,NC-0019,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,20,NC-0019,no_images,Нет фото,image_urls пустой
+warning,21,NC-0020,no_name_pl,Нет названия на польском,name_pl пустой
+warning,21,NC-0020,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,21,NC-0020,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,21,NC-0020,no_images,Нет фото,image_urls пустой
+warning,22,NC-0021,no_name_pl,Нет названия на польском,name_pl пустой
+warning,22,NC-0021,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,22,NC-0021,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,22,NC-0021,no_images,Нет фото,image_urls пустой
+warning,23,NC-0022,no_name_pl,Нет названия на польском,name_pl пустой
+warning,23,NC-0022,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,23,NC-0022,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,23,NC-0022,no_images,Нет фото,image_urls пустой
+warning,24,NC-0023,no_name_pl,Нет названия на польском,name_pl пустой
+warning,24,NC-0023,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,24,NC-0023,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,24,NC-0023,no_images,Нет фото,image_urls пустой
+warning,25,NC-0024,no_name_pl,Нет названия на польском,name_pl пустой
+warning,25,NC-0024,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,25,NC-0024,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,25,NC-0024,no_images,Нет фото,image_urls пустой
+warning,26,NC-0025,no_name_pl,Нет названия на польском,name_pl пустой
+warning,26,NC-0025,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,26,NC-0025,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,26,NC-0025,no_images,Нет фото,image_urls пустой
+warning,27,NC-0026,no_name_pl,Нет названия на польском,name_pl пустой
+warning,27,NC-0026,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,27,NC-0026,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,27,NC-0026,no_images,Нет фото,image_urls пустой
+warning,28,NC-0027,no_name_pl,Нет названия на польском,name_pl пустой
+warning,28,NC-0027,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,28,NC-0027,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,28,NC-0027,no_images,Нет фото,image_urls пустой
+warning,29,NC-0028,no_name_pl,Нет названия на польском,name_pl пустой
+warning,29,NC-0028,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,29,NC-0028,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,29,NC-0028,no_images,Нет фото,image_urls пустой
+warning,30,NC-0029,no_name_pl,Нет названия на польском,name_pl пустой
+warning,30,NC-0029,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,30,NC-0029,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,30,NC-0029,no_images,Нет фото,image_urls пустой
+warning,31,NC-0030,no_name_pl,Нет названия на польском,name_pl пустой
+warning,31,NC-0030,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,31,NC-0030,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,31,NC-0030,no_images,Нет фото,image_urls пустой
+warning,32,NC-0031,no_name_pl,Нет названия на польском,name_pl пустой
+warning,32,NC-0031,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,32,NC-0031,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,32,NC-0031,no_images,Нет фото,image_urls пустой
+warning,33,NC-0032,no_name_pl,Нет названия на польском,name_pl пустой
+warning,33,NC-0032,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,33,NC-0032,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,33,NC-0032,no_images,Нет фото,image_urls пустой
+warning,34,NC-0033,no_name_pl,Нет названия на польском,name_pl пустой
+warning,34,NC-0033,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,34,NC-0033,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,34,NC-0033,no_images,Нет фото,image_urls пустой
+warning,35,NC-0034,no_name_pl,Нет названия на польском,name_pl пустой
+warning,35,NC-0034,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,35,NC-0034,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,35,NC-0034,no_images,Нет фото,image_urls пустой
+warning,36,NC-0035,no_name_pl,Нет названия на польском,name_pl пустой
+warning,36,NC-0035,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,36,NC-0035,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,36,NC-0035,no_images,Нет фото,image_urls пустой
+warning,37,NC-0036,no_name_pl,Нет названия на польском,name_pl пустой
+warning,37,NC-0036,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,37,NC-0036,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,37,NC-0036,no_images,Нет фото,image_urls пустой
+warning,38,NC-0037,no_name_pl,Нет названия на польском,name_pl пустой
+warning,38,NC-0037,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,38,NC-0037,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,38,NC-0037,no_images,Нет фото,image_urls пустой
+warning,39,NC-0038,no_name_pl,Нет названия на польском,name_pl пустой
+warning,39,NC-0038,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,39,NC-0038,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,39,NC-0038,no_images,Нет фото,image_urls пустой
+warning,40,NC-0039,no_name_pl,Нет названия на польском,name_pl пустой
+warning,40,NC-0039,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,40,NC-0039,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,40,NC-0039,no_images,Нет фото,image_urls пустой
+warning,41,NC-0040,no_name_pl,Нет названия на польском,name_pl пустой
+warning,41,NC-0040,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,41,NC-0040,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,41,NC-0040,no_images,Нет фото,image_urls пустой
+warning,42,NC-0042,no_name_pl,Нет названия на польском,name_pl пустой
+warning,42,NC-0042,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,42,NC-0042,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,42,NC-0042,no_images,Нет фото,image_urls пустой
+warning,43,NC-0043,no_name_pl,Нет названия на польском,name_pl пустой
+warning,43,NC-0043,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,43,NC-0043,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,43,NC-0043,no_images,Нет фото,image_urls пустой
+warning,44,NC-0044,no_name_pl,Нет названия на польском,name_pl пустой
+warning,44,NC-0044,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,44,NC-0044,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,44,NC-0044,no_images,Нет фото,image_urls пустой
+warning,45,NC-0045,no_name_pl,Нет названия на польском,name_pl пустой
+warning,45,NC-0045,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,45,NC-0045,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,45,NC-0045,no_images,Нет фото,image_urls пустой
+warning,46,NC-0046,no_name_pl,Нет названия на польском,name_pl пустой
+warning,46,NC-0046,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,46,NC-0046,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,46,NC-0046,no_images,Нет фото,image_urls пустой
+warning,47,NC-0047,no_name_pl,Нет названия на польском,name_pl пустой
+warning,47,NC-0047,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,47,NC-0047,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,47,NC-0047,no_images,Нет фото,image_urls пустой
+warning,48,NC-0048,no_name_pl,Нет названия на польском,name_pl пустой
+warning,48,NC-0048,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,48,NC-0048,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,48,NC-0048,no_images,Нет фото,image_urls пустой
+warning,49,NC-0049,no_name_pl,Нет названия на польском,name_pl пустой
+warning,49,NC-0049,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,49,NC-0049,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,49,NC-0049,no_images,Нет фото,image_urls пустой
+warning,50,NC-0050,no_name_pl,Нет названия на польском,name_pl пустой
+warning,50,NC-0050,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,50,NC-0050,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,50,NC-0050,no_images,Нет фото,image_urls пустой
+warning,51,NC-0051,no_name_pl,Нет названия на польском,name_pl пустой
+warning,51,NC-0051,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,51,NC-0051,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,51,NC-0051,no_images,Нет фото,image_urls пустой
+warning,52,NC-0052,no_name_pl,Нет названия на польском,name_pl пустой
+warning,52,NC-0052,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,52,NC-0052,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,52,NC-0052,no_images,Нет фото,image_urls пустой
+warning,53,NC-0053,no_name_pl,Нет названия на польском,name_pl пустой
+warning,53,NC-0053,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,53,NC-0053,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,53,NC-0053,no_images,Нет фото,image_urls пустой
+warning,54,NC-0054,no_name_pl,Нет названия на польском,name_pl пустой
+warning,54,NC-0054,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,54,NC-0054,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,54,NC-0054,no_images,Нет фото,image_urls пустой
+warning,55,NC-0055,no_name_pl,Нет названия на польском,name_pl пустой
+warning,55,NC-0055,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,55,NC-0055,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,55,NC-0055,no_images,Нет фото,image_urls пустой
+warning,56,NC-0056,no_name_pl,Нет названия на польском,name_pl пустой
+warning,56,NC-0056,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,56,NC-0056,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,56,NC-0056,no_images,Нет фото,image_urls пустой
+warning,57,NC-0057,no_name_pl,Нет названия на польском,name_pl пустой
+warning,57,NC-0057,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,57,NC-0057,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,57,NC-0057,no_images,Нет фото,image_urls пустой
+warning,58,NC-0058,no_name_pl,Нет названия на польском,name_pl пустой
+warning,58,NC-0058,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,58,NC-0058,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,58,NC-0058,no_images,Нет фото,image_urls пустой
+warning,59,NC-0059,no_name_pl,Нет названия на польском,name_pl пустой
+warning,59,NC-0059,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,59,NC-0059,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,59,NC-0059,no_images,Нет фото,image_urls пустой
+warning,60,NC-0060,no_name_pl,Нет названия на польском,name_pl пустой
+warning,60,NC-0060,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,60,NC-0060,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,60,NC-0060,no_images,Нет фото,image_urls пустой
+warning,61,NC-0061,no_name_pl,Нет названия на польском,name_pl пустой
+warning,61,NC-0061,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,61,NC-0061,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,61,NC-0061,no_images,Нет фото,image_urls пустой
+warning,62,NC-0062,no_name_pl,Нет названия на польском,name_pl пустой
+warning,62,NC-0062,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,62,NC-0062,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,62,NC-0062,no_images,Нет фото,image_urls пустой
+warning,63,NC-0063,no_name_pl,Нет названия на польском,name_pl пустой
+warning,63,NC-0063,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,63,NC-0063,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,63,NC-0063,no_images,Нет фото,image_urls пустой
+warning,64,NC-0064,no_name_pl,Нет названия на польском,name_pl пустой
+warning,64,NC-0064,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,64,NC-0064,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,64,NC-0064,no_images,Нет фото,image_urls пустой
+warning,65,NC-0065,no_name_pl,Нет названия на польском,name_pl пустой
+warning,65,NC-0065,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,65,NC-0065,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,65,NC-0065,no_images,Нет фото,image_urls пустой
+warning,66,NC-0066,no_name_pl,Нет названия на польском,name_pl пустой
+warning,66,NC-0066,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,66,NC-0066,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,66,NC-0066,no_images,Нет фото,image_urls пустой
+warning,67,NC-0067,no_name_pl,Нет названия на польском,name_pl пустой
+warning,67,NC-0067,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,67,NC-0067,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,67,NC-0067,no_images,Нет фото,image_urls пустой
+warning,68,NC-0068,no_name_pl,Нет названия на польском,name_pl пустой
+warning,68,NC-0068,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,68,NC-0068,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,68,NC-0068,no_images,Нет фото,image_urls пустой
+warning,69,NC-0069,no_name_pl,Нет названия на польском,name_pl пустой
+warning,69,NC-0069,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,69,NC-0069,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,69,NC-0069,no_images,Нет фото,image_urls пустой
+warning,70,NC-0070,no_name_pl,Нет названия на польском,name_pl пустой
+warning,70,NC-0070,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,70,NC-0070,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,70,NC-0070,no_images,Нет фото,image_urls пустой
+warning,71,NC-0071,no_name_pl,Нет названия на польском,name_pl пустой
+warning,71,NC-0071,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,71,NC-0071,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,71,NC-0071,no_images,Нет фото,image_urls пустой
+warning,72,NC-0072,no_name_pl,Нет названия на польском,name_pl пустой
+warning,72,NC-0072,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,72,NC-0072,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,72,NC-0072,no_images,Нет фото,image_urls пустой
+warning,73,NC-0073,no_name_pl,Нет названия на польском,name_pl пустой
+warning,73,NC-0073,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,73,NC-0073,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,73,NC-0073,no_images,Нет фото,image_urls пустой
+warning,74,NC-0074,no_name_pl,Нет названия на польском,name_pl пустой
+warning,74,NC-0074,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,74,NC-0074,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,74,NC-0074,no_images,Нет фото,image_urls пустой
+warning,75,NC-0075,no_name_pl,Нет названия на польском,name_pl пустой
+warning,75,NC-0075,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,75,NC-0075,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,75,NC-0075,no_images,Нет фото,image_urls пустой
+warning,76,NC-0076,no_name_pl,Нет названия на польском,name_pl пустой
+warning,76,NC-0076,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,76,NC-0076,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,76,NC-0076,no_images,Нет фото,image_urls пустой
+warning,77,NC-0077,no_name_pl,Нет названия на польском,name_pl пустой
+warning,77,NC-0077,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,77,NC-0077,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,77,NC-0077,no_images,Нет фото,image_urls пустой
+warning,78,NC-0078,no_name_pl,Нет названия на польском,name_pl пустой
+warning,78,NC-0078,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,78,NC-0078,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,78,NC-0078,no_images,Нет фото,image_urls пустой
+warning,79,NC-0079,no_name_pl,Нет названия на польском,name_pl пустой
+warning,79,NC-0079,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,79,NC-0079,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,79,NC-0079,no_images,Нет фото,image_urls пустой
+warning,80,NC-0080,no_name_pl,Нет названия на польском,name_pl пустой
+warning,80,NC-0080,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,80,NC-0080,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,80,NC-0080,no_images,Нет фото,image_urls пустой
+warning,81,NC-0081,no_name_pl,Нет названия на польском,name_pl пустой
+warning,81,NC-0081,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,81,NC-0081,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,81,NC-0081,no_images,Нет фото,image_urls пустой
+warning,82,NC-0082,no_name_pl,Нет названия на польском,name_pl пустой
+warning,82,NC-0082,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,82,NC-0082,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,82,NC-0082,no_images,Нет фото,image_urls пустой
+warning,83,NC-0083,no_name_pl,Нет названия на польском,name_pl пустой
+warning,83,NC-0083,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,83,NC-0083,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,83,NC-0083,no_images,Нет фото,image_urls пустой
+warning,84,NC-0084,no_name_pl,Нет названия на польском,name_pl пустой
+warning,84,NC-0084,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,84,NC-0084,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,84,NC-0084,no_images,Нет фото,image_urls пустой
+warning,85,NC-0085,no_name_pl,Нет названия на польском,name_pl пустой
+warning,85,NC-0085,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,85,NC-0085,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,85,NC-0085,no_images,Нет фото,image_urls пустой
+warning,86,NC-0086,no_name_pl,Нет названия на польском,name_pl пустой
+warning,86,NC-0086,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,86,NC-0086,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,86,NC-0086,no_images,Нет фото,image_urls пустой
+warning,87,NC-0087,no_name_pl,Нет названия на польском,name_pl пустой
+warning,87,NC-0087,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,87,NC-0087,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,87,NC-0087,no_images,Нет фото,image_urls пустой
+warning,88,NC-0088,no_name_pl,Нет названия на польском,name_pl пустой
+warning,88,NC-0088,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,88,NC-0088,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,88,NC-0088,no_images,Нет фото,image_urls пустой
+warning,89,NC-0089,no_name_pl,Нет названия на польском,name_pl пустой
+warning,89,NC-0089,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,89,NC-0089,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,89,NC-0089,no_images,Нет фото,image_urls пустой
+warning,90,NC-0090,no_name_pl,Нет названия на польском,name_pl пустой
+warning,90,NC-0090,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,90,NC-0090,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,90,NC-0090,no_images,Нет фото,image_urls пустой
+warning,91,NC-0091,no_name_pl,Нет названия на польском,name_pl пустой
+warning,91,NC-0091,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,91,NC-0091,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,91,NC-0091,no_images,Нет фото,image_urls пустой
+warning,92,NC-0092,no_name_pl,Нет названия на польском,name_pl пустой
+warning,92,NC-0092,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,92,NC-0092,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,92,NC-0092,no_images,Нет фото,image_urls пустой
+warning,93,NC-0093,no_name_pl,Нет названия на польском,name_pl пустой
+warning,93,NC-0093,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,93,NC-0093,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,93,NC-0093,no_images,Нет фото,image_urls пустой
+warning,94,NC-0094,no_name_pl,Нет названия на польском,name_pl пустой
+warning,94,NC-0094,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,94,NC-0094,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,94,NC-0094,no_images,Нет фото,image_urls пустой
+warning,95,NC-0095,no_name_pl,Нет названия на польском,name_pl пустой
+warning,95,NC-0095,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,95,NC-0095,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,95,NC-0095,no_images,Нет фото,image_urls пустой
+warning,96,NC-0096,no_name_pl,Нет названия на польском,name_pl пустой
+warning,96,NC-0096,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,96,NC-0096,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,96,NC-0096,no_images,Нет фото,image_urls пустой
+warning,97,NC-0097,no_name_pl,Нет названия на польском,name_pl пустой
+warning,97,NC-0097,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,97,NC-0097,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,97,NC-0097,no_images,Нет фото,image_urls пустой
+warning,98,NC-0098,no_name_pl,Нет названия на польском,name_pl пустой
+warning,98,NC-0098,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,98,NC-0098,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,98,NC-0098,no_images,Нет фото,image_urls пустой
+warning,99,NC-0099,no_name_pl,Нет названия на польском,name_pl пустой
+warning,99,NC-0099,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,99,NC-0099,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,99,NC-0099,no_images,Нет фото,image_urls пустой
+warning,100,NC-0100,no_name_pl,Нет названия на польском,name_pl пустой
+warning,100,NC-0100,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,100,NC-0100,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,100,NC-0100,no_images,Нет фото,image_urls пустой
+warning,101,NC-0101,no_name_pl,Нет названия на польском,name_pl пустой
+warning,101,NC-0101,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,101,NC-0101,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,101,NC-0101,no_images,Нет фото,image_urls пустой
+warning,102,NC-0102,no_name_pl,Нет названия на польском,name_pl пустой
+warning,102,NC-0102,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,102,NC-0102,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,102,NC-0102,no_images,Нет фото,image_urls пустой
+warning,102,NC-0102,duplicate_oem,OEM-номер есть у нескольких товаров,332314 также у NC-0103
+warning,103,NC-0103,no_name_pl,Нет названия на польском,name_pl пустой
+warning,103,NC-0103,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,103,NC-0103,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,103,NC-0103,no_images,Нет фото,image_urls пустой
+warning,103,NC-0103,duplicate_oem,OEM-номер есть у нескольких товаров,332314 также у NC-0102
+warning,104,NC-0105,no_name_pl,Нет названия на польском,name_pl пустой
+warning,104,NC-0105,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,104,NC-0105,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,104,NC-0105,no_images,Нет фото,image_urls пустой
+warning,105,NC-0106,no_name_pl,Нет названия на польском,name_pl пустой
+warning,105,NC-0106,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,105,NC-0106,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,105,NC-0106,no_images,Нет фото,image_urls пустой
+warning,106,NC-0107,no_name_pl,Нет названия на польском,name_pl пустой
+warning,106,NC-0107,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,106,NC-0107,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,106,NC-0107,no_images,Нет фото,image_urls пустой
+warning,107,NC-0108,no_name_pl,Нет названия на польском,name_pl пустой
+warning,107,NC-0108,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,107,NC-0108,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,107,NC-0108,no_images,Нет фото,image_urls пустой
+warning,108,NC-0109,no_name_pl,Нет названия на польском,name_pl пустой
+warning,108,NC-0109,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,108,NC-0109,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,108,NC-0109,no_images,Нет фото,image_urls пустой
+warning,109,NC-0110,no_name_pl,Нет названия на польском,name_pl пустой
+warning,109,NC-0110,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,109,NC-0110,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,109,NC-0110,no_images,Нет фото,image_urls пустой
+warning,110,NC-0111,no_name_pl,Нет названия на польском,name_pl пустой
+warning,110,NC-0111,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,110,NC-0111,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,110,NC-0111,no_images,Нет фото,image_urls пустой
+warning,111,NC-0112,no_name_pl,Нет названия на польском,name_pl пустой
+warning,111,NC-0112,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,111,NC-0112,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,111,NC-0112,no_images,Нет фото,image_urls пустой
+warning,112,NC-0113,no_name_pl,Нет названия на польском,name_pl пустой
+warning,112,NC-0113,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,112,NC-0113,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,112,NC-0113,no_images,Нет фото,image_urls пустой
+warning,113,NC-0114,no_name_pl,Нет названия на польском,name_pl пустой
+warning,113,NC-0114,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,113,NC-0114,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,113,NC-0114,no_images,Нет фото,image_urls пустой
+warning,114,NC-0115,no_name_pl,Нет названия на польском,name_pl пустой
+warning,114,NC-0115,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,114,NC-0115,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,114,NC-0115,no_images,Нет фото,image_urls пустой
+warning,115,NC-0116,no_name_pl,Нет названия на польском,name_pl пустой
+warning,115,NC-0116,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,115,NC-0116,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,115,NC-0116,no_images,Нет фото,image_urls пустой
+warning,116,NC-0117,no_name_pl,Нет названия на польском,name_pl пустой
+warning,116,NC-0117,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,116,NC-0117,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,116,NC-0117,no_images,Нет фото,image_urls пустой
+warning,117,NC-0118,no_name_pl,Нет названия на польском,name_pl пустой
+warning,117,NC-0118,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,117,NC-0118,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,117,NC-0118,no_images,Нет фото,image_urls пустой
+warning,118,NC-0119,no_name_pl,Нет названия на польском,name_pl пустой
+warning,118,NC-0119,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,118,NC-0119,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,118,NC-0119,no_images,Нет фото,image_urls пустой
+warning,119,NC-0120,no_name_pl,Нет названия на польском,name_pl пустой
+warning,119,NC-0120,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,119,NC-0120,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,119,NC-0120,no_images,Нет фото,image_urls пустой
+warning,120,NC-0121,no_name_pl,Нет названия на польском,name_pl пустой
+warning,120,NC-0121,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,120,NC-0121,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,120,NC-0121,no_images,Нет фото,image_urls пустой
+warning,121,NC-0122,no_name_pl,Нет названия на польском,name_pl пустой
+warning,121,NC-0122,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,121,NC-0122,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,121,NC-0122,no_images,Нет фото,image_urls пустой
+warning,122,NC-0123,no_name_pl,Нет названия на польском,name_pl пустой
+warning,122,NC-0123,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,122,NC-0123,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,122,NC-0123,no_images,Нет фото,image_urls пустой
+warning,122,NC-0123,duplicate_oem,OEM-номер есть у нескольких товаров,221101 также у NC-0124
+warning,123,NC-0124,no_name_pl,Нет названия на польском,name_pl пустой
+warning,123,NC-0124,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,123,NC-0124,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,123,NC-0124,no_images,Нет фото,image_urls пустой
+warning,123,NC-0124,duplicate_oem,OEM-номер есть у нескольких товаров,221101 также у NC-0123
+warning,124,NC-0125,no_name_pl,Нет названия на польском,name_pl пустой
+warning,124,NC-0125,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,124,NC-0125,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,124,NC-0125,no_images,Нет фото,image_urls пустой
+warning,125,NC-0126,no_name_pl,Нет названия на польском,name_pl пустой
+warning,125,NC-0126,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,125,NC-0126,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,125,NC-0126,no_images,Нет фото,image_urls пустой
+warning,126,NC-0127,no_name_pl,Нет названия на польском,name_pl пустой
+warning,126,NC-0127,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,126,NC-0127,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,126,NC-0127,no_images,Нет фото,image_urls пустой
+warning,127,NC-0128,no_name_pl,Нет названия на польском,name_pl пустой
+warning,127,NC-0128,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,127,NC-0128,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,127,NC-0128,no_images,Нет фото,image_urls пустой
+warning,128,NC-0129,no_name_pl,Нет названия на польском,name_pl пустой
+warning,128,NC-0129,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,128,NC-0129,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,128,NC-0129,no_images,Нет фото,image_urls пустой
+warning,128,NC-0129,duplicate_oem,OEM-номер есть у нескольких товаров,221100 также у NC-0132
+warning,129,NC-0130,no_name_pl,Нет названия на польском,name_pl пустой
+warning,129,NC-0130,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,129,NC-0130,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,129,NC-0130,no_images,Нет фото,image_urls пустой
+warning,130,NC-0131,no_name_pl,Нет названия на польском,name_pl пустой
+warning,130,NC-0131,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,130,NC-0131,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,130,NC-0131,no_images,Нет фото,image_urls пустой
+warning,131,NC-0132,no_name_pl,Нет названия на польском,name_pl пустой
+warning,131,NC-0132,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,131,NC-0132,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,131,NC-0132,no_images,Нет фото,image_urls пустой
+warning,131,NC-0132,duplicate_oem,OEM-номер есть у нескольких товаров,221100 также у NC-0129
+warning,132,NC-0133,no_name_pl,Нет названия на польском,name_pl пустой
+warning,132,NC-0133,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,132,NC-0133,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,132,NC-0133,no_images,Нет фото,image_urls пустой
+warning,133,NC-0134,no_name_pl,Нет названия на польском,name_pl пустой
+warning,133,NC-0134,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,133,NC-0134,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,133,NC-0134,no_images,Нет фото,image_urls пустой
+warning,134,NC-0135,no_name_pl,Нет названия на польском,name_pl пустой
+warning,134,NC-0135,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,134,NC-0135,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,134,NC-0135,no_images,Нет фото,image_urls пустой
+warning,135,NC-0136,no_name_pl,Нет названия на польском,name_pl пустой
+warning,135,NC-0136,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,135,NC-0136,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,135,NC-0136,no_images,Нет фото,image_urls пустой
+warning,135,NC-0136,duplicate_oem,OEM-номер есть у нескольких товаров,107399 также у NC-0137
+warning,136,NC-0137,no_name_pl,Нет названия на польском,name_pl пустой
+warning,136,NC-0137,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,136,NC-0137,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,136,NC-0137,no_images,Нет фото,image_urls пустой
+warning,136,NC-0137,duplicate_oem,OEM-номер есть у нескольких товаров,107399 также у NC-0136
+warning,137,NC-0138,no_name_pl,Нет названия на польском,name_pl пустой
+warning,137,NC-0138,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,137,NC-0138,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,137,NC-0138,no_images,Нет фото,image_urls пустой
+warning,138,NC-0139,no_name_pl,Нет названия на польском,name_pl пустой
+warning,138,NC-0139,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,138,NC-0139,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,138,NC-0139,no_images,Нет фото,image_urls пустой
+warning,139,NC-0140,no_name_pl,Нет названия на польском,name_pl пустой
+warning,139,NC-0140,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,139,NC-0140,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,139,NC-0140,no_images,Нет фото,image_urls пустой
+warning,140,NC-0141,no_name_pl,Нет названия на польском,name_pl пустой
+warning,140,NC-0141,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,140,NC-0141,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,140,NC-0141,no_images,Нет фото,image_urls пустой
+warning,141,NC-0142,no_name_pl,Нет названия на польском,name_pl пустой
+warning,141,NC-0142,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,141,NC-0142,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,141,NC-0142,no_images,Нет фото,image_urls пустой
+warning,142,NC-0143,no_name_pl,Нет названия на польском,name_pl пустой
+warning,142,NC-0143,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,142,NC-0143,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,142,NC-0143,no_images,Нет фото,image_urls пустой
+warning,143,NC-0144,no_name_pl,Нет названия на польском,name_pl пустой
+warning,143,NC-0144,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,143,NC-0144,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,143,NC-0144,no_images,Нет фото,image_urls пустой
+warning,144,NC-0145,no_name_pl,Нет названия на польском,name_pl пустой
+warning,144,NC-0145,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,144,NC-0145,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,144,NC-0145,no_images,Нет фото,image_urls пустой
+warning,145,NC-0146,no_name_pl,Нет названия на польском,name_pl пустой
+warning,145,NC-0146,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,145,NC-0146,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,145,NC-0146,no_images,Нет фото,image_urls пустой
+warning,146,NC-0147,no_name_pl,Нет названия на польском,name_pl пустой
+warning,146,NC-0147,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,146,NC-0147,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,146,NC-0147,no_images,Нет фото,image_urls пустой
+warning,147,NC-0148,no_name_pl,Нет названия на польском,name_pl пустой
+warning,147,NC-0148,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,147,NC-0148,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,147,NC-0148,no_images,Нет фото,image_urls пустой
+warning,147,NC-0148,duplicate_oem,OEM-номер есть у нескольких товаров,117433 также у NC-0149
+warning,148,NC-0149,no_name_pl,Нет названия на польском,name_pl пустой
+warning,148,NC-0149,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,148,NC-0149,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,148,NC-0149,no_images,Нет фото,image_urls пустой
+warning,148,NC-0149,duplicate_oem,OEM-номер есть у нескольких товаров,117433 также у NC-0148
+warning,149,NC-0150,no_name_pl,Нет названия на польском,name_pl пустой
+warning,149,NC-0150,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,149,NC-0150,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,149,NC-0150,no_images,Нет фото,image_urls пустой
+warning,150,NC-0151,no_name_pl,Нет названия на польском,name_pl пустой
+warning,150,NC-0151,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,150,NC-0151,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,150,NC-0151,no_images,Нет фото,image_urls пустой
+warning,151,NC-0152,no_name_pl,Нет названия на польском,name_pl пустой
+warning,151,NC-0152,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,151,NC-0152,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,151,NC-0152,no_images,Нет фото,image_urls пустой
+warning,152,NC-0153,no_name_pl,Нет названия на польском,name_pl пустой
+warning,152,NC-0153,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,152,NC-0153,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,152,NC-0153,no_images,Нет фото,image_urls пустой
+warning,153,NC-0154,no_name_pl,Нет названия на польском,name_pl пустой
+warning,153,NC-0154,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,153,NC-0154,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,153,NC-0154,no_images,Нет фото,image_urls пустой
+warning,154,NC-0155,no_name_pl,Нет названия на польском,name_pl пустой
+warning,154,NC-0155,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,154,NC-0155,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,154,NC-0155,no_images,Нет фото,image_urls пустой
+warning,155,NC-0156,no_name_pl,Нет названия на польском,name_pl пустой
+warning,155,NC-0156,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,155,NC-0156,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,155,NC-0156,no_images,Нет фото,image_urls пустой
+warning,156,NC-0157,no_name_pl,Нет названия на польском,name_pl пустой
+warning,156,NC-0157,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,156,NC-0157,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,156,NC-0157,no_images,Нет фото,image_urls пустой
+warning,157,NC-0158,no_name_pl,Нет названия на польском,name_pl пустой
+warning,157,NC-0158,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,157,NC-0158,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,157,NC-0158,no_images,Нет фото,image_urls пустой
+warning,158,NC-0159,no_name_pl,Нет названия на польском,name_pl пустой
+warning,158,NC-0159,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,158,NC-0159,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,158,NC-0159,no_images,Нет фото,image_urls пустой
+warning,159,NC-0160,no_name_pl,Нет названия на польском,name_pl пустой
+warning,159,NC-0160,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,159,NC-0160,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,159,NC-0160,no_images,Нет фото,image_urls пустой
+warning,160,NC-0161,no_name_pl,Нет названия на польском,name_pl пустой
+warning,160,NC-0161,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,160,NC-0161,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,160,NC-0161,no_images,Нет фото,image_urls пустой
+warning,161,NC-0162,no_name_pl,Нет названия на польском,name_pl пустой
+warning,161,NC-0162,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,161,NC-0162,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,161,NC-0162,no_images,Нет фото,image_urls пустой
+warning,162,NC-0163,no_name_pl,Нет названия на польском,name_pl пустой
+warning,162,NC-0163,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,162,NC-0163,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,162,NC-0163,no_images,Нет фото,image_urls пустой
+warning,163,NC-0164,no_name_pl,Нет названия на польском,name_pl пустой
+warning,163,NC-0164,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,163,NC-0164,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,163,NC-0164,no_images,Нет фото,image_urls пустой
+warning,164,NC-0165,no_name_pl,Нет названия на польском,name_pl пустой
+warning,164,NC-0165,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,164,NC-0165,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,164,NC-0165,no_images,Нет фото,image_urls пустой
+warning,165,NC-0166,no_name_pl,Нет названия на польском,name_pl пустой
+warning,165,NC-0166,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,165,NC-0166,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,165,NC-0166,no_images,Нет фото,image_urls пустой
+warning,166,NC-0167,no_name_pl,Нет названия на польском,name_pl пустой
+warning,166,NC-0167,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,166,NC-0167,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,166,NC-0167,no_images,Нет фото,image_urls пустой
+warning,167,NC-0168,no_name_pl,Нет названия на польском,name_pl пустой
+warning,167,NC-0168,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,167,NC-0168,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,167,NC-0168,no_images,Нет фото,image_urls пустой
+warning,168,NC-0169,no_name_pl,Нет названия на польском,name_pl пустой
+warning,168,NC-0169,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,168,NC-0169,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,168,NC-0169,no_images,Нет фото,image_urls пустой
+warning,169,NC-0170,no_name_pl,Нет названия на польском,name_pl пустой
+warning,169,NC-0170,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,169,NC-0170,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,169,NC-0170,no_images,Нет фото,image_urls пустой
+warning,170,NC-0171,no_name_pl,Нет названия на польском,name_pl пустой
+warning,170,NC-0171,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,170,NC-0171,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,170,NC-0171,no_images,Нет фото,image_urls пустой
+warning,171,NC-0172,no_name_pl,Нет названия на польском,name_pl пустой
+warning,171,NC-0172,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,171,NC-0172,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,171,NC-0172,no_images,Нет фото,image_urls пустой
+warning,172,NC-0173,no_name_pl,Нет названия на польском,name_pl пустой
+warning,172,NC-0173,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,172,NC-0173,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,172,NC-0173,no_images,Нет фото,image_urls пустой
+warning,173,NC-0174,no_name_pl,Нет названия на польском,name_pl пустой
+warning,173,NC-0174,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,173,NC-0174,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,173,NC-0174,no_images,Нет фото,image_urls пустой
+warning,174,NC-0175,no_name_pl,Нет названия на польском,name_pl пустой
+warning,174,NC-0175,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,174,NC-0175,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,174,NC-0175,no_images,Нет фото,image_urls пустой
+warning,175,NC-0176,no_name_pl,Нет названия на польском,name_pl пустой
+warning,175,NC-0176,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,175,NC-0176,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,175,NC-0176,no_images,Нет фото,image_urls пустой
+warning,176,NC-0177,no_name_pl,Нет названия на польском,name_pl пустой
+warning,176,NC-0177,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,176,NC-0177,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,176,NC-0177,no_images,Нет фото,image_urls пустой
+warning,177,NC-0178,no_name_pl,Нет названия на польском,name_pl пустой
+warning,177,NC-0178,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,177,NC-0178,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,177,NC-0178,no_images,Нет фото,image_urls пустой
+warning,178,NC-0179,no_name_pl,Нет названия на польском,name_pl пустой
+warning,178,NC-0179,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,178,NC-0179,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,178,NC-0179,no_images,Нет фото,image_urls пустой
+warning,179,NC-0180,no_name_pl,Нет названия на польском,name_pl пустой
+warning,179,NC-0180,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,179,NC-0180,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,179,NC-0180,no_images,Нет фото,image_urls пустой
+warning,180,NC-0181,no_name_pl,Нет названия на польском,name_pl пустой
+warning,180,NC-0181,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,180,NC-0181,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,180,NC-0181,no_images,Нет фото,image_urls пустой
+warning,181,NC-0182,no_name_pl,Нет названия на польском,name_pl пустой
+warning,181,NC-0182,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,181,NC-0182,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,181,NC-0182,no_images,Нет фото,image_urls пустой
+warning,182,NC-0183,no_name_pl,Нет названия на польском,name_pl пустой
+warning,182,NC-0183,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,182,NC-0183,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,182,NC-0183,no_images,Нет фото,image_urls пустой
+warning,183,NC-0184,no_name_pl,Нет названия на польском,name_pl пустой
+warning,183,NC-0184,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,183,NC-0184,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,183,NC-0184,no_images,Нет фото,image_urls пустой
+warning,184,NC-0185,no_name_pl,Нет названия на польском,name_pl пустой
+warning,184,NC-0185,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,184,NC-0185,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,184,NC-0185,no_images,Нет фото,image_urls пустой
+warning,185,NC-0186,no_name_pl,Нет названия на польском,name_pl пустой
+warning,185,NC-0186,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,185,NC-0186,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,185,NC-0186,no_images,Нет фото,image_urls пустой
+warning,186,NC-0188,no_name_pl,Нет названия на польском,name_pl пустой
+warning,186,NC-0188,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,186,NC-0188,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,186,NC-0188,no_images,Нет фото,image_urls пустой
+warning,187,NC-0190,no_name_pl,Нет названия на польском,name_pl пустой
+warning,187,NC-0190,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,187,NC-0190,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,187,NC-0190,no_images,Нет фото,image_urls пустой
+warning,188,NC-0191,no_name_pl,Нет названия на польском,name_pl пустой
+warning,188,NC-0191,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,188,NC-0191,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,188,NC-0191,no_images,Нет фото,image_urls пустой
+warning,189,NC-0192,no_name_pl,Нет названия на польском,name_pl пустой
+warning,189,NC-0192,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,189,NC-0192,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,189,NC-0192,no_images,Нет фото,image_urls пустой
+warning,190,NC-0193,no_name_pl,Нет названия на польском,name_pl пустой
+warning,190,NC-0193,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,190,NC-0193,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,190,NC-0193,no_images,Нет фото,image_urls пустой
+warning,191,NC-0194,no_name_pl,Нет названия на польском,name_pl пустой
+warning,191,NC-0194,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,191,NC-0194,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,191,NC-0194,no_images,Нет фото,image_urls пустой
+warning,192,NC-0195,no_name_pl,Нет названия на польском,name_pl пустой
+warning,192,NC-0195,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,192,NC-0195,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,192,NC-0195,no_images,Нет фото,image_urls пустой
+warning,193,NC-0196,no_name_pl,Нет названия на польском,name_pl пустой
+warning,193,NC-0196,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,193,NC-0196,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,193,NC-0196,no_images,Нет фото,image_urls пустой
+warning,194,NC-0197,no_name_pl,Нет названия на польском,name_pl пустой
+warning,194,NC-0197,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,194,NC-0197,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,194,NC-0197,no_images,Нет фото,image_urls пустой
+warning,195,NC-0198,no_name_pl,Нет названия на польском,name_pl пустой
+warning,195,NC-0198,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,195,NC-0198,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,195,NC-0198,no_images,Нет фото,image_urls пустой
+warning,196,NC-0199,no_name_pl,Нет названия на польском,name_pl пустой
+warning,196,NC-0199,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,196,NC-0199,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,196,NC-0199,no_images,Нет фото,image_urls пустой
+warning,197,NC-0200,no_name_pl,Нет названия на польском,name_pl пустой
+warning,197,NC-0200,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,197,NC-0200,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,197,NC-0200,no_images,Нет фото,image_urls пустой
+warning,198,NC-0201,no_name_pl,Нет названия на польском,name_pl пустой
+warning,198,NC-0201,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,198,NC-0201,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,198,NC-0201,no_images,Нет фото,image_urls пустой
+warning,199,NC-0202,no_name_pl,Нет названия на польском,name_pl пустой
+warning,199,NC-0202,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,199,NC-0202,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,199,NC-0202,no_images,Нет фото,image_urls пустой
+warning,200,NC-0203,no_name_pl,Нет названия на польском,name_pl пустой
+warning,200,NC-0203,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,200,NC-0203,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,200,NC-0203,no_images,Нет фото,image_urls пустой
+warning,201,NC-0204,no_name_pl,Нет названия на польском,name_pl пустой
+warning,201,NC-0204,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,201,NC-0204,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,201,NC-0204,no_images,Нет фото,image_urls пустой
+warning,202,NC-0205,no_name_pl,Нет названия на польском,name_pl пустой
+warning,202,NC-0205,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,202,NC-0205,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,202,NC-0205,no_images,Нет фото,image_urls пустой
+warning,203,NC-0206,no_name_pl,Нет названия на польском,name_pl пустой
+warning,203,NC-0206,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,203,NC-0206,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,203,NC-0206,no_images,Нет фото,image_urls пустой
+warning,204,NC-0207,no_name_pl,Нет названия на польском,name_pl пустой
+warning,204,NC-0207,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,204,NC-0207,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,204,NC-0207,no_images,Нет фото,image_urls пустой
+warning,205,NC-0208,no_name_pl,Нет названия на польском,name_pl пустой
+warning,205,NC-0208,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,205,NC-0208,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,205,NC-0208,no_images,Нет фото,image_urls пустой
+warning,206,NC-0209,no_name_pl,Нет названия на польском,name_pl пустой
+warning,206,NC-0209,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,206,NC-0209,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,206,NC-0209,no_images,Нет фото,image_urls пустой
+warning,207,NC-0210,no_name_pl,Нет названия на польском,name_pl пустой
+warning,207,NC-0210,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,207,NC-0210,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,207,NC-0210,no_images,Нет фото,image_urls пустой
+warning,208,NC-0211,no_name_pl,Нет названия на польском,name_pl пустой
+warning,208,NC-0211,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,208,NC-0211,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,208,NC-0211,no_images,Нет фото,image_urls пустой
+warning,209,NC-0212,no_name_pl,Нет названия на польском,name_pl пустой
+warning,209,NC-0212,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,209,NC-0212,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,209,NC-0212,no_images,Нет фото,image_urls пустой
+warning,210,NC-0213,no_name_pl,Нет названия на польском,name_pl пустой
+warning,210,NC-0213,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,210,NC-0213,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,210,NC-0213,no_images,Нет фото,image_urls пустой
+warning,211,NC-0214,no_name_pl,Нет названия на польском,name_pl пустой
+warning,211,NC-0214,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,211,NC-0214,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,211,NC-0214,no_images,Нет фото,image_urls пустой
+warning,212,NC-0215,no_name_pl,Нет названия на польском,name_pl пустой
+warning,212,NC-0215,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,212,NC-0215,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,212,NC-0215,no_images,Нет фото,image_urls пустой
+warning,213,NC-0216,no_name_pl,Нет названия на польском,name_pl пустой
+warning,213,NC-0216,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,213,NC-0216,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,213,NC-0216,no_images,Нет фото,image_urls пустой
+warning,214,NC-0217,no_name_pl,Нет названия на польском,name_pl пустой
+warning,214,NC-0217,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,214,NC-0217,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,214,NC-0217,no_images,Нет фото,image_urls пустой
+warning,215,NC-0218,no_name_pl,Нет названия на польском,name_pl пустой
+warning,215,NC-0218,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,215,NC-0218,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,215,NC-0218,no_images,Нет фото,image_urls пустой
+warning,216,NC-0219,no_name_pl,Нет названия на польском,name_pl пустой
+warning,216,NC-0219,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,216,NC-0219,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,216,NC-0219,no_images,Нет фото,image_urls пустой
+warning,217,NC-0220,no_name_pl,Нет названия на польском,name_pl пустой
+warning,217,NC-0220,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,217,NC-0220,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,217,NC-0220,no_images,Нет фото,image_urls пустой
+warning,218,NC-0221,no_name_pl,Нет названия на польском,name_pl пустой
+warning,218,NC-0221,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,218,NC-0221,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,218,NC-0221,no_images,Нет фото,image_urls пустой
+warning,219,NC-0222,no_name_pl,Нет названия на польском,name_pl пустой
+warning,219,NC-0222,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,219,NC-0222,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,219,NC-0222,no_images,Нет фото,image_urls пустой
+warning,220,NC-0229,no_name_pl,Нет названия на польском,name_pl пустой
+warning,220,NC-0229,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,220,NC-0229,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,220,NC-0229,no_images,Нет фото,image_urls пустой
+warning,221,NC-0230,no_name_pl,Нет названия на польском,name_pl пустой
+warning,221,NC-0230,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,221,NC-0230,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,221,NC-0230,no_images,Нет фото,image_urls пустой
+warning,222,NC-0231,no_name_pl,Нет названия на польском,name_pl пустой
+warning,222,NC-0231,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,222,NC-0231,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,222,NC-0231,no_images,Нет фото,image_urls пустой
+warning,223,NC-0232,no_name_pl,Нет названия на польском,name_pl пустой
+warning,223,NC-0232,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,223,NC-0232,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,223,NC-0232,no_images,Нет фото,image_urls пустой
+warning,224,NC-0233,no_name_pl,Нет названия на польском,name_pl пустой
+warning,224,NC-0233,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,224,NC-0233,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,224,NC-0233,no_images,Нет фото,image_urls пустой
+warning,225,NC-0234,no_name_pl,Нет названия на польском,name_pl пустой
+warning,225,NC-0234,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,225,NC-0234,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,225,NC-0234,no_images,Нет фото,image_urls пустой
+warning,226,NC-0235,no_name_pl,Нет названия на польском,name_pl пустой
+warning,226,NC-0235,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,226,NC-0235,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,226,NC-0235,no_images,Нет фото,image_urls пустой
+warning,227,NC-0236,no_name_pl,Нет названия на польском,name_pl пустой
+warning,227,NC-0236,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,227,NC-0236,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,227,NC-0236,no_images,Нет фото,image_urls пустой
+warning,227,NC-0236,duplicate_oem,OEM-номер есть у нескольких товаров,610600 также у NC-0237
+warning,228,NC-0237,no_name_pl,Нет названия на польском,name_pl пустой
+warning,228,NC-0237,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,228,NC-0237,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,228,NC-0237,no_images,Нет фото,image_urls пустой
+warning,228,NC-0237,duplicate_oem,OEM-номер есть у нескольких товаров,610600 также у NC-0236
+warning,229,NC-0238,no_name_pl,Нет названия на польском,name_pl пустой
+warning,229,NC-0238,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,229,NC-0238,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,229,NC-0238,no_images,Нет фото,image_urls пустой
+warning,230,NC-0239,no_name_pl,Нет названия на польском,name_pl пустой
+warning,230,NC-0239,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,230,NC-0239,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,230,NC-0239,no_images,Нет фото,image_urls пустой
+warning,231,NC-0240,no_name_pl,Нет названия на польском,name_pl пустой
+warning,231,NC-0240,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,231,NC-0240,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,231,NC-0240,no_images,Нет фото,image_urls пустой
+warning,232,NC-0241,no_name_pl,Нет названия на польском,name_pl пустой
+warning,232,NC-0241,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,232,NC-0241,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,232,NC-0241,no_images,Нет фото,image_urls пустой
+warning,233,NC-0242,no_name_pl,Нет названия на польском,name_pl пустой
+warning,233,NC-0242,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,233,NC-0242,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,233,NC-0242,no_images,Нет фото,image_urls пустой
+warning,234,NC-0243,no_name_pl,Нет названия на польском,name_pl пустой
+warning,234,NC-0243,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,234,NC-0243,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,234,NC-0243,no_images,Нет фото,image_urls пустой
+warning,235,NC-0244,no_name_pl,Нет названия на польском,name_pl пустой
+warning,235,NC-0244,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,235,NC-0244,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,235,NC-0244,no_images,Нет фото,image_urls пустой
+warning,236,NC-0245,no_name_pl,Нет названия на польском,name_pl пустой
+warning,236,NC-0245,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,236,NC-0245,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,236,NC-0245,no_images,Нет фото,image_urls пустой
+warning,237,NC-0246,no_name_pl,Нет названия на польском,name_pl пустой
+warning,237,NC-0246,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,237,NC-0246,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,237,NC-0246,no_images,Нет фото,image_urls пустой
+warning,238,NC-0247,no_name_pl,Нет названия на польском,name_pl пустой
+warning,238,NC-0247,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,238,NC-0247,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,238,NC-0247,no_images,Нет фото,image_urls пустой
+warning,239,NC-0248,no_name_pl,Нет названия на польском,name_pl пустой
+warning,239,NC-0248,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,239,NC-0248,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,239,NC-0248,no_images,Нет фото,image_urls пустой
+warning,240,NC-0249,no_name_pl,Нет названия на польском,name_pl пустой
+warning,240,NC-0249,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,240,NC-0249,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,240,NC-0249,no_images,Нет фото,image_urls пустой
+warning,241,NC-0250,no_name_pl,Нет названия на польском,name_pl пустой
+warning,241,NC-0250,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,241,NC-0250,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,241,NC-0250,no_images,Нет фото,image_urls пустой
+warning,242,NC-0251,no_name_pl,Нет названия на польском,name_pl пустой
+warning,242,NC-0251,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,242,NC-0251,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,242,NC-0251,no_images,Нет фото,image_urls пустой
+warning,243,NC-0252,no_name_pl,Нет названия на польском,name_pl пустой
+warning,243,NC-0252,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,243,NC-0252,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,243,NC-0252,no_images,Нет фото,image_urls пустой
+warning,244,NC-0253,no_name_pl,Нет названия на польском,name_pl пустой
+warning,244,NC-0253,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,244,NC-0253,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,244,NC-0253,no_images,Нет фото,image_urls пустой
+warning,245,NC-0254,no_name_pl,Нет названия на польском,name_pl пустой
+warning,245,NC-0254,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,245,NC-0254,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,245,NC-0254,no_images,Нет фото,image_urls пустой
+warning,245,NC-0254,duplicate_oem,OEM-номер есть у нескольких товаров,251539700 также у NC-0292
+warning,246,NC-0255,no_name_pl,Нет названия на польском,name_pl пустой
+warning,246,NC-0255,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,246,NC-0255,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,246,NC-0255,no_images,Нет фото,image_urls пустой
+warning,247,NC-0256,no_name_pl,Нет названия на польском,name_pl пустой
+warning,247,NC-0256,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,247,NC-0256,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,247,NC-0256,no_images,Нет фото,image_urls пустой
+warning,248,NC-0257,no_name_pl,Нет названия на польском,name_pl пустой
+warning,248,NC-0257,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,248,NC-0257,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,248,NC-0257,no_images,Нет фото,image_urls пустой
+warning,249,NC-0258,no_name_pl,Нет названия на польском,name_pl пустой
+warning,249,NC-0258,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,249,NC-0258,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,249,NC-0258,no_images,Нет фото,image_urls пустой
+warning,250,NC-0259,no_name_pl,Нет названия на польском,name_pl пустой
+warning,250,NC-0259,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,250,NC-0259,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,250,NC-0259,no_images,Нет фото,image_urls пустой
+warning,251,NC-0260,no_name_pl,Нет названия на польском,name_pl пустой
+warning,251,NC-0260,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,251,NC-0260,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,251,NC-0260,no_images,Нет фото,image_urls пустой
+warning,252,NC-0261,no_name_pl,Нет названия на польском,name_pl пустой
+warning,252,NC-0261,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,252,NC-0261,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,252,NC-0261,no_images,Нет фото,image_urls пустой
+warning,253,NC-0262,no_name_pl,Нет названия на польском,name_pl пустой
+warning,253,NC-0262,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,253,NC-0262,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,253,NC-0262,no_images,Нет фото,image_urls пустой
+warning,254,NC-0263,no_name_pl,Нет названия на польском,name_pl пустой
+warning,254,NC-0263,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,254,NC-0263,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,254,NC-0263,no_images,Нет фото,image_urls пустой
+warning,255,NC-0264,no_name_pl,Нет названия на польском,name_pl пустой
+warning,255,NC-0264,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,255,NC-0264,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,255,NC-0264,no_images,Нет фото,image_urls пустой
+warning,256,NC-0265,no_name_pl,Нет названия на польском,name_pl пустой
+warning,256,NC-0265,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,256,NC-0265,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,256,NC-0265,no_images,Нет фото,image_urls пустой
+warning,257,NC-0266,no_name_pl,Нет названия на польском,name_pl пустой
+warning,257,NC-0266,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,257,NC-0266,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,257,NC-0266,no_images,Нет фото,image_urls пустой
+warning,258,NC-0267,no_name_pl,Нет названия на польском,name_pl пустой
+warning,258,NC-0267,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,258,NC-0267,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,258,NC-0267,no_images,Нет фото,image_urls пустой
+warning,259,NC-0268,no_name_pl,Нет названия на польском,name_pl пустой
+warning,259,NC-0268,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,259,NC-0268,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,259,NC-0268,no_images,Нет фото,image_urls пустой
+warning,260,NC-0269,no_name_pl,Нет названия на польском,name_pl пустой
+warning,260,NC-0269,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,260,NC-0269,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,260,NC-0269,no_images,Нет фото,image_urls пустой
+warning,261,NC-0270,no_name_pl,Нет названия на польском,name_pl пустой
+warning,261,NC-0270,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,261,NC-0270,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,261,NC-0270,no_images,Нет фото,image_urls пустой
+warning,262,NC-0271,no_name_pl,Нет названия на польском,name_pl пустой
+warning,262,NC-0271,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,262,NC-0271,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,262,NC-0271,no_images,Нет фото,image_urls пустой
+warning,263,NC-0272,no_name_pl,Нет названия на польском,name_pl пустой
+warning,263,NC-0272,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,263,NC-0272,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,263,NC-0272,no_images,Нет фото,image_urls пустой
+warning,264,NC-0273,no_name_pl,Нет названия на польском,name_pl пустой
+warning,264,NC-0273,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,264,NC-0273,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,264,NC-0273,no_images,Нет фото,image_urls пустой
+warning,265,NC-0274,no_name_pl,Нет названия на польском,name_pl пустой
+warning,265,NC-0274,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,265,NC-0274,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,265,NC-0274,no_images,Нет фото,image_urls пустой
+warning,266,NC-0275,no_name_pl,Нет названия на польском,name_pl пустой
+warning,266,NC-0275,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,266,NC-0275,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,266,NC-0275,no_images,Нет фото,image_urls пустой
+warning,267,NC-0276,no_name_pl,Нет названия на польском,name_pl пустой
+warning,267,NC-0276,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,267,NC-0276,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,267,NC-0276,no_images,Нет фото,image_urls пустой
+warning,268,NC-0277,no_name_pl,Нет названия на польском,name_pl пустой
+warning,268,NC-0277,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,268,NC-0277,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,268,NC-0277,no_images,Нет фото,image_urls пустой
+warning,269,NC-0278,no_name_pl,Нет названия на польском,name_pl пустой
+warning,269,NC-0278,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,269,NC-0278,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,269,NC-0278,no_images,Нет фото,image_urls пустой
+warning,270,NC-0279,no_name_pl,Нет названия на польском,name_pl пустой
+warning,270,NC-0279,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,270,NC-0279,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,270,NC-0279,no_images,Нет фото,image_urls пустой
+warning,271,NC-0280,no_name_pl,Нет названия на польском,name_pl пустой
+warning,271,NC-0280,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,271,NC-0280,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,271,NC-0280,no_images,Нет фото,image_urls пустой
+warning,272,NC-0281,no_name_pl,Нет названия на польском,name_pl пустой
+warning,272,NC-0281,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,272,NC-0281,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,272,NC-0281,no_images,Нет фото,image_urls пустой
+warning,273,NC-0282,no_name_pl,Нет названия на польском,name_pl пустой
+warning,273,NC-0282,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,273,NC-0282,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,273,NC-0282,no_images,Нет фото,image_urls пустой
+warning,274,NC-0283,no_name_pl,Нет названия на польском,name_pl пустой
+warning,274,NC-0283,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,274,NC-0283,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,274,NC-0283,no_images,Нет фото,image_urls пустой
+warning,275,NC-0284,no_name_pl,Нет названия на польском,name_pl пустой
+warning,275,NC-0284,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,275,NC-0284,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,275,NC-0284,no_images,Нет фото,image_urls пустой
+warning,276,NC-0285,no_name_pl,Нет названия на польском,name_pl пустой
+warning,276,NC-0285,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,276,NC-0285,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,276,NC-0285,no_images,Нет фото,image_urls пустой
+warning,277,NC-0286,no_name_pl,Нет названия на польском,name_pl пустой
+warning,277,NC-0286,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,277,NC-0286,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,277,NC-0286,no_images,Нет фото,image_urls пустой
+warning,278,NC-0287,no_name_pl,Нет названия на польском,name_pl пустой
+warning,278,NC-0287,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,278,NC-0287,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,278,NC-0287,no_images,Нет фото,image_urls пустой
+warning,279,NC-0288,no_name_pl,Нет названия на польском,name_pl пустой
+warning,279,NC-0288,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,279,NC-0288,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,279,NC-0288,no_images,Нет фото,image_urls пустой
+warning,280,NC-0289,no_name_pl,Нет названия на польском,name_pl пустой
+warning,280,NC-0289,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,280,NC-0289,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,280,NC-0289,no_images,Нет фото,image_urls пустой
+warning,281,NC-0290,no_name_pl,Нет названия на польском,name_pl пустой
+warning,281,NC-0290,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,281,NC-0290,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,281,NC-0290,no_images,Нет фото,image_urls пустой
+warning,282,NC-0291,no_name_pl,Нет названия на польском,name_pl пустой
+warning,282,NC-0291,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,282,NC-0291,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,282,NC-0291,no_images,Нет фото,image_urls пустой
+warning,283,NC-0292,no_name_pl,Нет названия на польском,name_pl пустой
+warning,283,NC-0292,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,283,NC-0292,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,283,NC-0292,no_images,Нет фото,image_urls пустой
+warning,283,NC-0292,duplicate_oem,OEM-номер есть у нескольких товаров,251539700 также у NC-0254
+warning,284,NC-0293,no_name_pl,Нет названия на польском,name_pl пустой
+warning,284,NC-0293,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,284,NC-0293,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,284,NC-0293,no_images,Нет фото,image_urls пустой
+warning,285,NC-0294,no_name_pl,Нет названия на польском,name_pl пустой
+warning,285,NC-0294,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,285,NC-0294,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,285,NC-0294,no_images,Нет фото,image_urls пустой
+warning,286,NC-0295,no_name_pl,Нет названия на польском,name_pl пустой
+warning,286,NC-0295,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,286,NC-0295,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,286,NC-0295,no_images,Нет фото,image_urls пустой
+warning,287,NC-0296,no_name_pl,Нет названия на польском,name_pl пустой
+warning,287,NC-0296,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,287,NC-0296,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,287,NC-0296,no_images,Нет фото,image_urls пустой
+warning,288,NC-0297,no_name_pl,Нет названия на польском,name_pl пустой
+warning,288,NC-0297,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,288,NC-0297,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,288,NC-0297,no_images,Нет фото,image_urls пустой
+warning,289,NC-0298,no_name_pl,Нет названия на польском,name_pl пустой
+warning,289,NC-0298,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,289,NC-0298,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,289,NC-0298,no_images,Нет фото,image_urls пустой
+warning,290,NC-0299,no_name_pl,Нет названия на польском,name_pl пустой
+warning,290,NC-0299,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,290,NC-0299,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,290,NC-0299,no_images,Нет фото,image_urls пустой
+warning,291,NC-0300,no_name_pl,Нет названия на польском,name_pl пустой
+warning,291,NC-0300,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,291,NC-0300,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,291,NC-0300,no_images,Нет фото,image_urls пустой
+warning,292,NC-0301,no_name_pl,Нет названия на польском,name_pl пустой
+warning,292,NC-0301,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,292,NC-0301,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,292,NC-0301,no_images,Нет фото,image_urls пустой
+warning,293,NC-0302,no_name_pl,Нет названия на польском,name_pl пустой
+warning,293,NC-0302,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,293,NC-0302,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,293,NC-0302,no_images,Нет фото,image_urls пустой
+warning,294,NC-0303,no_name_pl,Нет названия на польском,name_pl пустой
+warning,294,NC-0303,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,294,NC-0303,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,294,NC-0303,no_images,Нет фото,image_urls пустой
+warning,295,NC-0304,no_name_pl,Нет названия на польском,name_pl пустой
+warning,295,NC-0304,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,295,NC-0304,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,295,NC-0304,no_images,Нет фото,image_urls пустой
+warning,296,NC-0305,no_name_pl,Нет названия на польском,name_pl пустой
+warning,296,NC-0305,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,296,NC-0305,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,296,NC-0305,no_images,Нет фото,image_urls пустой
+warning,297,NC-0306,no_name_pl,Нет названия на польском,name_pl пустой
+warning,297,NC-0306,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,297,NC-0306,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,297,NC-0306,no_images,Нет фото,image_urls пустой
+warning,297,NC-0306,duplicate_oem,OEM-номер есть у нескольких товаров,796046012 также у NC-0307
+warning,298,NC-0307,no_name_pl,Нет названия на польском,name_pl пустой
+warning,298,NC-0307,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,298,NC-0307,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,298,NC-0307,no_images,Нет фото,image_urls пустой
+warning,298,NC-0307,duplicate_oem,OEM-номер есть у нескольких товаров,796046012 также у NC-0306
+warning,299,NC-0308,no_name_pl,Нет названия на польском,name_pl пустой
+warning,299,NC-0308,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,299,NC-0308,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,299,NC-0308,no_images,Нет фото,image_urls пустой
+warning,299,NC-0308,duplicate_oem,OEM-номер есть у нескольких товаров,796046110 также у NC-0309
+warning,300,NC-0309,no_name_pl,Нет названия на польском,name_pl пустой
+warning,300,NC-0309,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,300,NC-0309,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,300,NC-0309,no_images,Нет фото,image_urls пустой
+warning,300,NC-0309,duplicate_oem,OEM-номер есть у нескольких товаров,796046110 также у NC-0308
+warning,301,NC-0310,no_name_pl,Нет названия на польском,name_pl пустой
+warning,301,NC-0310,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,301,NC-0310,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,301,NC-0310,no_images,Нет фото,image_urls пустой
+warning,301,NC-0310,duplicate_oem,OEM-номер есть у нескольких товаров,796045810 также у NC-0311
+warning,302,NC-0311,no_name_pl,Нет названия на польском,name_pl пустой
+warning,302,NC-0311,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,302,NC-0311,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,302,NC-0311,no_images,Нет фото,image_urls пустой
+warning,302,NC-0311,duplicate_oem,OEM-номер есть у нескольких товаров,796045810 также у NC-0310
+warning,303,NC-0312,no_name_pl,Нет названия на польском,name_pl пустой
+warning,303,NC-0312,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,303,NC-0312,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,303,NC-0312,no_images,Нет фото,image_urls пустой
+warning,303,NC-0312,duplicate_oem,OEM-номер есть у нескольких товаров,796045910 также у NC-0313
+warning,304,NC-0313,no_name_pl,Нет названия на польском,name_pl пустой
+warning,304,NC-0313,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,304,NC-0313,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,304,NC-0313,no_images,Нет фото,image_urls пустой
+warning,304,NC-0313,duplicate_oem,OEM-номер есть у нескольких товаров,796045910 также у NC-0312
+warning,305,NC-0314,no_name_pl,Нет названия на польском,name_pl пустой
+warning,305,NC-0314,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,305,NC-0314,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,305,NC-0314,no_images,Нет фото,image_urls пустой
+warning,305,NC-0314,duplicate_oem,OEM-номер есть у нескольких товаров,796046210 также у NC-0315
+warning,306,NC-0315,no_name_pl,Нет названия на польском,name_pl пустой
+warning,306,NC-0315,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,306,NC-0315,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,306,NC-0315,no_images,Нет фото,image_urls пустой
+warning,306,NC-0315,duplicate_oem,OEM-номер есть у нескольких товаров,796046210 также у NC-0314
+warning,307,NC-0316,no_name_pl,Нет названия на польском,name_pl пустой
+warning,307,NC-0316,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,307,NC-0316,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,307,NC-0316,no_images,Нет фото,image_urls пустой
+warning,307,NC-0316,duplicate_oem,OEM-номер есть у нескольких товаров,796046310 также у NC-0317
+warning,308,NC-0317,no_name_pl,Нет названия на польском,name_pl пустой
+warning,308,NC-0317,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,308,NC-0317,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,308,NC-0317,no_images,Нет фото,image_urls пустой
+warning,308,NC-0317,duplicate_oem,OEM-номер есть у нескольких товаров,796046310 также у NC-0316
+warning,309,NC-0318,no_name_pl,Нет названия на польском,name_pl пустой
+warning,309,NC-0318,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,309,NC-0318,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,309,NC-0318,no_images,Нет фото,image_urls пустой
+warning,310,NC-0319,no_name_pl,Нет названия на польском,name_pl пустой
+warning,310,NC-0319,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,310,NC-0319,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,310,NC-0319,no_images,Нет фото,image_urls пустой
+warning,311,NC-0320,no_name_pl,Нет названия на польском,name_pl пустой
+warning,311,NC-0320,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,311,NC-0320,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,311,NC-0320,no_images,Нет фото,image_urls пустой
+warning,312,NC-0321,no_name_pl,Нет названия на польском,name_pl пустой
+warning,312,NC-0321,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,312,NC-0321,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,312,NC-0321,no_images,Нет фото,image_urls пустой
+warning,313,NC-0322,no_name_pl,Нет названия на польском,name_pl пустой
+warning,313,NC-0322,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,313,NC-0322,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,313,NC-0322,no_images,Нет фото,image_urls пустой
+warning,314,NC-0323,no_name_pl,Нет названия на польском,name_pl пустой
+warning,314,NC-0323,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,314,NC-0323,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,314,NC-0323,no_images,Нет фото,image_urls пустой
+warning,315,NC-0324,no_name_pl,Нет названия на польском,name_pl пустой
+warning,315,NC-0324,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,315,NC-0324,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,315,NC-0324,no_images,Нет фото,image_urls пустой
+warning,316,NC-0325,no_name_pl,Нет названия на польском,name_pl пустой
+warning,316,NC-0325,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,316,NC-0325,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,316,NC-0325,no_images,Нет фото,image_urls пустой
+warning,317,NC-0326,no_name_pl,Нет названия на польском,name_pl пустой
+warning,317,NC-0326,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,317,NC-0326,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,317,NC-0326,no_images,Нет фото,image_urls пустой
+warning,318,NC-0327,no_name_pl,Нет названия на польском,name_pl пустой
+warning,318,NC-0327,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,318,NC-0327,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,318,NC-0327,no_images,Нет фото,image_urls пустой
+warning,319,NC-0328,no_name_pl,Нет названия на польском,name_pl пустой
+warning,319,NC-0328,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,319,NC-0328,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,319,NC-0328,no_images,Нет фото,image_urls пустой
+warning,320,NC-0329,no_name_pl,Нет названия на польском,name_pl пустой
+warning,320,NC-0329,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,320,NC-0329,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,320,NC-0329,no_images,Нет фото,image_urls пустой
+warning,321,NC-0330,no_name_pl,Нет названия на польском,name_pl пустой
+warning,321,NC-0330,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,321,NC-0330,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,321,NC-0330,no_images,Нет фото,image_urls пустой
+warning,322,NC-0331,no_name_pl,Нет названия на польском,name_pl пустой
+warning,322,NC-0331,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,322,NC-0331,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,322,NC-0331,no_images,Нет фото,image_urls пустой
+warning,323,NC-0332,no_name_pl,Нет названия на польском,name_pl пустой
+warning,323,NC-0332,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,323,NC-0332,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,323,NC-0332,no_images,Нет фото,image_urls пустой
+warning,324,NC-0333,no_name_pl,Нет названия на польском,name_pl пустой
+warning,324,NC-0333,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,324,NC-0333,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,324,NC-0333,no_images,Нет фото,image_urls пустой
+warning,325,NC-0334,no_name_pl,Нет названия на польском,name_pl пустой
+warning,325,NC-0334,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,325,NC-0334,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,325,NC-0334,no_images,Нет фото,image_urls пустой
+warning,326,NC-0335,no_name_pl,Нет названия на польском,name_pl пустой
+warning,326,NC-0335,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,326,NC-0335,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,326,NC-0335,no_images,Нет фото,image_urls пустой
+warning,327,NC-0336,no_name_pl,Нет названия на польском,name_pl пустой
+warning,327,NC-0336,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,327,NC-0336,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,327,NC-0336,no_images,Нет фото,image_urls пустой
+warning,328,NC-0337,no_name_pl,Нет названия на польском,name_pl пустой
+warning,328,NC-0337,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,328,NC-0337,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,328,NC-0337,no_images,Нет фото,image_urls пустой
+warning,329,NC-0338,no_name_pl,Нет названия на польском,name_pl пустой
+warning,329,NC-0338,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,329,NC-0338,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,329,NC-0338,no_images,Нет фото,image_urls пустой
+warning,330,NC-0339,no_name_pl,Нет названия на польском,name_pl пустой
+warning,330,NC-0339,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,330,NC-0339,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,330,NC-0339,no_images,Нет фото,image_urls пустой
+warning,331,NC-0340,no_name_pl,Нет названия на польском,name_pl пустой
+warning,331,NC-0340,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,331,NC-0340,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,331,NC-0340,no_images,Нет фото,image_urls пустой
+warning,332,NC-0341,no_name_pl,Нет названия на польском,name_pl пустой
+warning,332,NC-0341,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,332,NC-0341,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,332,NC-0341,no_images,Нет фото,image_urls пустой
+warning,333,NC-0342,no_name_pl,Нет названия на польском,name_pl пустой
+warning,333,NC-0342,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,333,NC-0342,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,333,NC-0342,no_images,Нет фото,image_urls пустой
+warning,334,NC-0343,no_name_pl,Нет названия на польском,name_pl пустой
+warning,334,NC-0343,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,334,NC-0343,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,334,NC-0343,no_images,Нет фото,image_urls пустой
+warning,335,NC-0344,no_name_pl,Нет названия на польском,name_pl пустой
+warning,335,NC-0344,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,335,NC-0344,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,335,NC-0344,no_images,Нет фото,image_urls пустой
+warning,335,NC-0344,duplicate_oem,OEM-номер есть у нескольких товаров,300274 также у NC-0350
+warning,336,NC-0345,no_name_pl,Нет названия на польском,name_pl пустой
+warning,336,NC-0345,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,336,NC-0345,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,336,NC-0345,no_images,Нет фото,image_urls пустой
+warning,337,NC-0346,no_name_pl,Нет названия на польском,name_pl пустой
+warning,337,NC-0346,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,337,NC-0346,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,337,NC-0346,no_images,Нет фото,image_urls пустой
+warning,338,NC-0347,no_name_pl,Нет названия на польском,name_pl пустой
+warning,338,NC-0347,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,338,NC-0347,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,338,NC-0347,no_images,Нет фото,image_urls пустой
+warning,339,NC-0348,no_name_pl,Нет названия на польском,name_pl пустой
+warning,339,NC-0348,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,339,NC-0348,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,339,NC-0348,no_images,Нет фото,image_urls пустой
+warning,340,NC-0349,no_name_pl,Нет названия на польском,name_pl пустой
+warning,340,NC-0349,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,340,NC-0349,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,340,NC-0349,no_images,Нет фото,image_urls пустой
+warning,340,NC-0349,duplicate_oem,OEM-номер есть у нескольких товаров,300264 также у NC-0366
+warning,341,NC-0350,no_name_pl,Нет названия на польском,name_pl пустой
+warning,341,NC-0350,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,341,NC-0350,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,341,NC-0350,no_images,Нет фото,image_urls пустой
+warning,341,NC-0350,duplicate_oem,OEM-номер есть у нескольких товаров,300274 также у NC-0344
+warning,342,NC-0351,no_name_pl,Нет названия на польском,name_pl пустой
+warning,342,NC-0351,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,342,NC-0351,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,342,NC-0351,no_images,Нет фото,image_urls пустой
+warning,343,NC-0352,no_name_pl,Нет названия на польском,name_pl пустой
+warning,343,NC-0352,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,343,NC-0352,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,343,NC-0352,no_images,Нет фото,image_urls пустой
+warning,344,NC-0353,no_name_pl,Нет названия на польском,name_pl пустой
+warning,344,NC-0353,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,344,NC-0353,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,344,NC-0353,no_images,Нет фото,image_urls пустой
+warning,345,NC-0354,no_name_pl,Нет названия на польском,name_pl пустой
+warning,345,NC-0354,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,345,NC-0354,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,345,NC-0354,no_images,Нет фото,image_urls пустой
+warning,346,NC-0355,no_name_pl,Нет названия на польском,name_pl пустой
+warning,346,NC-0355,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,346,NC-0355,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,346,NC-0355,no_images,Нет фото,image_urls пустой
+warning,347,NC-0356,no_name_pl,Нет названия на польском,name_pl пустой
+warning,347,NC-0356,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,347,NC-0356,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,347,NC-0356,no_images,Нет фото,image_urls пустой
+warning,348,NC-0357,no_name_pl,Нет названия на польском,name_pl пустой
+warning,348,NC-0357,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,348,NC-0357,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,348,NC-0357,no_images,Нет фото,image_urls пустой
+warning,349,NC-0358,no_name_pl,Нет названия на польском,name_pl пустой
+warning,349,NC-0358,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,349,NC-0358,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,349,NC-0358,no_images,Нет фото,image_urls пустой
+warning,350,NC-0359,no_name_pl,Нет названия на польском,name_pl пустой
+warning,350,NC-0359,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,350,NC-0359,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,350,NC-0359,no_images,Нет фото,image_urls пустой
+warning,351,NC-0360,no_name_pl,Нет названия на польском,name_pl пустой
+warning,351,NC-0360,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,351,NC-0360,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,351,NC-0360,no_images,Нет фото,image_urls пустой
+warning,352,NC-0361,no_name_pl,Нет названия на польском,name_pl пустой
+warning,352,NC-0361,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,352,NC-0361,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,352,NC-0361,no_images,Нет фото,image_urls пустой
+warning,353,NC-0362,no_name_pl,Нет названия на польском,name_pl пустой
+warning,353,NC-0362,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,353,NC-0362,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,353,NC-0362,no_images,Нет фото,image_urls пустой
+warning,354,NC-0363,no_name_pl,Нет названия на польском,name_pl пустой
+warning,354,NC-0363,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,354,NC-0363,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,354,NC-0363,no_images,Нет фото,image_urls пустой
+warning,355,NC-0364,no_name_pl,Нет названия на польском,name_pl пустой
+warning,355,NC-0364,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,355,NC-0364,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,355,NC-0364,no_images,Нет фото,image_urls пустой
+warning,355,NC-0364,duplicate_oem,OEM-номер есть у нескольких товаров,300263 также у NC-0365
+warning,356,NC-0365,no_name_pl,Нет названия на польском,name_pl пустой
+warning,356,NC-0365,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,356,NC-0365,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,356,NC-0365,no_images,Нет фото,image_urls пустой
+warning,356,NC-0365,duplicate_oem,OEM-номер есть у нескольких товаров,300263 также у NC-0364
+warning,357,NC-0366,no_name_pl,Нет названия на польском,name_pl пустой
+warning,357,NC-0366,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,357,NC-0366,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,357,NC-0366,no_images,Нет фото,image_urls пустой
+warning,357,NC-0366,duplicate_oem,OEM-номер есть у нескольких товаров,300264 также у NC-0349
+warning,358,NC-0367,no_name_pl,Нет названия на польском,name_pl пустой
+warning,358,NC-0367,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,358,NC-0367,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,358,NC-0367,no_images,Нет фото,image_urls пустой
+warning,359,NC-0368,no_name_pl,Нет названия на польском,name_pl пустой
+warning,359,NC-0368,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,359,NC-0368,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,359,NC-0368,no_images,Нет фото,image_urls пустой
+warning,360,NC-0369,no_name_pl,Нет названия на польском,name_pl пустой
+warning,360,NC-0369,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,360,NC-0369,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,360,NC-0369,no_images,Нет фото,image_urls пустой
+warning,361,NC-0370,no_name_pl,Нет названия на польском,name_pl пустой
+warning,361,NC-0370,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,361,NC-0370,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,361,NC-0370,no_images,Нет фото,image_urls пустой
+warning,362,NC-0371,no_name_pl,Нет названия на польском,name_pl пустой
+warning,362,NC-0371,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,362,NC-0371,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,362,NC-0371,no_images,Нет фото,image_urls пустой
+warning,363,NC-0372,no_name_pl,Нет названия на польском,name_pl пустой
+warning,363,NC-0372,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,363,NC-0372,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,363,NC-0372,no_images,Нет фото,image_urls пустой
+warning,364,NC-0373,no_name_pl,Нет названия на польском,name_pl пустой
+warning,364,NC-0373,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,364,NC-0373,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,364,NC-0373,no_images,Нет фото,image_urls пустой
+warning,365,NC-0374,no_name_pl,Нет названия на польском,name_pl пустой
+warning,365,NC-0374,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,365,NC-0374,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,365,NC-0374,no_images,Нет фото,image_urls пустой
+warning,366,NC-0375,no_name_pl,Нет названия на польском,name_pl пустой
+warning,366,NC-0375,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,366,NC-0375,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,366,NC-0375,no_images,Нет фото,image_urls пустой
+warning,367,NC-0376,no_name_pl,Нет названия на польском,name_pl пустой
+warning,367,NC-0376,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,367,NC-0376,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,367,NC-0376,no_images,Нет фото,image_urls пустой
+warning,368,NC-0377,no_name_pl,Нет названия на польском,name_pl пустой
+warning,368,NC-0377,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,368,NC-0377,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,368,NC-0377,no_images,Нет фото,image_urls пустой
+warning,369,NC-0378,no_name_pl,Нет названия на польском,name_pl пустой
+warning,369,NC-0378,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,369,NC-0378,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,369,NC-0378,no_images,Нет фото,image_urls пустой
+warning,370,NC-0379,no_name_pl,Нет названия на польском,name_pl пустой
+warning,370,NC-0379,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,370,NC-0379,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,370,NC-0379,no_images,Нет фото,image_urls пустой
+warning,371,NC-0380,no_name_pl,Нет названия на польском,name_pl пустой
+warning,371,NC-0380,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,371,NC-0380,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,371,NC-0380,no_images,Нет фото,image_urls пустой
+warning,372,NC-0381,no_name_pl,Нет названия на польском,name_pl пустой
+warning,372,NC-0381,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,372,NC-0381,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,372,NC-0381,no_images,Нет фото,image_urls пустой
+warning,373,NC-0382,no_name_pl,Нет названия на польском,name_pl пустой
+warning,373,NC-0382,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,373,NC-0382,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,373,NC-0382,no_images,Нет фото,image_urls пустой
+warning,374,NC-0383,no_name_pl,Нет названия на польском,name_pl пустой
+warning,374,NC-0383,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,374,NC-0383,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,374,NC-0383,no_images,Нет фото,image_urls пустой
+warning,375,NC-0384,no_name_pl,Нет названия на польском,name_pl пустой
+warning,375,NC-0384,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,375,NC-0384,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,375,NC-0384,no_images,Нет фото,image_urls пустой
+warning,376,NC-0385,no_name_pl,Нет названия на польском,name_pl пустой
+warning,376,NC-0385,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,376,NC-0385,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,376,NC-0385,no_images,Нет фото,image_urls пустой
+warning,377,NC-0386,no_name_pl,Нет названия на польском,name_pl пустой
+warning,377,NC-0386,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,377,NC-0386,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,377,NC-0386,no_images,Нет фото,image_urls пустой
+warning,378,NC-0387,no_name_pl,Нет названия на польском,name_pl пустой
+warning,378,NC-0387,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,378,NC-0387,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,378,NC-0387,no_images,Нет фото,image_urls пустой
+warning,379,NC-0388,no_name_pl,Нет названия на польском,name_pl пустой
+warning,379,NC-0388,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,379,NC-0388,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,379,NC-0388,no_images,Нет фото,image_urls пустой
+warning,380,NC-0389,no_name_pl,Нет названия на польском,name_pl пустой
+warning,380,NC-0389,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,380,NC-0389,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,380,NC-0389,no_images,Нет фото,image_urls пустой
+warning,381,NC-0390,no_name_pl,Нет названия на польском,name_pl пустой
+warning,381,NC-0390,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,381,NC-0390,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,381,NC-0390,no_images,Нет фото,image_urls пустой
+warning,382,NC-0391,no_name_pl,Нет названия на польском,name_pl пустой
+warning,382,NC-0391,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,382,NC-0391,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,382,NC-0391,no_images,Нет фото,image_urls пустой
+warning,382,NC-0391,negative_margin,Себестоимость выше нашей цены нетто,Себестоимость 62.47 PLN > наша цена нетто 28.13 PLN
+warning,383,NC-0392,no_name_pl,Нет названия на польском,name_pl пустой
+warning,383,NC-0392,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,383,NC-0392,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,383,NC-0392,no_images,Нет фото,image_urls пустой
+warning,384,NC-0393,no_name_pl,Нет названия на польском,name_pl пустой
+warning,384,NC-0393,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,384,NC-0393,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,384,NC-0393,no_images,Нет фото,image_urls пустой
+warning,385,NC-0394,no_name_pl,Нет названия на польском,name_pl пустой
+warning,385,NC-0394,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,385,NC-0394,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,385,NC-0394,no_images,Нет фото,image_urls пустой
+warning,386,NC-0395,no_name_pl,Нет названия на польском,name_pl пустой
+warning,386,NC-0395,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,386,NC-0395,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,386,NC-0395,no_images,Нет фото,image_urls пустой
+warning,386,NC-0395,negative_margin,Себестоимость выше нашей цены нетто,Себестоимость 63.57 PLN > наша цена нетто 33.95 PLN
+warning,387,NC-0396,no_name_pl,Нет названия на польском,name_pl пустой
+warning,387,NC-0396,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,387,NC-0396,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,387,NC-0396,no_images,Нет фото,image_urls пустой
+warning,388,NC-0397,no_name_pl,Нет названия на польском,name_pl пустой
+warning,388,NC-0397,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,388,NC-0397,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,388,NC-0397,no_images,Нет фото,image_urls пустой
+warning,389,NC-0398,no_name_pl,Нет названия на польском,name_pl пустой
+warning,389,NC-0398,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,389,NC-0398,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,389,NC-0398,no_images,Нет фото,image_urls пустой
+warning,389,NC-0398,negative_margin,Себестоимость выше нашей цены нетто,Себестоимость 58.83 PLN > наша цена нетто 8.73 PLN
+warning,390,NC-0399,no_name_pl,Нет названия на польском,name_pl пустой
+warning,390,NC-0399,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,390,NC-0399,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,390,NC-0399,no_images,Нет фото,image_urls пустой
+warning,391,NC-0400,no_name_pl,Нет названия на польском,name_pl пустой
+warning,391,NC-0400,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,391,NC-0400,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,391,NC-0400,no_images,Нет фото,image_urls пустой
+warning,392,NC-0401,no_name_pl,Нет названия на польском,name_pl пустой
+warning,392,NC-0401,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,392,NC-0401,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,392,NC-0401,no_images,Нет фото,image_urls пустой
+warning,393,NC-0402,no_name_pl,Нет названия на польском,name_pl пустой
+warning,393,NC-0402,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,393,NC-0402,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,393,NC-0402,no_images,Нет фото,image_urls пустой
+warning,394,NC-0403,no_name_pl,Нет названия на польском,name_pl пустой
+warning,394,NC-0403,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,394,NC-0403,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,394,NC-0403,no_images,Нет фото,image_urls пустой
+warning,394,NC-0403,duplicate_oem,OEM-номер есть у нескольких товаров,"987911 также у NC-0404, NC-0410"
+warning,395,NC-0404,no_name_pl,Нет названия на польском,name_pl пустой
+warning,395,NC-0404,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,395,NC-0404,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,395,NC-0404,no_images,Нет фото,image_urls пустой
+warning,395,NC-0404,duplicate_oem,OEM-номер есть у нескольких товаров,"987911 также у NC-0403, NC-0410"
+warning,396,NC-0405,no_name_pl,Нет названия на польском,name_pl пустой
+warning,396,NC-0405,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,396,NC-0405,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,396,NC-0405,no_images,Нет фото,image_urls пустой
+warning,396,NC-0405,duplicate_oem,OEM-номер есть у нескольких товаров,987910 также у NC-0411
+warning,397,NC-0406,no_name_pl,Нет названия на польском,name_pl пустой
+warning,397,NC-0406,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,397,NC-0406,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,397,NC-0406,no_images,Нет фото,image_urls пустой
+warning,398,NC-0407,no_name_pl,Нет названия на польском,name_pl пустой
+warning,398,NC-0407,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,398,NC-0407,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,398,NC-0407,no_images,Нет фото,image_urls пустой
+warning,399,NC-0408,no_name_pl,Нет названия на польском,name_pl пустой
+warning,399,NC-0408,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,399,NC-0408,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,399,NC-0408,no_images,Нет фото,image_urls пустой
+warning,400,NC-0409,no_name_pl,Нет названия на польском,name_pl пустой
+warning,400,NC-0409,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,400,NC-0409,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,400,NC-0409,no_images,Нет фото,image_urls пустой
+warning,401,NC-0410,no_name_pl,Нет названия на польском,name_pl пустой
+warning,401,NC-0410,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,401,NC-0410,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,401,NC-0410,no_images,Нет фото,image_urls пустой
+warning,401,NC-0410,duplicate_oem,OEM-номер есть у нескольких товаров,"987911 также у NC-0403, NC-0404"
+warning,402,NC-0411,no_name_pl,Нет названия на польском,name_pl пустой
+warning,402,NC-0411,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,402,NC-0411,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,402,NC-0411,no_images,Нет фото,image_urls пустой
+warning,402,NC-0411,duplicate_oem,OEM-номер есть у нескольких товаров,987910 также у NC-0405
+warning,403,NC-0412,no_name_pl,Нет названия на польском,name_pl пустой
+warning,403,NC-0412,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,403,NC-0412,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,403,NC-0412,no_images,Нет фото,image_urls пустой
+warning,404,NC-0413,no_name_pl,Нет названия на польском,name_pl пустой
+warning,404,NC-0413,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,404,NC-0413,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,404,NC-0413,no_images,Нет фото,image_urls пустой
+warning,405,NC-0414,no_name_pl,Нет названия на польском,name_pl пустой
+warning,405,NC-0414,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,405,NC-0414,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,405,NC-0414,no_images,Нет фото,image_urls пустой
+warning,406,NC-0415,no_name_pl,Нет названия на польском,name_pl пустой
+warning,406,NC-0415,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,406,NC-0415,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,406,NC-0415,no_images,Нет фото,image_urls пустой
+warning,407,NC-0416,no_name_pl,Нет названия на польском,name_pl пустой
+warning,407,NC-0416,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,407,NC-0416,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,407,NC-0416,no_images,Нет фото,image_urls пустой
+warning,408,NC-0417,no_name_pl,Нет названия на польском,name_pl пустой
+warning,408,NC-0417,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,408,NC-0417,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,408,NC-0417,no_images,Нет фото,image_urls пустой
+warning,409,NC-0418,no_name_pl,Нет названия на польском,name_pl пустой
+warning,409,NC-0418,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,409,NC-0418,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,409,NC-0418,no_images,Нет фото,image_urls пустой
+warning,410,NC-0419,no_name_pl,Нет названия на польском,name_pl пустой
+warning,410,NC-0419,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,410,NC-0419,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,410,NC-0419,no_images,Нет фото,image_urls пустой
+warning,411,NC-0420,no_name_pl,Нет названия на польском,name_pl пустой
+warning,411,NC-0420,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,411,NC-0420,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,411,NC-0420,no_images,Нет фото,image_urls пустой
+warning,412,NC-0421,no_name_pl,Нет названия на польском,name_pl пустой
+warning,412,NC-0421,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,412,NC-0421,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,412,NC-0421,no_images,Нет фото,image_urls пустой
+warning,413,NC-0422,no_name_pl,Нет названия на польском,name_pl пустой
+warning,413,NC-0422,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,413,NC-0422,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,413,NC-0422,no_images,Нет фото,image_urls пустой
+warning,414,NC-0423,no_name_pl,Нет названия на польском,name_pl пустой
+warning,414,NC-0423,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,414,NC-0423,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,414,NC-0423,no_images,Нет фото,image_urls пустой
+warning,415,NC-0424,no_name_pl,Нет названия на польском,name_pl пустой
+warning,415,NC-0424,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,415,NC-0424,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,415,NC-0424,no_images,Нет фото,image_urls пустой
+warning,416,NC-0425,no_name_pl,Нет названия на польском,name_pl пустой
+warning,416,NC-0425,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,416,NC-0425,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,416,NC-0425,no_images,Нет фото,image_urls пустой
+warning,417,NC-0426,no_name_pl,Нет названия на польском,name_pl пустой
+warning,417,NC-0426,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,417,NC-0426,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,417,NC-0426,no_images,Нет фото,image_urls пустой
+warning,418,NC-0427,no_name_pl,Нет названия на польском,name_pl пустой
+warning,418,NC-0427,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,418,NC-0427,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,418,NC-0427,no_images,Нет фото,image_urls пустой
+warning,419,NC-0428,no_name_pl,Нет названия на польском,name_pl пустой
+warning,419,NC-0428,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,419,NC-0428,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,419,NC-0428,no_images,Нет фото,image_urls пустой
+warning,420,NC-0429,no_name_pl,Нет названия на польском,name_pl пустой
+warning,420,NC-0429,no_description,Нет описания (ru или pl),"description_ru, description_pl пустой"
+warning,420,NC-0429,no_dimensions,Нет габаритов,"Нет длины, ширины или высоты"
+warning,420,NC-0429,no_images,Нет фото,image_urls пустой

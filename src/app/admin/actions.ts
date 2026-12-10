@@ -1,0 +1,185 @@
+"use server";
+
+import { and, eq, inArray } from "drizzle-orm";
+import { refresh } from "next/cache";
+import { headers } from "next/headers";
+import { db } from "@/db";
+import * as s from "@/db/schema";
+import { checkAdminAuth } from "@/lib/admin-auth";
+import { productIdsBySku, STATUSES, type ProductStatus } from "@/lib/admin/products";
+import { slugify } from "@/lib/catalog";
+import { quotePrice } from "@/lib/pricing";
+
+export interface FormState {
+  ok: boolean;
+  message: string;
+  errors: string[];
+}
+
+// The proxy already guards /admin; this check also covers server action requests directly.
+async function requireAdmin() {
+  if (checkAdminAuth((await headers()).get("authorization")) !== "ok") throw new Error("Unauthorized");
+}
+
+const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
+const lines = (v: string) => v.split(/[\n;,]/).map((x) => x.trim()).filter(Boolean);
+
+function optInt(v: string, label: string, errors: string[]): number | null {
+  if (!v) return null;
+  if (!/^\d+$/.test(v)) { errors.push(`${label}: нужно целое число ≥ 0`); return null; }
+  return Number(v);
+}
+
+export async function updateProduct(id: number, _prev: FormState, fd: FormData): Promise<FormState> {
+  await requireAdmin();
+  const errors: string[] = [];
+
+  const status = str(fd, "status") as ProductStatus;
+  if (!STATUSES.includes(status)) errors.push("Неизвестный статус");
+
+  const vatRate = str(fd, "vatRate") || "23";
+  if (!/^\d+$/.test(vatRate) || Number(vatRate) > 100) errors.push("НДС: целое число от 0 до 100");
+
+  let priceGrossPln = "";
+  let competitorPricePln = "";
+  try {
+    const q = quotePrice(str(fd, "competitorPricePln"), Number(vatRate));
+    priceGrossPln = q.ourGrossPln;
+    competitorPricePln = q.competitorNetPln;
+  } catch {
+    errors.push("Цена конкурента нетто: число вида 299.00");
+  }
+
+  const stockQty = optInt(str(fd, "stockQty"), "Остаток", errors) ?? 0;
+  const weightG = optInt(str(fd, "weightG"), "Вес", errors);
+  const lengthMm = optInt(str(fd, "lengthMm"), "Длина", errors);
+  const widthMm = optInt(str(fd, "widthMm"), "Ширина", errors);
+  const heightMm = optInt(str(fd, "heightMm"), "Высота", errors);
+
+  const imageUrls = lines(str(fd, "imageUrls"));
+  for (const u of imageUrls) if (!/^https?:\/\//i.test(u)) errors.push(`Фото: ссылка должна начинаться с http(s)://: ${u}`);
+
+  const tr = (["ru", "pl"] as const).map((locale) => ({
+    locale,
+    name: str(fd, `name_${locale}`),
+    slug: str(fd, `slug_${locale}`),
+    shortDescription: str(fd, `short_${locale}`) || null,
+    description: str(fd, `desc_${locale}`) || null,
+    seoTitle: str(fd, `seoTitle_${locale}`) || null,
+    seoDescription: str(fd, `seoDesc_${locale}`) || null,
+  }));
+  if (!tr[0].name) errors.push("Название (ru) обязательно");
+  for (const t of tr) {
+    if (t.seoTitle && t.seoTitle.length > 70) errors.push(`SEO title (${t.locale}) длиннее 70 символов`);
+    if (t.seoDescription && t.seoDescription.length > 170) errors.push(`SEO description (${t.locale}) длиннее 170 символов`);
+  }
+
+  const [current] = await db.select({ sku: s.products.sku }).from(s.products).where(eq(s.products.id, id));
+  if (!current) return { ok: false, message: "Товар не найден", errors: [] };
+
+  const relationInput = {
+    analog: lines(str(fd, "analog")),
+    accessory: lines(str(fd, "accessory")),
+    kit: lines(str(fd, "kit")),
+    replaces: lines(str(fd, "replaces")),
+  };
+  const allRefs = [...new Set(Object.values(relationInput).flat())];
+  const refIds = await productIdsBySku(allRefs);
+  for (const ref of allRefs) {
+    if (ref === current.sku) errors.push(`Связи: товар не может ссылаться сам на себя (${ref})`);
+    else if (!refIds.has(ref)) errors.push(`Связи: нет товара с SKU ${ref}`);
+  }
+
+  const modelIds = fd.getAll("models").map(Number).filter(Number.isInteger);
+  const newModels = lines(str(fd, "newModels")).map((m) => {
+    const [make, ...rest] = m.split("|");
+    if (!make?.trim() || !rest.join("|").trim()) errors.push(`Модель «${m}»: формат «Марка|Модель»`);
+    return { make: make?.trim() ?? "", modelName: rest.join("|").trim() };
+  });
+
+  const oem = lines(str(fd, "oem"));
+  const interchange = lines(str(fd, "interchange"));
+  const competitorNumbers = lines(str(fd, "competitorNumbers"));
+
+  if (errors.length) return { ok: false, message: "Не сохранено", errors };
+
+  try {
+    await db.transaction(async (tx) => {
+      await tx.update(s.products).set({
+        status, vatRate, priceGrossPln, competitorPricePln,
+        competitorCheckedAt: str(fd, "competitorCheckedAt") ? new Date(str(fd, "competitorCheckedAt")) : null,
+        stockQty, weightG, lengthMm, widthMm, heightMm, imageUrls,
+        updatedAt: new Date(),
+      }).where(eq(s.products.id, id));
+
+      for (const t of tr) {
+        if (!t.name) {
+          await tx.delete(s.productTranslations).where(and(eq(s.productTranslations.productId, id), eq(s.productTranslations.locale, t.locale)));
+          continue;
+        }
+        const values = { ...t, slug: slugify(t.slug || `${t.name}-${current.sku}`) };
+        await tx.insert(s.productTranslations).values({ productId: id, ...values })
+          .onConflictDoUpdate({ target: [s.productTranslations.productId, s.productTranslations.locale], set: values });
+      }
+
+      await tx.delete(s.productAliases).where(eq(s.productAliases.productId, id));
+      const aliases = [
+        ...oem.map((number) => ({ productId: id, number, kind: "oem" as const })),
+        ...interchange.map((number) => ({ productId: id, number, kind: "interchange" as const })),
+        ...competitorNumbers.map((number) => ({ productId: id, number, kind: "competitor" as const })),
+      ];
+      if (aliases.length) await tx.insert(s.productAliases).values(aliases);
+
+      for (const m of newModels) {
+        const [row] = await tx.insert(s.equipmentModels).values(m)
+          .onConflictDoUpdate({ target: [s.equipmentModels.make, s.equipmentModels.modelName], set: { make: m.make } })
+          .returning({ id: s.equipmentModels.id });
+        modelIds.push(row.id);
+      }
+      await tx.delete(s.productCompatibility).where(eq(s.productCompatibility.productId, id));
+      const uniqueModels = [...new Set(modelIds)];
+      if (uniqueModels.length) {
+        await tx.insert(s.productCompatibility).values(uniqueModels.map((equipmentModelId) => ({ productId: id, equipmentModelId })));
+      }
+
+      await tx.delete(s.productRelations).where(eq(s.productRelations.fromProductId, id));
+      const rels = Object.entries(relationInput).flatMap(([kind, skus]) =>
+        skus.map((sku, i) => ({ fromProductId: id, toProductId: refIds.get(sku)!, kind: kind as keyof typeof relationInput, sortOrder: i })));
+      if (rels.length) await tx.insert(s.productRelations).values(rels).onConflictDoNothing();
+    });
+  } catch (e) {
+    const msg = e instanceof Error ? e.message : String(e);
+    const cause = (e as { cause?: { code?: string } })?.cause?.code ?? (e as { code?: string })?.code;
+    if (cause === "23505" || /product_translations_locale_slug_idx/.test(msg)) {
+      return { ok: false, message: "Не сохранено", errors: ["Адрес (slug) уже занят другим товаром"] };
+    }
+    throw e;
+  }
+
+  refresh();
+  return { ok: true, message: `Сохранено: ${priceGrossPln} PLN брутто`, errors: [] };
+}
+
+export async function bulkSetStatus(fd: FormData) {
+  await requireAdmin();
+  const status = str(fd, "bulkStatus") as ProductStatus;
+  const ids = fd.getAll("ids").map(Number).filter(Number.isInteger);
+  if (!STATUSES.includes(status) || !ids.length) return;
+  await db.update(s.products).set({ status, updatedAt: new Date() }).where(inArray(s.products.id, ids));
+  refresh();
+}
+
+/** Recalculate every product's gross price from its stored competitor net price (-3% rule). */
+export async function recalcAllPrices() {
+  await requireAdmin();
+  const rows = await db.select({ id: s.products.id, c: s.products.competitorPricePln, vat: s.products.vatRate }).from(s.products);
+  await db.transaction(async (tx) => {
+    for (const r of rows) {
+      if (!r.c) continue;
+      const q = quotePrice(r.c, Number(r.vat));
+      await tx.update(s.products).set({ priceGrossPln: q.ourGrossPln }).where(eq(s.products.id, r.id));
+    }
+  });
+  refresh();
+}
+

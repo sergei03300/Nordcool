@@ -20,10 +20,10 @@ Working name: Nordcool. Brand and domain not yet confirmed (see trademark notes 
 - Implemented in src/lib/pricing.ts.
 
 ## Catalog
-- Owner creates the catalog in data/catalog.csv using data/catalog-template.csv as the template.
+- Owner creates the catalog in data/catalog.csv using docs/CATALOG_TEMPLATE.csv as the template.
 - Each product needs: SKU, brand, category, names and descriptions in ru and pl, competitor net price, stock, weight and dimensions.
 - Compatibility (equipment models) and relations (analogs, accessories, kits) are referenced by SKU.
-- Import into the database is a separate step, not yet built.
+- Import: `npm run catalog:import` (validates first; report in docs/CATALOG_VALIDATION.md). Editing after import: admin panel at /admin.
 
 ## Delivery and payments (planned)
 - Payments: Przelewy24 (BLIK included). Not yet connected.

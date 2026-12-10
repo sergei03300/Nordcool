@@ -1,0 +1,73 @@
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { ProductForm, type ProductFormData } from "./product-form";
+import { getProduct, listEquipmentModels } from "@/lib/admin/products";
+import { quotePrice } from "@/lib/pricing";
+
+export default function EditProductPage({ params }: PageProps<"/admin/products/[id]">) {
+  return (
+    <Suspense fallback={<p className="text-sm text-zinc-500">Загрузка…</p>}>
+      <EditProduct params={params} />
+    </Suspense>
+  );
+}
+
+async function EditProduct({ params }: { params: PageProps<"/admin/products/[id]">["params"] }) {
+  const id = Number((await params).id);
+  if (!Number.isInteger(id)) notFound();
+  const [data, models] = await Promise.all([getProduct(id), listEquipmentModels()]);
+  if (!data) notFound();
+  const { product: p, translations: t, aliases, modelIds, relations } = data;
+
+  const aliasList = (kind: string) => aliases.filter((a) => a.kind === kind).map((a) => a.number).join("\n");
+  const relList = (kind: string) => relations.filter((r) => r.kind === kind).map((r) => r.sku).join("\n");
+  const tr = (locale: string) => ({
+    name: t[locale]?.name ?? "",
+    slug: t[locale]?.slug ?? "",
+    short: t[locale]?.shortDescription ?? "",
+    desc: t[locale]?.description ?? "",
+    seoTitle: t[locale]?.seoTitle ?? "",
+    seoDesc: t[locale]?.seoDescription ?? "",
+  });
+  let ourNet = "";
+  try { if (p.competitorPricePln) ourNet = quotePrice(p.competitorPricePln, Number(p.vatRate)).ourNetPln; } catch {}
+
+  const initial: ProductFormData = {
+    id: p.id,
+    sku: p.sku,
+    status: p.status,
+    competitorName: p.competitorName ?? "",
+    competitorPricePln: p.competitorPricePln ?? "",
+    competitorCheckedAt: p.competitorCheckedAt ? p.competitorCheckedAt.toISOString().slice(0, 10) : "",
+    vatRate: String(Number(p.vatRate)),
+    priceGrossPln: p.priceGrossPln,
+    ourNetPln: ourNet,
+    stockQty: String(p.stockQty),
+    weightG: p.weightG?.toString() ?? "",
+    lengthMm: p.lengthMm?.toString() ?? "",
+    widthMm: p.widthMm?.toString() ?? "",
+    heightMm: p.heightMm?.toString() ?? "",
+    imageUrls: p.imageUrls.join("\n"),
+    ru: tr("ru"),
+    pl: tr("pl"),
+    oem: aliasList("oem"),
+    interchange: aliasList("interchange"),
+    competitorNumbers: aliasList("competitor"),
+    analog: relList("analog"),
+    accessory: relList("accessory"),
+    kit: relList("kit"),
+    replaces: relList("replaces"),
+    models: models.map((m) => ({ id: m.id, label: `${m.make} · ${m.modelName}`, checked: modelIds.has(m.id) })),
+  };
+
+  return (
+    <div className="space-y-4">
+      <Link href="/admin" className="text-sm text-zinc-500 underline">← Все товары</Link>
+      <h1 className="text-xl font-semibold">
+        <span className="font-mono">{p.sku}</span> · {initial.ru.name || "без названия"}
+      </h1>
+      <ProductForm initial={initial} />
+    </div>
+  );
+}

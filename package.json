@@ -6,7 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "tsx src/lib/pricing.test.ts && tsx src/lib/catalog.test.ts && tsx src/lib/admin-auth.test.ts",
+    "catalog:validate": "tsx scripts/validate-catalog.ts",
+    "catalog:import": "tsx scripts/import-catalog.ts"
   },
   "dependencies": {
     "dotenv": "^18.0.10",

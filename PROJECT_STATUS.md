@@ -18,8 +18,8 @@ Brand name and domain: not chosen yet.
 - scripts/seed-test.ts: TEST DATA ONLY, verifies search by number, relations and compatibility queries.
 
 ## Next steps
-1. Catalog import from the user's spreadsheet (CSV/XLSX) with validation report.
-2. Admin panel (protected) for products, prices, relations, compatibility.
+1. ~~Catalog import with validation report~~ (done 2026-12-10, see below).
+2. ~~Admin panel (protected) for products, prices, relations, compatibility~~ (done 2026-12-10, see below). Later: orders, articles, CSV export.
 3. Design system and storefront pages: home, catalog, product card, search by number, cart, checkout.
 4. Przelewy24 and InPost sandbox integrations.
 5. SEO: metadata, sitemap, hreflang, Product schema.org, redirects.
@@ -28,6 +28,9 @@ Brand name and domain: not chosen yet.
 ## Local setup
 - PostgreSQL 16 running locally; DB `parts_shop`, user `parts` (dev password only in .env, not committed).
 - `npx drizzle-kit migrate` applies migrations; `npx tsx scripts/seed-test.ts` loads test data.
+- `npm run catalog:validate` checks data/catalog.csv; `npm run catalog:import` validates, then loads it (replaces catalog tables).
+- `npm test` runs the unit tests (pricing, catalog validation, admin auth).
+- Admin: set ADMIN_PASSWORD (and optionally ADMIN_USER, default "admin") in .env, then open /admin. Without ADMIN_PASSWORD the admin answers 503.
 
 ## Open questions for the owner
 - Brand/product name and domain.
@@ -40,3 +43,15 @@ Brand name and domain: not chosen yet.
 - docs/CATALOG_TEMPLATE.csv: column layout for the owner's catalog (data/catalog.csv, to be created by the owner).
 - src/lib/pricing.ts + pricing.test.ts: price rule (our net = competitor net x 0.97, gross = net x 1.23), integer arithmetic, tests pass.
 - Competitor for pricing: tk.istore.pl (net prices shown next to gross).
+
+## Added 2026-12-10 (session 2)
+- Catalog validation: src/lib/catalog.ts (CSV parser, rules, report), scripts/validate-catalog.ts.
+  Errors block the import (bad SKU/price/category/status/numbers/URLs, unknown relation SKUs, bad "Make|Model").
+  Warnings list what a card still lacks (PL name, descriptions, dimensions, photos), duplicate OEM numbers and products priced below landed cost.
+  Report: docs/CATALOG_VALIDATION.md; per-row list: data/catalog-validation.csv.
+- Current catalog: 419 rows, 0 errors, 1718 warnings. 5 products sell below landed cost at -3% (NC-0004, NC-0005, NC-0391, NC-0395, NC-0398): owner to decide (raise price, drop, or accept). 37 rows share an OEM number with another row: check for duplicates.
+- Import now also loads PL names/descriptions, interchange numbers, relations, dimensions, images, row status and PL category names, in one transaction.
+- Admin panel at /admin, HTTP Basic auth in src/proxy.ts (+ re-check in every server action):
+  product list with search by SKU/OEM (ignores spaces and dashes)/name, filters, pagination, bulk status change, "recalculate all prices";
+  product edit page: status, competitor net price with live -3% preview, VAT, stock, weight/dimensions, photos, RU/PL texts and SEO, OEM/interchange/competitor numbers, relations by SKU, compatibility (+ add new models).
+- Next.js 16 note: cacheComponents is on, so DB reads in pages sit inside <Suspense>; admin layout sets `instant = false`.
