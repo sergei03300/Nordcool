@@ -44,6 +44,7 @@ Brand name and domain: not chosen yet.
 - Lawyer's review of the legal page drafts; decisions marked [DO UZUPEŁNIENIA]: payment term, order processing time, EU delivery, B2B warranty exclusion.
 - Real catalog and supplier price lists; pricing/trade rules when goods arrive.
 - Przelewy24 and InPost accounts (sandbox first) when the owner decides to connect them.
+- Company bank account for transfers (COMPANY_BANK_ACCOUNT, COMPANY_BANK_NAME) and the payment term (7 days now).
 - Delivery prices (placeholders 15.99 / 19.99 / 0 PLN in src/lib/shop/orders.ts).
 - Brand/domain decision (NEXT_PUBLIC_SITE_URL), hosting.
 - E-mail sending service (SMTP or an API like Resend/Postmark) and a sender address on the shop domain: needed for order confirmation e-mails, password reset by e-mail and e-mail verification. Everything is built and tested with a local test SMTP server; only SMTP_URL and MAIL_FROM are missing (see .env.example). Until then e-mails wait in /admin/mail and admins can reset passwords by hand (/admin/customers).
@@ -189,3 +190,10 @@ Brand name and domain: not chosen yet.
 - Packing slip "Лист комплектации" (Polish, no prices, checkboxes, number of pieces and goods weight) for printing; the admin menu is hidden when printing.
 - Fixed: account and checkout pages logged a "new Date() while prerendering" error on every visit (session expiry is now checked in the database).
 - e2e: 25 scenarios.
+
+## Payments without a provider (2026-12-11)
+- Checkout has a payment step: bank transfer (always) and payment at pickup (only with pickup). Przelewy24 (BLIK, cards) will be one more option in src/lib/shop/payments.ts when connected.
+- Bank transfer: the order page and the confirmation e-mail show recipient, IBAN, amount and the order number as the transfer title, with a payment term (PAYMENT_DAYS = 7, placeholder). Without COMPANY_BANK_ACCOUNT the customer is told the details come by e-mail. The staff e-mail and the admin order page show the payment method; the admin marks the order "Оплачен" when the money arrives.
+- Admin overview warns when the bank account is missing or fails the IBAN check, and when e-mail is not connected.
+- Terms of sale (pl/ru) §4 describe the payment methods; the 7-day term is marked for confirmation.
+- Needed from the owner: company bank account (COMPANY_BANK_ACCOUNT, COMPANY_BANK_NAME), confirm the payment term.

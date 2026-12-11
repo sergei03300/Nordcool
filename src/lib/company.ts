@@ -9,5 +9,7 @@ export const COMPANY = {
   email: process.env.COMPANY_EMAIL ?? "",
   phone: process.env.COMPANY_PHONE ?? "",
   returnAddress: process.env.COMPANY_RETURN_ADDRESS ?? "",
+  bankAccount: process.env.COMPANY_BANK_ACCOUNT ?? "", // IBAN for bank transfers (PL + 26 digits)
+  bankName: process.env.COMPANY_BANK_NAME ?? "",
 };
 export type CompanyField = keyof typeof COMPANY;

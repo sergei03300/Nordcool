@@ -5,6 +5,8 @@ import { db } from "@/db";
 import { countByStatus, countIssues, PRODUCT_ISSUES, type ProductIssue } from "@/lib/admin/products";
 import { STATUS_LABELS } from "@/lib/admin/labels";
 import { mailConfigured } from "@/lib/mail/outbox";
+import { COMPANY } from "@/lib/company";
+import { validIban } from "@/lib/shop/payments";
 
 export default function OverviewPage() {
   return (
@@ -63,6 +65,9 @@ async function Overview() {
               {!mailConfigured() && m.pending > 0 && <span className="text-zinc-500"> (почта не подключена)</span>}
             </li>
             {m.failed > 0 && <li><Link href="/admin/mail?status=failed" className="text-red-700 underline">Письма с ошибкой: {m.failed}</Link></li>}
+            {!COMPANY.bankAccount && <li className="text-amber-700">Номер счёта для переводов не задан (COMPANY_BANK_ACCOUNT): покупателям пишем, что реквизиты придут письмом.</li>}
+            {COMPANY.bankAccount && !validIban(COMPANY.bankAccount) && <li className="text-red-700">Номер счёта COMPANY_BANK_ACCOUNT не проходит проверку IBAN.</li>}
+            {!mailConfigured() && <li className="text-amber-700">Почта не подключена (SMTP_URL): письма копятся в очереди.</li>}
           </ul>
         </div>
         <div className={card}>

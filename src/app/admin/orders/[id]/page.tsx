@@ -5,7 +5,7 @@ import { Suspense } from "react";
 import { addOrderNote, setOrderStatus } from "../../actions";
 import { db } from "@/db";
 import * as s from "@/db/schema";
-import { MAIL_KIND_LABELS, MAIL_STATUS_LABELS, ORDER_STATUS_LABELS } from "@/lib/admin/labels";
+import { MAIL_KIND_LABELS, MAIL_STATUS_LABELS, ORDER_STATUS_LABELS, PAYMENT_LABELS } from "@/lib/admin/labels";
 
 export default function OrderPage(props: PageProps<"/admin/orders/[id]">) {
   return <Suspense fallback={<p className="text-sm text-zinc-500">Загрузка…</p>}><Order {...props} /></Suspense>;
@@ -49,7 +49,8 @@ async function Order({ params }: PageProps<"/admin/orders/[id]">) {
             </div>
             <label className="flex items-center gap-1.5 text-xs text-zinc-600"><input type="checkbox" name="notify" value="yes" defaultChecked /> Уведомить покупателя письмом</label>
           </form>
-          <p className="mt-2 text-zinc-500">Оплата: {o.paymentProvider}{o.paidAt ? `, оплачен ${o.paidAt.toLocaleString("ru-RU")}` : ", не подключена"}</p>
+          <p className="mt-2 text-zinc-500">Оплата: {PAYMENT_LABELS[o.paymentProvider] ?? o.paymentProvider}{o.paidAt ? `, оплачен ${o.paidAt.toLocaleString("ru-RU", { timeZone: "Europe/Warsaw" })}` : ", ещё не оплачен"}</p>
+          {o.paymentProvider === "bank_transfer" && !o.paidAt && <p className="text-xs text-zinc-500">Когда деньги придут на счёт, поставьте статус «Оплачен».</p>}
         </section>
       </div>
       <History orderId={o.id} createdAt={o.createdAt} />

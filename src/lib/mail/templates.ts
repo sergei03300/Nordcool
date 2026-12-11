@@ -15,7 +15,13 @@ export interface OrderMailData {
   deliveryLabel: string;
   deliveryAddress: Record<string, string> | null;
   orderUrl: string;
+  /** How the customer pays. Missing = old behaviour (payment link later). */
+  payment?: OrderPayment;
 }
+
+export type OrderPayment =
+  | { method: "bank_transfer"; recipient: string; iban: string; bankName: string; days: number }
+  | { method: "pay_on_pickup" };
 
 const esc = (s: string) => s.replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]!);
 
@@ -31,6 +37,10 @@ const T = {
     confirmSubject: (n: string) => `Заказ ${n} принят`,
     confirmIntro: "Спасибо за заказ в NORDCOOL. Мы его получили.",
     paymentSoon: "Ссылку на оплату пришлём отдельно: онлайн-оплата будет подключена позже.",
+    transferTitle: "Данные для перевода", recipient: "Получатель", bankAccount: "Номер счёта", bank: "Банк", amount: "Сумма", reference: "Назначение платежа",
+    transferDeadline: (d: number) => `Оплатите, пожалуйста, в течение ${d} дней. Заказ отправим после поступления денег.`,
+    transferLater: "Номер счёта для перевода пришлём отдельным письмом.",
+    payOnPickup: "Оплата при получении заказа, наличными или картой.",
     items: "Товары", qty: "шт.", subtotal: "Товары", delivery: "Доставка", total: "К оплате", address: "Адрес доставки",
     view: "Посмотреть заказ",
     statusSubject: (n: string, st: string) => `Заказ ${n}: ${st}`,
@@ -50,6 +60,10 @@ const T = {
     confirmSubject: (n: string) => `Zamówienie ${n} przyjęte`,
     confirmIntro: "Dziękujemy za zamówienie w NORDCOOL. Otrzymaliśmy je.",
     paymentSoon: "Link do płatności wyślemy osobno: płatności online zostaną uruchomione wkrótce.",
+    transferTitle: "Dane do przelewu", recipient: "Odbiorca", bankAccount: "Numer rachunku", bank: "Bank", amount: "Kwota", reference: "Tytuł przelewu",
+    transferDeadline: (d: number) => `Prosimy o wpłatę w ciągu ${d} dni. Wyślemy zamówienie po zaksięgowaniu wpłaty.`,
+    transferLater: "Numer rachunku do przelewu wyślemy w osobnej wiadomości.",
+    payOnPickup: "Płatność przy odbiorze zamówienia, gotówką lub kartą.",
     items: "Produkty", qty: "szt.", subtotal: "Produkty", delivery: "Dostawa", total: "Do zapłaty", address: "Adres dostawy",
     view: "Zobacz zamówienie",
     statusSubject: (n: string, st: string) => `Zamówienie ${n}: ${st}`,
@@ -104,15 +118,35 @@ ${address ? `<p style="margin-top:16px"><b>${esc(t.address)}:</b> ${esc(address)
   return { html, text };
 }
 
+function paymentBlock(d: OrderMailData): { html: string; text: string } {
+  const t = T[d.locale];
+  const p = d.payment;
+  if (!p) return { html: `<p style="color:#52525b">${esc(t.paymentSoon)}</p>`, text: t.paymentSoon };
+  if (p.method === "pay_on_pickup") return { html: `<p>${esc(t.payOnPickup)}</p>`, text: t.payOnPickup };
+  if (!p.iban) return { html: `<p>${esc(t.transferLater)}</p>`, text: t.transferLater };
+  const rows: [string, string][] = [
+    [t.recipient, p.recipient], [t.bankAccount, p.iban], ...(p.bankName ? [[t.bank, p.bankName] as [string, string]] : []),
+    [t.amount, formatPlnPlain(d.totalPln, d.locale)], [t.reference, d.number],
+  ];
+  return {
+    html: `<h2 style="font-size:16px;margin:20px 0 8px">${esc(t.transferTitle)}</h2>
+<table role="presentation" cellpadding="0" cellspacing="0" style="font-size:14px;background:#f4f4f5;border-radius:6px;padding:12px;width:100%">${rows
+      .map(([k, v]) => `<tr><td style="padding:3px 8px;color:#52525b">${esc(k)}</td><td style="padding:3px 8px;font-weight:bold">${esc(v)}</td></tr>`).join("")}</table>
+<p>${esc(t.transferDeadline(p.days))}</p>`,
+    text: [`${t.transferTitle}:`, ...rows.map(([k, v]) => `${k}: ${v}`), t.transferDeadline(p.days)].join("\n"),
+  };
+}
+
 export function orderConfirmationMail(d: OrderMailData): Mail {
   const t = T[d.locale];
   const table = orderTable(d);
+  const pay = paymentBlock(d);
   return {
     subject: t.confirmSubject(d.number),
-    text: [t.hello(d.fullName), "", t.confirmIntro, "", table.text, "", t.paymentSoon, "", `${t.view}: ${d.orderUrl}`].join("\n"),
+    text: [t.hello(d.fullName), "", t.confirmIntro, "", table.text, "", pay.text, "", `${t.view}: ${d.orderUrl}`].join("\n"),
     html: layout(d.locale, `<p>${esc(t.hello(d.fullName))}</p><p>${esc(t.confirmIntro)}</p>
 <h2 style="font-size:16px;margin:20px 0 8px">${esc(t.confirmSubject(d.number))}</h2>${table.html}
-<p style="color:#52525b">${esc(t.paymentSoon)}</p>${button(d.orderUrl, t.view)}`),
+${pay.html}${button(d.orderUrl, t.view)}`),
   };
 }
 
@@ -121,10 +155,11 @@ export function newOrderStaffMail(d: OrderMailData & { email: string; phone: str
   const ru = { ...d, locale: "ru" as const };
   const table = orderTable(ru);
   const contact = [d.fullName, d.email, d.phone, d.companyName, d.nip && `NIP ${d.nip}`].filter(Boolean).join(" · ");
+  const pay = d.payment ? (d.payment.method === "bank_transfer" ? "банковский перевод (ждём оплату)" : "при самовывозе") : "не выбрана";
   return {
     subject: `Новый заказ ${d.number} на ${formatPlnPlain(d.totalPln, "ru")}`,
-    text: [`Новый заказ ${d.number}`, `Клиент: ${contact}`, `Язык клиента: ${d.locale}`, "", table.text, "", `В админке: ${d.adminUrl}`].join("\n"),
-    html: layout("ru", `<p><b>Новый заказ ${esc(d.number)}</b></p><p>Клиент: ${esc(contact)}<br>Язык клиента: ${esc(d.locale)}</p>${table.html}${button(d.adminUrl, "Открыть в админке")}`),
+    text: [`Новый заказ ${d.number}`, `Клиент: ${contact}`, `Язык клиента: ${d.locale}`, `Оплата: ${pay}`, "", table.text, "", `В админке: ${d.adminUrl}`].join("\n"),
+    html: layout("ru", `<p><b>Новый заказ ${esc(d.number)}</b></p><p>Клиент: ${esc(contact)}<br>Язык клиента: ${esc(d.locale)}<br>Оплата: ${esc(pay)}</p>${table.html}${button(d.adminUrl, "Открыть в админке")}`),
   };
 }
 

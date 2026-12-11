@@ -36,6 +36,8 @@ test("guest checkout: validation, then the order is saved and the cart is emptie
   await page.check('input[name="acceptTerms"]');
   await page.click("button:has-text('Zamówienie z obowiązkiem zapłaty')");
   await expect(page).toHaveURL(/\/pl\/order\/NC-\d{6}-[A-Z0-9]{6}$/);
+  // bank transfer by default: account number, or a note that it comes by e-mail when not configured
+  await expect(page.getByTestId("payment-info")).toContainText(/Numer rachunku|wyślemy wkrótce e-mailem/);
   await page.goto("/pl/cart");
   await expect(page.locator("header a[href='/pl/cart'] span.rounded-full")).toHaveCount(0);
 });
@@ -58,4 +60,22 @@ test("recently viewed products and cart suggestions", async ({ page }) => {
   await page.locator(visible("main button:has-text('Do koszyka')")).first().click();
   await page.goto("/pl/cart");
   await expect(page.locator(visible("[data-testid='cart-suggestions'] a[href*='/p/']")).first()).toBeVisible();
+});
+
+test("payment: bank transfer by default, pay at pickup only with pickup", async ({ page }) => {
+  await page.goto(`/pl/search?q=${encodeURIComponent(OEM)}`);
+  await page.locator(visible("main button:has-text('Do koszyka')")).first().click();
+  await page.goto("/pl/checkout");
+  const pay = page.getByTestId("payment-methods");
+  await expect(pay).toContainText("Przelew tradycyjny");
+  await expect(pay).not.toContainText("Płatność przy odbiorze");
+  await page.locator("label:has-text('Odbiór osobisty') input[type=radio]").check();
+  await pay.locator("label:has-text('Płatność przy odbiorze') input[type=radio]").check();
+  await page.fill('input[name="fullName"]', "Test E2E");
+  await page.fill('input[name="email"]', "e2e@example.com");
+  await page.fill('input[name="phone"]', "600100200");
+  await page.check('input[name="acceptTerms"]');
+  await page.click("button:has-text('Zamówienie z obowiązkiem zapłaty')");
+  await expect(page).toHaveURL(/\/pl\/order\/NC-/);
+  await expect(page.getByTestId("payment-info")).toContainText("Płatność przy odbiorze");
 });

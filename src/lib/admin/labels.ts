@@ -12,3 +12,4 @@ export const MAIL_KIND_LABELS: Record<string, string> = {
 };
 
 export const MAIL_STATUS_LABELS: Record<string, string> = { pending: "ждёт отправки", sent: "отправлено", failed: "ошибка" };
+export const PAYMENT_LABELS: Record<string, string> = { bank_transfer: "банковский перевод", pay_on_pickup: "при самовывозе", przelewy24: "Przelewy24 (не подключена)" };

@@ -11,6 +11,8 @@ import { deliverPending, enqueueMail, staffAddress } from "@/lib/mail/outbox";
 import { newOrderStaffMail, orderConfirmationMail } from "@/lib/mail/templates";
 import { SITE_URL } from "@/lib/site";
 import { getCartProducts, getCartSuggestions, type ProductCard } from "./catalog";
+import { orderPayment } from "./payment-info";
+import { isPaymentMethod, paymentAllowed } from "./payments";
 import { DELIVERY_METHODS, EMAIL_RE, isDeliveryMethod, newOrderNumber, orderTotals, POSTCODE_PL_RE } from "./orders";
 
 export async function loadSuggestions(locale: string, ids: number[]): Promise<ProductCard[]> {
@@ -32,6 +34,7 @@ export interface CheckoutInput {
   companyName: string;
   nip: string;
   deliveryMethod: string;
+  paymentMethod?: string;
   lockerId: string;
   street: string;
   postcode: string;
@@ -65,6 +68,8 @@ export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> 
       if (!v("city")) fields.push("city");
     }
   }
+  const payment = v("paymentMethod") || "bank_transfer";
+  if (!isPaymentMethod(payment) || (isDeliveryMethod(method) && !paymentAllowed(payment, method))) fields.push("paymentMethod");
   const nip = v("nip").replace(/[\s-]/g, "");
   if (nip && !/^\d{10}$/.test(nip)) fields.push("nip");
 
@@ -75,7 +80,7 @@ export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> 
   }
   const products = await getCartProducts(locale, [...qty.keys()]);
   if (!products.length) return { ok: false, fields, message: "empty_cart" };
-  if (fields.length || !isDeliveryMethod(method)) return { ok: false, fields };
+  if (fields.length || !isDeliveryMethod(method) || !isPaymentMethod(payment)) return { ok: false, fields };
 
   const items = products.map((p) => ({ productId: p.id, sku: p.sku, name: p.name, unitPricePln: p.priceGrossPln, quantity: qty.get(p.id)! }));
   const totals = orderTotals(items, method);
@@ -101,6 +106,7 @@ export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> 
       deliveryCostPln: totals.deliveryPln,
       subtotalPln: totals.subtotalPln,
       totalPln: totals.totalPln,
+      paymentProvider: payment,
     }).returning({ id: s.orders.id });
     await tx.insert(s.orderItems).values(items.map((i) => ({ ...i, orderId: order.id })));
 
@@ -109,6 +115,7 @@ export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> 
       subtotalPln: totals.subtotalPln, deliveryPln: totals.deliveryPln, totalPln: totals.totalPln,
       deliveryLabel: getDictionary(locale).checkout.deliveryMethods[method], deliveryAddress: address,
       orderUrl: `${SITE_URL}/${locale}/order/${number}`,
+      payment: orderPayment(payment),
     };
     await enqueueMail(tx, { kind: "order_confirmation", to: v("email"), mail: orderConfirmationMail(mailData), orderId: order.id });
     const staff = staffAddress();

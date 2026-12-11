@@ -23,8 +23,8 @@ export const legalPl: Record<string, LegalDoc> = {
         "Po złożeniu zamówienia Kupujący otrzymuje potwierdzenie na adres e-mail. Umowa sprzedaży zostaje zawarta z chwilą otrzymania przez Kupującego potwierdzenia przyjęcia zamówienia do realizacji.",
       ]},
       { h: "§4. Płatności", p: [
-        "Dostępne metody płatności są podane w formularzu zamówienia. [DO UZUPEŁNIENIA po podłączeniu Przelewy24: BLIK, przelew, karta.]",
-        "Termin płatności: [DO UZUPEŁNIENIA]. Brak płatności w terminie może skutkować anulowaniem zamówienia.",
+        "Dostępne metody płatności: przelew tradycyjny na rachunek bankowy Sprzedawcy (dane do przelewu Kupujący otrzymuje po złożeniu zamówienia oraz e-mailem; w tytule przelewu należy podać numer zamówienia) oraz płatność przy odbiorze osobistym. Zamówienia opłacane przelewem wysyłamy po zaksięgowaniu wpłaty. [DO UZUPEŁNIENIA po podłączeniu Przelewy24: BLIK, karta, szybki przelew.]",
+        "Termin płatności przelewem: 7 dni od złożenia zamówienia [DO POTWIERDZENIA]. Brak płatności w terminie może skutkować anulowaniem zamówienia.",
       ]},
       { h: "§5. Dostawa", p: [
         "Dostawa odbywa się na terytorium Polski [oraz UE — DO UZUPEŁNIENIA] za pośrednictwem InPost (Paczkomat, kurier) lub przez odbiór osobisty.",

@@ -10,6 +10,7 @@ import type { Dictionary } from "@/i18n/dictionaries";
 import { placeOrder, type CheckoutInput } from "@/lib/shop/actions";
 import { DELIVERY_METHODS, orderTotals, type DeliveryMethod } from "@/lib/shop/orders";
 import { formatPln } from "@/lib/shop/format";
+import { paymentAllowed, paymentMethodsFor, type PaymentMethod } from "@/lib/shop/payments";
 
 const input = "w-full rounded-md border px-3 py-2 text-sm outline-none focus:border-brand-600";
 
@@ -23,6 +24,9 @@ export function CheckoutForm({ locale, t, profile }: { locale: ShopLocale; t: Di
   const { clear } = useCart();
   const { lines, products, loading } = useCartProducts(locale);
   const [method, setMethod] = useState<DeliveryMethod>("inpost_locker");
+  const [chosenPayment, setPayment] = useState<PaymentMethod>("bank_transfer");
+  // A payment that does not fit the delivery (pay at pickup with a courier) falls back to bank transfer.
+  const payment: PaymentMethod = paymentAllowed(chosenPayment, method) ? chosenPayment : "bank_transfer";
   const [bad, setBad] = useState<string[]>([]);
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
@@ -52,7 +56,7 @@ export function CheckoutForm({ locale, t, profile }: { locale: ShopLocale; t: Di
         const fd = new FormData(e.currentTarget);
         const data = Object.fromEntries([...fd.entries()].map(([k, v]) => [k, String(v)])) as unknown as CheckoutInput;
         start(async () => {
-          const res = await placeOrder({ ...data, locale, deliveryMethod: method, lines: priced.map((l) => ({ id: l.id, qty: l.qty })) });
+          const res = await placeOrder({ ...data, locale, deliveryMethod: method, paymentMethod: payment, lines: priced.map((l) => ({ id: l.id, qty: l.qty })) });
           if (res.ok) {
             setPlaced(true);
             clear();
@@ -100,6 +104,19 @@ export function CheckoutForm({ locale, t, profile }: { locale: ShopLocale; t: Di
               <div className="md:col-span-2">{field("city", `${t.checkout.city} *`, { autoComplete: "address-level2" })}</div>
             </div>
           )}
+        </fieldset>
+        <fieldset className="space-y-3" data-testid="payment-methods">
+          <legend className="mb-3 text-lg font-semibold">{t.checkout.payment}</legend>
+          {paymentMethodsFor(method).map((k) => (
+            <label key={k} className={`block cursor-pointer rounded-md border p-3 ${payment === k ? "border-brand-600 bg-brand-50" : "border-zinc-300"}`}>
+              <span className="flex items-center gap-3">
+                <input type="radio" name="paymentMethodRadio" checked={payment === k} onChange={() => setPayment(k)} />
+                {t.checkout.paymentMethods[k]}
+              </span>
+              <span className="mt-1 block pl-7 text-xs text-zinc-500">{t.checkout.paymentHints[k]}</span>
+            </label>
+          ))}
+          {bad.includes("paymentMethod") && <p className="text-sm text-red-700">{t.checkout.required}</p>}
         </fieldset>
         {profile && (
           <label className="flex items-center gap-2 text-sm text-zinc-600">

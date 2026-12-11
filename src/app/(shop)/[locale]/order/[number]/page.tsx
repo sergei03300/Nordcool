@@ -6,6 +6,7 @@ import { db } from "@/db";
 import * as s from "@/db/schema";
 import { formatPln } from "@/lib/shop/format";
 import { shopLocale } from "@/lib/shop/locale";
+import { orderPayment } from "@/lib/shop/payment-info";
 
 export const metadata: Metadata = { robots: { index: false } };
 
@@ -27,8 +28,8 @@ async function Order({ params }: PageProps<"/[locale]/order/[number]">) {
         <h1 className="text-2xl font-semibold text-emerald-900">{t.order.thanks}</h1>
         <p className="mt-2">{t.order.number}: <span className="font-mono font-semibold">{order.number}</span></p>
         <p className="text-sm text-zinc-600">{t.order.status}: {t.order.statuses[order.status]}</p>
-        <p className="mt-2 text-sm text-zinc-600">{t.order.paymentSoon}</p>
       </div>
+      <PaymentInfo order={order} t={t} locale={locale} />
       <table className="w-full text-sm">
         <tbody className="divide-y divide-zinc-200">
           {items.map((i) => (
@@ -39,5 +40,35 @@ async function Order({ params }: PageProps<"/[locale]/order/[number]">) {
         </tbody>
       </table>
     </div>
+  );
+}
+
+function PaymentInfo({ order, t, locale }: { order: typeof s.orders.$inferSelect; t: Awaited<ReturnType<typeof shopLocale>>["t"]; locale: Awaited<ReturnType<typeof shopLocale>>["locale"] }) {
+  const p = orderPayment(order.paymentProvider);
+  const box = "rounded-lg border border-zinc-200 p-5 text-sm";
+  if (order.paidAt || ["paid", "shipped", "delivered"].includes(order.status)) return <p className={box} data-testid="payment-info">{t.order.paid}</p>;
+  if (order.status !== "pending") return null;
+  if (!p) return <p className={box} data-testid="payment-info">{t.order.paymentSoon}</p>;
+  if (p.method === "pay_on_pickup") return <p className={box} data-testid="payment-info">{t.order.payOnPickup}</p>;
+  if (!p.iban) return <p className={box} data-testid="payment-info">{t.order.detailsByEmail}</p>;
+  const rows: [string, string, boolean?][] = [
+    [t.order.recipient, p.recipient],
+    [t.order.account, p.iban, true],
+    [t.order.amount, formatPln(locale, order.totalPln)],
+    [t.order.reference, order.number, true],
+  ];
+  return (
+    <section className={box} data-testid="payment-info">
+      <h2 className="mb-3 text-lg font-semibold">{t.order.transferTitle}</h2>
+      <dl className="grid grid-cols-[auto_1fr] gap-x-4 gap-y-1">
+        {rows.map(([k, v, mono]) => (
+          <div key={k} className="contents">
+            <dt className="text-zinc-500">{k}</dt>
+            <dd className={`font-medium ${mono ? "font-mono select-all" : ""}`}>{v}</dd>
+          </div>
+        ))}
+      </dl>
+      <p className="mt-3 text-zinc-600">{t.order.deadline.replace("{days}", String(p.days))}</p>
+    </section>
   );
 }
