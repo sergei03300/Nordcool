@@ -219,3 +219,7 @@ Brand name and domain: not chosen yet.
 ## Search suggestions (2026-12-11)
 - The header search shows up to 6 products while typing (number or name, exact number matches first) with photo, OEM and price; arrows + Enter open a product, plain Enter opens the full search page. Works as a normal search form without JavaScript. API: /api/suggest.
 - e2e: 30 scenarios.
+
+## Protection against fake orders (2026-12-11)
+- Orders reserve stock, so placing orders is limited: 5 per e-mail per hour and 200 per hour for the whole shop (the customer sees a friendly message).
+- Overview shows bank-transfer orders unpaid past the payment term, with a link to the list; cancelling them returns the goods to stock. (No automatic cancellation: the owner decides.)

@@ -7,6 +7,7 @@ import { STATUS_LABELS } from "@/lib/admin/labels";
 import { mailConfigured } from "@/lib/mail/outbox";
 import { COMPANY } from "@/lib/company";
 import { validIban } from "@/lib/shop/payments";
+import { getShopSettings } from "@/lib/shop/settings";
 
 export default function OverviewPage() {
   return (
@@ -38,6 +39,11 @@ async function Overview() {
     db.execute(sql`select count(*)::int as n from contact_messages where handled_at is null`),
   ]);
   const newMessages = (messages.rows[0] as { n: number }).n;
+  const settings = await getShopSettings();
+  const overdueRow = await db.execute(sql`select count(*)::int as n,
+      to_char((now() at time zone 'Europe/Warsaw')::date - ${settings.paymentDays + 1}::int, 'YYYY-MM-DD') as cutoff
+    from orders where status = 'pending' and payment_provider = 'bank_transfer' and created_at < now() - make_interval(days => ${settings.paymentDays}::int)`);
+  const overdue = overdueRow.rows[0] as { n: number; cutoff: string };
   const o = ordersRow.rows[0] as Record<string, string | number>;
   const m = mail.rows[0] as { pending: number; failed: number };
   const c = customers.rows[0] as { n: number; week: number };
@@ -62,6 +68,7 @@ async function Overview() {
           <ul className="space-y-1 text-sm">
             <li><Link href="/admin/orders?status=pending" className="text-blue-700 underline">Ждут оплаты: {o.pending}</Link></li>
             <li><Link href="/admin/orders?status=paid" className="text-blue-700 underline">Оплачены, отправить: {o.toShip}</Link></li>
+            {overdue.n > 0 && <li><Link href={`/admin/orders?status=pending&to=${overdue.cutoff}`} className="text-red-700 underline">Просрочена оплата переводом (больше {settings.paymentDays} дн.): {overdue.n}</Link> <span className="text-xs text-zinc-500">отмените их, чтобы вернуть товар на склад</span></li>}
             <li><Link href="/admin/messages" className={newMessages ? "text-amber-700 underline" : "text-blue-700 underline"}>Новые сообщения с сайта: {newMessages}</Link></li>
             <li>
               <Link href="/admin/mail?status=pending" className="text-blue-700 underline">Письма ждут отправки: {m.pending}</Link>

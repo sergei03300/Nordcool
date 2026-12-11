@@ -30,7 +30,7 @@ test("guest checkout: validation, then the order is saved and the cart is emptie
   await page.click("button:has-text('Zamówienie z obowiązkiem zapłaty')");
   await expect(page.getByText("Uzupełnij wymagane pola")).toBeVisible();
   await page.fill('input[name="fullName"]', "Test E2E");
-  await page.fill('input[name="email"]', "e2e@example.com");
+  await page.fill('input[name="email"]', uniqueEmail("order"));
   await page.fill('input[name="phone"]', "600100200");
   await page.fill('input[name="lockerId"]', "WAW01M");
   await page.check('input[name="acceptTerms"]');
@@ -72,7 +72,7 @@ test("payment: bank transfer by default, pay at pickup only with pickup", async 
   await page.locator("label:has-text('Odbiór osobisty') input[type=radio]").check();
   await pay.locator("label:has-text('Płatność przy odbiorze') input[type=radio]").check();
   await page.fill('input[name="fullName"]', "Test E2E");
-  await page.fill('input[name="email"]', "e2e@example.com");
+  await page.fill('input[name="email"]', uniqueEmail("order"));
   await page.fill('input[name="phone"]', "600100200");
   await page.check('input[name="acceptTerms"]');
   await page.click("button:has-text('Zamówienie z obowiązkiem zapłaty')");

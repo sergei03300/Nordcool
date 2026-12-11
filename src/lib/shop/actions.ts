@@ -1,6 +1,6 @@
 "use server";
 
-import { eq } from "drizzle-orm";
+import { eq, sql } from "drizzle-orm";
 import { after } from "next/server";
 import { db } from "@/db";
 import * as s from "@/db/schema";
@@ -47,6 +47,16 @@ export interface CheckoutInput {
 
 export type CheckoutResult = { ok: true; number: string } | { ok: false; fields: string[]; message?: string };
 
+// Brake against scripted orders (they would also reserve stock): per e-mail and for the whole shop, per hour.
+const ORDERS_PER_EMAIL_HOUR = 5;
+const ORDERS_PER_HOUR_TOTAL = 200;
+async function tooManyOrders(email: string) {
+  const [r] = (await db.execute(sql`select
+      count(*) filter (where lower(email) = ${email})::int as mine, count(*)::int as total
+    from orders where created_at > now() - interval '1 hour'`)).rows as { mine: number; total: number }[];
+  return r.mine >= ORDERS_PER_EMAIL_HOUR || r.total >= ORDERS_PER_HOUR_TOTAL;
+}
+
 /** Creates an order with prices read from the database (never from the browser). Payment is not connected yet. */
 export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> {
   const locale: ShopLocale = isShopLocale(input.locale) ? input.locale : "pl";
@@ -81,6 +91,7 @@ export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> 
     const id = Number(l?.id), q = Number(l?.qty);
     if (Number.isInteger(id) && Number.isInteger(q) && q > 0) qty.set(id, Math.min(999, (qty.get(id) ?? 0) + q));
   }
+  if (!fields.length && (await tooManyOrders(v("email").toLowerCase()))) return { ok: false, fields: [], message: "too_many" };
   const products = await getCartProducts(locale, [...qty.keys()]);
   if (!products.length) return { ok: false, fields, message: "empty_cart" };
   if (fields.length || !isDeliveryMethod(method) || !isPaymentMethod(payment)) return { ok: false, fields };

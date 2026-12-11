@@ -99,6 +99,7 @@ const ru = {
     paymentMethods: { bank_transfer: "Банковский перевод", pay_on_pickup: "Оплата при самовывозе" },
     paymentHints: { bank_transfer: "Реквизиты покажем после оформления и пришлём письмом. Отправим заказ после поступления оплаты.", pay_on_pickup: "Наличными или картой при получении." },
     required: "Заполните обязательные поля",
+    tooMany: "Слишком много заказов за короткое время. Попробуйте позже или напишите нам.",
   },
   order: {
     thanks: "Спасибо! Заказ принят",
@@ -293,6 +294,7 @@ const pl: Dict = {
     paymentMethods: { bank_transfer: "Przelew tradycyjny", pay_on_pickup: "Płatność przy odbiorze osobistym" },
     paymentHints: { bank_transfer: "Dane do przelewu pokażemy po złożeniu zamówienia i wyślemy e-mailem. Wysyłamy po zaksięgowaniu wpłaty.", pay_on_pickup: "Gotówką lub kartą przy odbiorze." },
     required: "Uzupełnij wymagane pola",
+    tooMany: "Zbyt wiele zamówień w krótkim czasie. Spróbuj później lub napisz do nas.",
   },
   order: {
     thanks: "Dziękujemy! Zamówienie przyjęte",

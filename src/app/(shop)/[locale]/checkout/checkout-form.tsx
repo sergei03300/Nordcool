@@ -66,7 +66,7 @@ export function CheckoutForm({ locale, t, profile, pricing }: { locale: ShopLoca
             router.push(`/${locale}/order/${res.number}`);
           } else {
             setBad(res.fields);
-            setError(t.checkout.required);
+            setError(res.message === "too_many" ? t.checkout.tooMany : t.checkout.required);
           }
         });
       }}
