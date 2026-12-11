@@ -24,6 +24,8 @@ const LOCK_MINUTES = 15;
 const str = (fd: FormData, k: string, max = 200) => String(fd.get(k) ?? "").trim().slice(0, max);
 const loc = (fd: FormData): ShopLocale => { const l = str(fd, "locale"); return isShopLocale(l) ? l : "pl"; };
 
+const REGISTRATIONS_PER_HOUR = 60;
+
 export async function register(_prev: AccountState, fd: FormData): Promise<AccountState> {
   const locale = loc(fd);
   const email = str(fd, "email", 254).toLowerCase();
@@ -35,6 +37,9 @@ export async function register(_prev: AccountState, fd: FormData): Promise<Accou
   if (problem) return { ok: false, error: problem, field: "password" };
   if (password !== String(fd.get("password2") ?? "")) return { ok: false, error: "mismatch", field: "password2" };
   if (fd.get("acceptPrivacy") !== "yes") return { ok: false, error: "privacy", field: "acceptPrivacy" };
+  // Brake against scripted sign-ups (each sends a welcome e-mail to the given address).
+  const [{ n: recent }] = await db.select({ n: sql<number>`count(*)::int` }).from(s.customers).where(gt(s.customers.createdAt, new Date(Date.now() - 3600_000)));
+  if (recent >= REGISTRATIONS_PER_HOUR) return { ok: false, error: "busy" };
 
   const passwordHash = await hashPassword(password);
   const [created] = await db.insert(s.customers).values({ email, fullName, passwordHash, locale })

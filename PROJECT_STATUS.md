@@ -237,3 +237,6 @@ Roles: the owner handles money, legal and brand approval and pays for services w
 ### Security
 - Admin sign-in replaced HTTP Basic auth: form /admin-login, signed session cookie (12 h, httpOnly, SameSite=Strict, Secure on https), optional two-factor codes from an authenticator app (`npm run admin:2fa` -> ADMIN_TOTP_SECRET), 5 failed attempts per address = 15 min block, plus a global brake. Changing the password or the 2FA secret signs everyone out. The overview warns while 2FA is off.
 - Needed from the owner: turn on 2FA on the production server (run the command, scan the code).
+- Registration brake: at most 60 new accounts per hour (each sends a welcome e-mail).
+- Dependencies: nodemailer 8 -> 10.6 (fixes a high-severity advisory); `npm audit --omit=dev` is clean. Checked e-mail delivery against a local SMTP server.
+- GitHub: CI workflow (lint, types, unit tests, migrations, import, build, all browser tests on PostgreSQL 16), CodeQL code scanning (weekly + every PR), Dependabot (npm weekly, actions and Docker monthly).

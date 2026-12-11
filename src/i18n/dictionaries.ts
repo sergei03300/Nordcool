@@ -164,6 +164,7 @@ const ru = {
     signedInAs: "Вы вошли как",
     errors: {
       email: "Введите корректный email",
+      busy: "Сейчас слишком много регистраций. Попробуйте через час или оформите заказ как гость.",
       fullName: "Введите имя",
       too_short: "Пароль не короче 8 символов",
       too_long: "Пароль слишком длинный",
@@ -363,6 +364,7 @@ const pl: Dict = {
     signedInAs: "Zalogowano jako",
     errors: {
       email: "Podaj poprawny adres email",
+      busy: "Zbyt wiele rejestracji w tej chwili. Spróbuj za godzinę lub zamów jako gość.",
       fullName: "Podaj imię i nazwisko",
       too_short: "Hasło musi mieć co najmniej 8 znaków",
       too_long: "Hasło jest za długie",
