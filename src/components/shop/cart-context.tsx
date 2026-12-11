@@ -13,7 +13,7 @@ interface CartApi {
   clear: () => void;
 }
 
-const KEY = "nordcool-cart-v1";
+const KEY = "briholm-cart-v1";
 const CartContext = createContext<CartApi | null>(null);
 
 function read(): CartLine[] {

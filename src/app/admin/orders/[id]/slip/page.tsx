@@ -1,3 +1,4 @@
+import { SITE_NAME } from "@/lib/site";
 import { eq } from "drizzle-orm";
 import Link from "next/link";
 import { notFound } from "next/navigation";
@@ -32,7 +33,7 @@ async function Slip({ params }: PageProps<"/admin/orders/[id]/slip">) {
           <h1 className="text-xl font-bold">Lista kompletacyjna</h1>
           <p className="font-mono text-lg">{o.number}</p>
         </div>
-        <p className="text-right">{o.createdAt.toLocaleDateString("pl-PL", { timeZone: "Europe/Warsaw" })}<br />Nordcool</p>
+        <p className="text-right">{o.createdAt.toLocaleDateString("pl-PL", { timeZone: "Europe/Warsaw" })}<br />{SITE_NAME}</p>
       </header>
       <section className="grid grid-cols-2 gap-4">
         <div>

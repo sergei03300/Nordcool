@@ -1,6 +1,6 @@
-# Business rules (Nordcool)
+# Business rules (Briholm)
 
-Working name: Nordcool. Brand and domain not yet confirmed (see trademark notes in PROJECT_STATUS.md).
+Brand: Briholm (umbrella brand, chosen by the owner 2026-12-11). Domains: briholm.pl (main), briholm.com (redirect).
 
 ## Scope
 - Aftermarket (analog) refrigeration parts for trailer and truck reefer units: Thermo King and Carrier Transicold.

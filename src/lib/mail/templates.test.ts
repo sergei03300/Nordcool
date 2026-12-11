@@ -59,7 +59,7 @@ assert.ok(!orderStatusMail({ number: order.number, locale: "pl", fullName: "Jan"
 const st = orderStatusMail({ number: order.number, locale: "pl", fullName: "Jan", status: "shipped", orderUrl: order.orderUrl });
 assert.equal(st.subject, "Zamówienie NC-261211-ABC123: wysłane");
 
-assert.equal(welcomeMail({ locale: "ru", fullName: "Иван", accountUrl: "https://x/ru/account" }).subject, "Аккаунт в NORDCOOL создан");
+assert.equal(welcomeMail({ locale: "ru", fullName: "Иван", accountUrl: "https://x/ru/account" }).subject, "Аккаунт в BRIHOLM создан");
 const reset = passwordResetMail({ locale: "pl", fullName: "Jan", resetUrl: "https://x/pl/account/reset?token=abc" });
 assert.ok(reset.text.includes("https://x/pl/account/reset?token=abc"));
 assert.ok(reset.html.includes("token=abc"));

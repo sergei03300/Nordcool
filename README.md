@@ -1,4 +1,4 @@
-# Nordcool (parts-shop)
+# Briholm (parts-shop)
 
 Online store for aftermarket refrigeration parts (Thermo King, Carrier Transicold). Next.js 16, PostgreSQL 16, Drizzle ORM.
 

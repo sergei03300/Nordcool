@@ -88,7 +88,7 @@ export async function importCatalog(rows: Row[], opts: ImportOptions = {}): Prom
     for (const name of new Set(rows.map((r) => r.brand).filter(filled))) {
       await tx.insert(s.brands).values({ slug: slugify(name), name }).onConflictDoNothing();
     }
-    if (!rows.every((r) => filled(r.brand))) await tx.insert(s.brands).values({ slug: "nordcool", name: "NORDCOOL" }).onConflictDoNothing();
+    if (!rows.every((r) => filled(r.brand))) await tx.insert(s.brands).values({ slug: "briholm", name: "BRIHOLM" }).onConflictDoNothing();
     const brandIds = new Map((await tx.select({ id: s.brands.id, name: s.brands.name }).from(s.brands)).map((b) => [b.name, b.id]));
 
     for (const key of new Set(rows.flatMap((r) => splitList(r.equipment_models)))) {
@@ -110,7 +110,7 @@ export async function importCatalog(rows: Row[], opts: ImportOptions = {}): Prom
       const images = splitList(r.image_urls);
       const values = {
         status: (filled(r.status) ? r.status : cur?.status ?? "draft") as "draft" | "active" | "archived",
-        brandId: filled(r.brand) ? brandIds.get(r.brand)! : cur?.brandId ?? brandIds.get("NORDCOOL")!,
+        brandId: filled(r.brand) ? brandIds.get(r.brand)! : cur?.brandId ?? brandIds.get("BRIHOLM")!,
         categoryId: catIds.get(r.category_slug) ?? cur?.categoryId ?? null,
         assemblyId: filled(r.assembly_slug) ? asmIds.get(r.assembly_slug) ?? null : cur?.assemblyId ?? null,
         priceGrossPln: q.ourGrossPln,

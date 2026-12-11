@@ -7,7 +7,7 @@ import { loadCart, loadSuggestions } from "@/lib/shop/actions";
 import type { ProductCard } from "@/lib/shop/catalog";
 import { ProductGrid } from "./product-card";
 
-const RECENT_KEY = "nordcool-recent-v1";
+const RECENT_KEY = "briholm-recent-v1";
 const RECENT_MAX = 12;
 
 function readRecent(): number[] {

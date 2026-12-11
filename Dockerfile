@@ -1,5 +1,5 @@
-# Nordcool shop: one image with the app and the catalog tools (import, migrations).
-# Build: docker build -t nordcool .   Run: see docker-compose.yml and docs/DEPLOY.md
+# Briholm shop: one image with the app and the catalog tools (import, migrations).
+# Build: docker build -t briholm .   Run: see docker-compose.yml and docs/DEPLOY.md
 FROM node:22-alpine
 WORKDIR /app
 

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 
-const KEY = "nordcool-cookie-notice-v1";
+const KEY = "briholm-cookie-notice-v1";
 
 // Only necessary storage is used now (cart), so this is a notice, not a consent form.
 // When analytics or marketing tools are added, replace it with opt-in consent per category.

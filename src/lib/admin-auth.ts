@@ -64,8 +64,8 @@ export function verifyTotp(secret: string, code: string, timeMs: number): boolea
   return [-1, 0, 1].some((d) => safeEqual(totp(secret, timeMs + d * 30_000), c));
 }
 
-export function totpUri(secret: string, label = "Nordcool admin"): string {
-  return `otpauth://totp/${encodeURIComponent(label)}?secret=${secret}&issuer=Nordcool&algorithm=SHA1&digits=6&period=30`;
+export function totpUri(secret: string, label = "Briholm admin"): string {
+  return `otpauth://totp/${encodeURIComponent(label)}?secret=${secret}&issuer=Briholm&algorithm=SHA1&digits=6&period=30`;
 }
 
 // ---------- Credentials ----------

@@ -1,8 +1,9 @@
+import { SITE_NAME } from "@/lib/site";
 import Link from "next/link";
 import { adminLogout } from "../admin-login/actions";
 import "../globals.css";
 
-export const metadata = { title: "Nordcool — админка", robots: { index: false, follow: false } };
+export const metadata = { title: `${SITE_NAME} — админка`, robots: { index: false, follow: false } };
 
 // Admin pages read the database on every request; skip instant-navigation validation here.
 export const instant = false;
@@ -14,7 +15,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
     <div className="min-h-full bg-zinc-50 text-zinc-900 print:bg-white">
       <header className="border-b border-zinc-200 bg-white print:hidden">
         <div className="mx-auto flex max-w-7xl flex-wrap items-center gap-x-6 gap-y-2 px-4 py-3">
-          <Link href="/admin" className="font-semibold">Nordcool · админка</Link>
+          <Link href="/admin" className="font-semibold">{SITE_NAME} · админка</Link>
           <nav aria-label="Разделы админки" className="flex flex-wrap gap-x-4 gap-y-1 text-sm text-zinc-600">
             <Link href="/admin/overview" className="hover:text-zinc-900">Сводка</Link>
             <Link href="/admin" className="hover:text-zinc-900">Товары</Link>

@@ -1,6 +1,7 @@
+import { SITE_NAME } from "@/lib/site";
 import "../globals.css";
 
-export const metadata = { title: "Nordcool — вход в админку", robots: { index: false, follow: false } };
+export const metadata = { title: `${SITE_NAME} — вход в админку`, robots: { index: false, follow: false } };
 
 export default function AdminLoginLayout({ children }: LayoutProps<"/admin-login">) {
   return (

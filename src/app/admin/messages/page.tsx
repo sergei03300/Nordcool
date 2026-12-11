@@ -1,3 +1,4 @@
+import { SITE_NAME } from "@/lib/site";
 import { desc, isNull, sql } from "drizzle-orm";
 import Link from "next/link";
 import { Suspense } from "react";
@@ -28,7 +29,7 @@ async function Messages({ searchParams }: PageProps<"/admin/messages">) {
           <li key={m.id} id={`m${m.id}`} className={`rounded border bg-white p-4 text-sm ${m.handledAt ? "border-zinc-200 opacity-70" : "border-amber-300"}`}>
             <div className="flex flex-wrap items-baseline justify-between gap-2">
               <div>
-                <b>{m.name}</b> · <a href={`mailto:${m.email}?subject=${encodeURIComponent("NORDCOOL")}`} className="text-blue-700 underline">{m.email}</a>
+                <b>{m.name}</b> · <a href={`mailto:${m.email}?subject=${encodeURIComponent(SITE_NAME.toUpperCase())}`} className="text-blue-700 underline">{m.email}</a>
                 {m.phone && <> · {m.phone}</>}
                 {m.orderNumber && <> · заказ <span className="font-mono">{m.orderNumber}</span></>}
                 <span className="text-zinc-500"> · {m.locale}</span>

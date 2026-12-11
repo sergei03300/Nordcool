@@ -1,11 +1,11 @@
 // Site-wide settings from the environment.
-// NEXT_PUBLIC_SITE_URL: public address, e.g. https://nordcool.pl (domain not chosen yet).
+// NEXT_PUBLIC_SITE_URL: public address, e.g. https://briholm.pl.
 // SITE_INDEXABLE=true lets search engines index the shop. Keep it off while the catalog is a demo.
 import { SHOP_LOCALES, type ShopLocale } from "@/i18n/config";
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
-/** Shop brand shown on the site, in e-mails, structured data and llms.txt. Brand not final yet: change NEXT_PUBLIC_SITE_NAME (rebuild needed). */
-export const SITE_NAME = process.env.NEXT_PUBLIC_SITE_NAME || "Nordcool";
+/** Shop brand shown on the site, in e-mails, structured data and llms.txt. Change NEXT_PUBLIC_SITE_NAME to rebrand (rebuild needed). */
+export const SITE_NAME = process.env.NEXT_PUBLIC_SITE_NAME || "Briholm";
 export const SITE_INDEXABLE = process.env.SITE_INDEXABLE === "true";
 
 /** canonical + hreflang alternates for a page whose path depends on the locale. */

@@ -6,7 +6,7 @@ import type { Mail } from "./templates";
 
 // Outbox: every e-mail is stored first, then sent. Without SMTP_URL e-mails stay "pending" and are
 // visible in /admin/mail; they go out once a mail service is configured.
-// SMTP_URL example: smtps://user:password@smtp.example.com:465   MAIL_FROM: "NORDCOOL <sklep@example.pl>"
+// SMTP_URL example: smtps://user:password@smtp.example.com:465   MAIL_FROM: "BRIHOLM <sklep@briholm.pl>"
 
 export const MAX_ATTEMPTS = 5;
 

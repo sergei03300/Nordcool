@@ -17,7 +17,7 @@ Hosting is not chosen yet; this page lists what any option needs and the ready D
 ## Option A: one server with Docker (VPS in the EU, e.g. Warsaw/Frankfurt)
 
 ```
-git clone <repo> nordcool && cd nordcool
+git clone <repo> briholm && cd briholm
 cp .env.example .env        # fill ADMIN_PASSWORD, POSTGRES_PASSWORD, NEXT_PUBLIC_SITE_URL, COMPANY_*, SMTP_*
 docker compose up -d --build
 docker compose exec app npm run catalog:import   # first catalog load (data/catalog.csv)
@@ -38,7 +38,7 @@ Checked 2026-12-11 (again after the day's changes): the image builds with the se
 Daily database dump and photo archive, kept for 14 days. Add to the server's crontab (`crontab -e`), in the folder with docker-compose.yml:
 
 ```
-30 3 * * * cd /srv/nordcool && mkdir -p backups && docker compose exec -T db pg_dump -U parts parts_shop | gzip > backups/db-$(date +\%F).sql.gz && docker compose run --rm -T --entrypoint tar app czf - -C /app uploads > backups/uploads-$(date +\%F).tgz && find backups -mtime +14 -delete
+30 3 * * * cd /srv/briholm && mkdir -p backups && docker compose exec -T db pg_dump -U parts parts_shop | gzip > backups/db-$(date +\%F).sql.gz && docker compose run --rm -T --entrypoint tar app czf - -C /app uploads > backups/uploads-$(date +\%F).tgz && find backups -mtime +14 -delete
 ```
 
 Copy the `backups` folder off the server too (e.g. the hosting provider's backup space or object storage). Restore: `gunzip -c backups/db-DATE.sql.gz | docker compose exec -T db psql -U parts parts_shop`.

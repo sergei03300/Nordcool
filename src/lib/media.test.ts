@@ -30,7 +30,7 @@ assert.ok(!isValidImageUrl("/media/../secret.webp"));
 assert.ok(!isValidImageUrl("img.jpg"));
 assert.ok(!isValidImageUrl("javascript:alert(1)"));
 
-assert.equal(absoluteImageUrl("/media/products/a.webp", "https://nordcool.pl"), "https://nordcool.pl/media/products/a.webp");
-assert.equal(absoluteImageUrl("https://cdn.example.com/a.jpg", "https://nordcool.pl"), "https://cdn.example.com/a.jpg");
+assert.equal(absoluteImageUrl("/media/products/a.webp", "https://briholm.pl"), "https://briholm.pl/media/products/a.webp");
+assert.equal(absoluteImageUrl("https://cdn.example.com/a.jpg", "https://briholm.pl"), "https://cdn.example.com/a.jpg");
 
 console.log("media tests passed");

@@ -1,7 +1,7 @@
-# Project status (working name: parts-shop)
+# Project status: Briholm (repo: parts-shop)
 
 Custom e-commerce site for refrigeration trailer/truck parts (Thermo King, Carrier Transicold aftermarket).
-Brand name and domain: not chosen yet.
+Brand: **Briholm** (umbrella brand, chosen by the owner 2026-12-11). Domains: briholm.pl (main shop), briholm.com (redirect to .pl).
 
 ## Current focus (owner, 2026-12-10)
 - The catalog and prices are virtual (placeholder). Real supplier price lists come later; trade and pricing rules will be set when goods arrive.
@@ -47,12 +47,15 @@ Brand name and domain: not chosen yet.
 - Company bank account for transfers (COMPANY_BANK_ACCOUNT, COMPANY_BANK_NAME) and the payment term (7 days now).
 - Delivery prices, pickup hours, shipping time: the owner can now set them in /admin/settings (placeholders 15.99 / 19.99 / 0 PLN until then).
 - Invoicing service with KSeF support (accountant's choice), to be connected to orders.
-- Brand/domain decision (NEXT_PUBLIC_SITE_URL), hosting.
+- Domains and hosting (brand Briholm chosen 2026-12-11). Checked 2026-12-11: briholm.pl and briholm.com are free (NASK and Verisign registries), 0 EUIPO marks for "briholm".
+  - briholm.pl at OVHcloud, 2 years: 54.99 PLN net / 67.64 PLN gross (renewal 58.99 net/year; DNSSEC and one Zimbra mailbox included). Cart prepared; the owner creates the OVHcloud account and pays.
+  - briholm.com at Cloudflare Registrar: 11.17 USD/year, renewal at the same price. The owner creates a Cloudflare account (free plan, also used for DNS/CDN/protection) and pays.
+  - Server at launch: OVHcloud VPS-1 (2 vCores, 4 GB, 40 GB NVMe), 20.07 PLN gross/month; upgrade to VPS-2 (37.85 PLN) in one click without migration.
+  - After purchase: set NEXT_PUBLIC_SITE_URL=https://briholm.pl and rebuild; briholm.com 301 -> briholm.pl.
 - E-mail sending service (SMTP or an API like Resend/Postmark) and a sender address on the shop domain: needed for order confirmation e-mails, password reset by e-mail and e-mail verification. Everything is built and tested with a local test SMTP server; only SMTP_URL and MAIL_FROM are missing (see .env.example). Until then e-mails wait in /admin/mail and admins can reset passwords by hand (/admin/customers).
 - Product photos (upload works in the admin; real photos needed). Hosting choice also decides photo storage: local disk now, S3-compatible bucket later.
 
 ## Open questions for the owner
-- Brand/product name and domain.
 - Full catalog file (even partial), and the competitor name and where its prices come from.
 - Company details for invoices and legal pages.
 - Hosting and payment accounts (to be created by the owner; no secrets in chat).
@@ -247,7 +250,7 @@ Roles: the owner handles money, legal and brand approval and pays for services w
 - Share image (Open Graph, 1200x630) generated for each language.
 - Metadata for crawlers: Googlebot, Bingbot and AI bots (GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot and others) get title/description in `<head>` before the page streams (`htmlLimitedBots` in next.config.ts); browsers keep streaming.
 - Speed (Lighthouse mobile, local server): home performance 94, product 90; layout shift on product pages fixed (0.25 -> 0); accessibility and best practices 100. The local "SEO" score is low only because indexing is off without SITE_INDEXABLE.
-- Brand name in one place: NEXT_PUBLIC_SITE_NAME (header, titles, e-mails, structured data, terms, share image). Default "Nordcool"; when the brand is chosen, set it in .env and rebuild.
+- Brand name in one place: NEXT_PUBLIC_SITE_NAME (header, titles, e-mails, structured data, terms, share image). Default "Briholm" (since 2026-12-11; was "Nordcool"). To rename again, set it in .env and rebuild.
 
 ### AI search (GEO)
 - `/llms.txt`: Markdown map of the shop for AI assistants (key facts: search by OEM, delivery and prices from the admin settings, payment, returns; categories, info pages, full FAQ, articles and models in pl and ru). Built from the database on each request; builder in `src/lib/seo/llms.ts` (unit tests).
@@ -262,3 +265,11 @@ Roles: the owner handles money, legal and brand approval and pays for services w
 - Search Console and Bing Webmaster Tools: set GOOGLE_SITE_VERIFICATION / BING_SITE_VERIFICATION (HTML-tag codes) and rebuild; then submit `/sitemap.xml` in both.
 - Plausible analytics (no cookies, so no consent banner): set NEXT_PUBLIC_PLAUSIBLE_SRC and rebuild; the security policy allows that host automatically. Goals sent: "Add to cart", "Order" (with delivery and payment method), "Contact".
 - Needed from the owner (accounts/payments): Google Search Console and Bing Webmaster Tools (free, need the domain); Plausible (paid, from about 9 EUR/month, or self-hosted on the same server for free).
+
+## Brand Briholm (2026-12-11)
+- Default brand is now Briholm (`SITE_NAME` in src/lib/site.ts, `.env.example`): header logo text, titles, e-mails, schema.org Organization/publisher, llms.txt, share image, legal pages all follow it.
+- Admin titles, sign-in page, packing slip and the reply subject in /admin/messages now use SITE_NAME instead of a fixed name; authenticator label "Briholm admin".
+- Placeholder catalog brand NORDCOOL -> BRIHOLM (data/catalog.csv, template, import default). Internal SKU prefix NC- kept (not shown as a brand).
+- Browser storage keys renamed (cart, recently viewed, cookie notice): old demo carts are dropped, no live customers yet.
+- Export file names: briholm-catalog-*.csv, briholm-orders-*.csv.
+- Why the change: NORDCOOL is a registered Polish trademark (UPRP, classes 11 and 37), see the brand research doc.

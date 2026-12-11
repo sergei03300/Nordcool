@@ -40,7 +40,7 @@ export async function GET() {
   return new Response("﻿" + csv, {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="nordcool-catalog-${date}.csv"`,
+      "Content-Disposition": `attachment; filename="briholm-catalog-${date}.csv"`,
       "Cache-Control": "no-store",
     },
   });

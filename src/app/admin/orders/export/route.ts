@@ -22,7 +22,7 @@ export async function GET(req: NextRequest) {
   return new Response("﻿" + lines.join("\n") + "\n", {
     headers: {
       "Content-Type": "text/csv; charset=utf-8",
-      "Content-Disposition": `attachment; filename="nordcool-orders-${date}.csv"`,
+      "Content-Disposition": `attachment; filename="briholm-orders-${date}.csv"`,
       "Cache-Control": "no-store",
     },
   });
