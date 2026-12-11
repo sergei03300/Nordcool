@@ -39,6 +39,7 @@ Brand: **Briholm** (umbrella brand, chosen by the owner 2026-12-11). Domains: br
 - Admin: set ADMIN_PASSWORD (and optionally ADMIN_USER, default "admin", and ADMIN_TOTP_SECRET from `npm run admin:2fa`) in .env, then open /admin. Without ADMIN_PASSWORD the admin answers 503.
 
 ## Needed from the owner (development continues without it; placeholders stay)
+- OWNER RULE (2026-12-11): the site must not be reachable on the internet until the owner allows it. No deploy, no DNS record to a running site, SITE_INDEXABLE stays off.
 - Company details after registration: name, full address, NIP, REGON, register entry, phone, return address (COMPANY_* in .env; highlighted on legal pages).
   Temporary (owner, 2026-12-10): COMPANY_EMAIL = owner's e-mail, COMPANY_ADDRESS = "Warszawa". Set them in .env / hosting env only; the repo is public, so the e-mail is not committed.
 - Lawyer's review of the legal page drafts; decisions marked [DO UZUPEŁNIENIA]: payment term, order processing time, EU delivery, B2B warranty exclusion.
