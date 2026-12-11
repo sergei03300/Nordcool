@@ -157,6 +157,7 @@ Brand name and domain: not chosen yet.
 - Needed from the owner: an e-mail service and sender address (see "Needed from the owner").
 
 ## Quality work (2026-12-11)
+- Security headers include a Content Security Policy (own scripts and connections only; checked: no console errors on shop and admin pages).
 - Accessibility: axe-core shows 0 violations on 13 shop pages at 1280px and 390px (contrast, landmarks, skip link, labelled cookie dialog, decorative card images). Header fits a 390px phone (account and cart become icons).
 - Search speed: expression indexes for the normalised OEM/SKU search (exact match uses the index).
 - Browser tests in the repo: `npm run e2e` (Playwright, 30 scenarios: shop, checkout, filters, models, blog, accounts, password reset answer, admin sections, product edit + photo upload, CSV export, overview, sitemap/robots/canonical). See README. Unit tests: `npm test`.
