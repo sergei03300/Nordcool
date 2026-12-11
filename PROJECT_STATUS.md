@@ -158,7 +158,7 @@ Brand name and domain: not chosen yet.
 ## Quality work (2026-12-11)
 - Accessibility: axe-core shows 0 violations on 13 shop pages at 1280px and 390px (contrast, landmarks, skip link, labelled cookie dialog, decorative card images). Header fits a 390px phone (account and cart become icons).
 - Search speed: expression indexes for the normalised OEM/SKU search (exact match uses the index).
-- Browser tests in the repo: `npm run e2e` (Playwright, 25 scenarios: shop, checkout, filters, models, blog, accounts, password reset answer, admin sections, product edit + photo upload, CSV export, overview, sitemap/robots/canonical). See README. Unit tests: `npm test`.
+- Browser tests in the repo: `npm run e2e` (Playwright, 28 scenarios: shop, checkout, filters, models, blog, accounts, password reset answer, admin sections, product edit + photo upload, CSV export, overview, sitemap/robots/canonical). See README. Unit tests: `npm test`.
 - Admin overview (/admin/overview, first item in the menu): orders today/7/30 days, what needs attention (unpaid, to ship, pending/failed e-mails), customers, catalog status, card completeness (no photo, no PL card, no description, no characteristics, no models, no assembly, no cost, no weight, out of stock) with links to the filtered product list. The product list has the same "Заполненность" filter.
 
 ## Deployment package (2026-12-11)
@@ -207,3 +207,6 @@ Brand name and domain: not chosen yet.
 - Contact page with seller contacts and a form (honeypot against bots, max 3 messages per e-mail per hour, consent). Messages are stored and e-mailed to the shop with Reply-To = customer. Admin: "Сообщения" (/admin/messages), new ones counted in the overview. Privacy policy covers the contact form.
 - FIXED for deployment: canonical links, legal pages and contacts are pre-rendered at build time, so NEXT_PUBLIC_SITE_URL, SITE_INDEXABLE and COMPANY_* must be present when building. docker-compose now passes them from .env to the build; after changing them run `docker compose up -d --build` (docs/DEPLOY.md).
 - Needed from the owner: pickup address and hours, shipping time, whether to ship to other EU countries, how long to keep contact messages (2 years now).
+- Error pages: shop (pl/ru, "try again" and a code for the server logs), admin (shows the message), and a last-resort page if a layout fails.
+- Checked: a crawl of 700 shop pages from /pl and /ru found no broken internal links. Docker image built with test company details: legal and contact pages and canonical links show them.
+- e2e: 28 scenarios.
