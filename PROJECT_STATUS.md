@@ -227,3 +227,4 @@ Brand name and domain: not chosen yet.
 
 ## Parcel tracking (2026-12-11)
 - Admin order page: "Номер посылки (InPost)" next to the status. With status "Отправлен" the customer's e-mail and order page show the number with a link to InPost tracking (migration 0012). Changes are logged in the order history.
+- Order page: "Zamów ponownie / Заказать снова" puts the order's products back into the cart (current prices).

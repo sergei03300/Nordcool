@@ -9,6 +9,7 @@ import { shopLocale } from "@/lib/shop/locale";
 import { orderPayment } from "@/lib/shop/payment-info";
 import { getShopSettings } from "@/lib/shop/settings";
 import { trackingUrl } from "@/lib/mail/templates";
+import { ReorderButton } from "@/components/shop/reorder-button";
 
 export const metadata: Metadata = { robots: { index: false } };
 
@@ -44,6 +45,11 @@ async function Order({ params }: PageProps<"/[locale]/order/[number]">) {
           <tr className="font-semibold"><td className="py-2">{t.checkout.total}</td><td className="py-2 text-right">{formatPln(locale, order.totalPln)}</td></tr>
         </tbody>
       </table>
+      <ReorderButton
+        lines={items.filter((i) => i.productId).map((i) => ({ id: i.productId!, qty: i.quantity }))}
+        label={t.order.reorder}
+        cartHref={`/${locale}/cart`}
+      />
     </div>
   );
 }

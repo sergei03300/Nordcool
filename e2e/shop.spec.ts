@@ -38,8 +38,14 @@ test("guest checkout: validation, then the order is saved and the cart is emptie
   await expect(page).toHaveURL(/\/pl\/order\/NC-\d{6}-[A-Z0-9]{6}$/);
   // bank transfer by default: account number, or a note that it comes by e-mail when not configured
   await expect(page.getByTestId("payment-info")).toContainText(/Numer rachunku|wyślemy wkrótce e-mailem/);
+  const orderUrl = page.url();
   await page.goto("/pl/cart");
   await expect(page.locator("header a[href='/pl/cart'] span.rounded-full")).toHaveCount(0);
+  // "order again" puts the products back into the cart
+  await page.goto(orderUrl);
+  await page.locator(visible("[data-testid=reorder]")).click();
+  await expect(page).toHaveURL(/\/pl\/cart$/);
+  await expect(page.locator("header a[href='/pl/cart'] span.rounded-full")).toHaveText("1");
 });
 
 // The page streams, so the status can already be 200 when the product turns out missing;
