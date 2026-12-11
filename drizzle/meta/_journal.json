@@ -71,6 +71,13 @@
       "when": 1796979247314,
       "tag": "0009_order_stock",
       "breakpoints": true
+    },
+    {
+      "idx": 10,
+      "version": "7",
+      "when": 1796979433103,
+      "tag": "0010_contact_messages",
+      "breakpoints": true
     }
   ]
 }

@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { OEM, visible } from "./helpers";
+import { adminPage, OEM, uniqueEmail, visible } from "./helpers";
 
 test("root redirects to a shop language", async ({ page }) => {
   await page.goto("/");
@@ -78,4 +78,35 @@ test("payment: bank transfer by default, pay at pickup only with pickup", async 
   await page.click("button:has-text('Zamówienie z obowiązkiem zapłaty')");
   await expect(page).toHaveURL(/\/pl\/order\/NC-/);
   await expect(page.getByTestId("payment-info")).toContainText("Płatność przy odbiorze");
+});
+
+test("info pages are linked from the footer and show delivery prices", async ({ page }) => {
+  await page.goto("/pl");
+  await page.locator("footer a:has-text('Dostawa i płatność')").click();
+  await expect(page.locator(visible("h1"))).toHaveText("Dostawa i płatność");
+  await expect(page.locator(visible("main"))).toContainText("15,99");
+  await page.goto("/ru/info/faq");
+  await expect(page.locator(visible("h1"))).toHaveText("Частые вопросы");
+  const res = await page.request.get("/pl/info/nope");
+  expect(await res.text()).toContain("noindex");
+});
+
+test("contact form: validation, message saved, visible in the admin", async ({ page, browser }) => {
+  const email = uniqueEmail("contact");
+  await page.goto("/pl/contact");
+  await page.fill('input[name="name"]', "Jan Test");
+  await page.fill('input[name="email"]', email);
+  await page.fill('textarea[name="message"]', "Szukam paska do Thermo King SLX, numer seryjny 123456.");
+  await page.click("button:has-text('Wyślij')");
+  await expect(page.locator("form [role=alert]")).toContainText("Wymagana zgoda");
+  await expect(page.locator('input[name="name"]')).toHaveValue("Jan Test");
+  await page.check('input[name="privacy"]');
+  await page.click("button:has-text('Wyślij')");
+  await expect(page.getByTestId("contact-sent")).toBeVisible();
+  const admin = await adminPage(browser);
+  await admin.goto("/admin/messages");
+  const item = admin.locator("li", { hasText: email });
+  await expect(item).toContainText("Thermo King SLX");
+  await item.locator("button:has-text('Отметить как обработанное')").click();
+  await expect(admin.locator("li", { hasText: email })).toHaveCount(0);
 });

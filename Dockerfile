@@ -7,6 +7,9 @@ COPY package.json package-lock.json ./
 RUN npm ci --no-audit --no-fund
 
 COPY . .
+# Values that end up in pre-rendered pages (canonical links, legal pages, contacts, robots).
+# docker-compose passes them from .env; change them = rebuild the image (docker compose up -d --build).
+ARG NEXT_PUBLIC_SITE_URL SITE_INDEXABLE COMPANY_NAME COMPANY_ADDRESS COMPANY_NIP COMPANY_REGON COMPANY_REGISTER COMPANY_EMAIL COMPANY_PHONE COMPANY_RETURN_ADDRESS COMPANY_BANK_ACCOUNT COMPANY_BANK_NAME
 # The build does not touch the database; a placeholder URL only satisfies the config check.
 RUN DATABASE_URL=postgres://build:build@127.0.0.1:1/build NEXT_TELEMETRY_DISABLED=1 npm run build
 

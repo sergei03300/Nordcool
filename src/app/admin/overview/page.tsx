@@ -20,7 +20,7 @@ export default function OverviewPage() {
 const card = "rounded border border-zinc-200 bg-white p-4";
 
 async function Overview() {
-  const [ordersRow, byStatus, issues, mail, customers] = await Promise.all([
+  const [ordersRow, byStatus, issues, mail, customers, messages] = await Promise.all([
     db.execute(sql`select
       count(*) filter (where created_at >= date_trunc('day', now()))::int as "todayN",
       coalesce(sum(total_pln) filter (where created_at >= date_trunc('day', now())), 0)::text as "todaySum",
@@ -35,7 +35,9 @@ async function Overview() {
     countIssues(),
     db.execute(sql`select count(*) filter (where status = 'pending')::int as pending, count(*) filter (where status = 'failed')::int as failed from mail_outbox`),
     db.execute(sql`select count(*)::int as n, count(*) filter (where created_at >= now() - interval '7 days')::int as week from customers`),
+    db.execute(sql`select count(*)::int as n from contact_messages where handled_at is null`),
   ]);
+  const newMessages = (messages.rows[0] as { n: number }).n;
   const o = ordersRow.rows[0] as Record<string, string | number>;
   const m = mail.rows[0] as { pending: number; failed: number };
   const c = customers.rows[0] as { n: number; week: number };
@@ -60,6 +62,7 @@ async function Overview() {
           <ul className="space-y-1 text-sm">
             <li><Link href="/admin/orders?status=pending" className="text-blue-700 underline">Ждут оплаты: {o.pending}</Link></li>
             <li><Link href="/admin/orders?status=paid" className="text-blue-700 underline">Оплачены, отправить: {o.toShip}</Link></li>
+            <li><Link href="/admin/messages" className={newMessages ? "text-amber-700 underline" : "text-blue-700 underline"}>Новые сообщения с сайта: {newMessages}</Link></li>
             <li>
               <Link href="/admin/mail?status=pending" className="text-blue-700 underline">Письма ждут отправки: {m.pending}</Link>
               {!mailConfigured() && m.pending > 0 && <span className="text-zinc-500"> (почта не подключена)</span>}

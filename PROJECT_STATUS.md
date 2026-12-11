@@ -201,3 +201,9 @@ Brand name and domain: not chosen yet.
 ## Stock (2026-12-11)
 - Placing an order takes the pieces from stock (never below zero; what is missing is sold "под заказ / na zamówienie"). Each order line remembers how many pieces it took (order_items.stock_taken, migration 0009).
 - Status "Отменён" or "Возврат" puts exactly those pieces back; moving the order back to an active status takes them again. The admin order page shows "Со склада" and "под заказ" per line.
+
+## Customer pages and contact form (2026-12-11)
+- Pages "Dostawa i płatność / Доставка и оплата" (prices come from the shop settings), "Najczęstsze pytania / Частые вопросы", "O nas / О нас" (src/content/info.ts), linked in the footer and listed in the sitemap. Open points are marked [DO UZUPEŁNIENIA]: pickup hours, shipping time, EU delivery.
+- Contact page with seller contacts and a form (honeypot against bots, max 3 messages per e-mail per hour, consent). Messages are stored and e-mailed to the shop with Reply-To = customer. Admin: "Сообщения" (/admin/messages), new ones counted in the overview. Privacy policy covers the contact form.
+- FIXED for deployment: canonical links, legal pages and contacts are pre-rendered at build time, so NEXT_PUBLIC_SITE_URL, SITE_INDEXABLE and COMPANY_* must be present when building. docker-compose now passes them from .env to the build; after changing them run `docker compose up -d --build` (docs/DEPLOY.md).
+- Needed from the owner: pickup address and hours, shipping time, whether to ship to other EU countries, how long to keep contact messages (2 years now).

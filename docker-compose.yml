@@ -19,7 +19,22 @@ services:
       retries: 10
 
   app:
-    build: .
+    build:
+      context: .
+      # Built into pre-rendered pages: after changing any of these in .env, run `docker compose up -d --build`.
+      args:
+        NEXT_PUBLIC_SITE_URL: ${NEXT_PUBLIC_SITE_URL:-}
+        SITE_INDEXABLE: ${SITE_INDEXABLE:-}
+        COMPANY_NAME: ${COMPANY_NAME:-}
+        COMPANY_ADDRESS: ${COMPANY_ADDRESS:-}
+        COMPANY_NIP: ${COMPANY_NIP:-}
+        COMPANY_REGON: ${COMPANY_REGON:-}
+        COMPANY_REGISTER: ${COMPANY_REGISTER:-}
+        COMPANY_EMAIL: ${COMPANY_EMAIL:-}
+        COMPANY_PHONE: ${COMPANY_PHONE:-}
+        COMPANY_RETURN_ADDRESS: ${COMPANY_RETURN_ADDRESS:-}
+        COMPANY_BANK_ACCOUNT: ${COMPANY_BANK_ACCOUNT:-}
+        COMPANY_BANK_NAME: ${COMPANY_BANK_NAME:-}
     restart: unless-stopped
     env_file: .env
     environment:

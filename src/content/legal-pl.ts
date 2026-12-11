@@ -62,6 +62,7 @@ export const legalPl: Record<string, LegalDoc> = {
         "Wystawienie faktur i obowiązki księgowe i podatkowe. Podstawa: art. 6 ust. 1 lit. c RODO.",
         "Obsługa reklamacji, zwrotów i ewentualnych roszczeń. Podstawa: prawnie uzasadniony interes administratora (art. 6 ust. 1 lit. f RODO).",
         "Prowadzenie Konta klienta (jeśli je założysz): e-mail, hasło w postaci zaszyfrowanego skrótu, imię i nazwisko, telefon, dane firmy, domyślny adres dostawy, historia zamówień. Podstawa: art. 6 ust. 1 lit. b RODO.",
+        "Odpowiedź na wiadomość z formularza kontaktowego: imię, e-mail, telefon i numer zamówienia (jeśli podane), treść wiadomości. Podstawa: zgoda (art. 6 ust. 1 lit. a RODO) oraz prawnie uzasadniony interes administratora (art. 6 ust. 1 lit. f RODO). Wiadomości przechowujemy do 2 lat od ostatniego kontaktu [DO POTWIERDZENIA].",
         "Podanie danych jest dobrowolne, ale niezbędne do złożenia zamówienia.",
       ]},
       { h: "Odbiorcy danych", p: [

@@ -23,10 +23,10 @@ export function staffAddress(env: Record<string, string | undefined> = process.e
 
 export async function enqueueMail(
   conn: Tx | typeof db,
-  m: { kind: string; to: string; mail: Mail; orderId?: number | null },
+  m: { kind: string; to: string; mail: Mail; orderId?: number | null; replyTo?: string | null },
 ): Promise<void> {
   await conn.insert(s.mailOutbox).values({
-    kind: m.kind, toAddress: m.to, subject: m.mail.subject.slice(0, 300), text: m.mail.text, html: m.mail.html, orderId: m.orderId ?? null,
+    kind: m.kind, toAddress: m.to, replyTo: m.replyTo ?? null, subject: m.mail.subject.slice(0, 300), text: m.mail.text, html: m.mail.html, orderId: m.orderId ?? null,
   });
 }
 
@@ -46,7 +46,7 @@ export async function deliverPending(limit = 20): Promise<{ sent: number; failed
       .returning({ id: s.mailOutbox.id });
     if (!claimed.length) continue;
     try {
-      await transport.sendMail({ from: process.env.MAIL_FROM, to: m.toAddress, subject: m.subject, text: m.text, html: m.html });
+      await transport.sendMail({ from: process.env.MAIL_FROM, to: m.toAddress, replyTo: m.replyTo ?? undefined, subject: m.subject, text: m.text, html: m.html });
       await db.update(s.mailOutbox).set({ status: "sent", sentAt: new Date(), lastError: null }).where(eq(s.mailOutbox.id, m.id));
       sent++;
     } catch (e) {

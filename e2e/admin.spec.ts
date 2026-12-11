@@ -11,7 +11,7 @@ test("admin sections open", async ({ browser }) => {
   const page = await adminPage(browser);
   for (const [path, heading] of [
     ["/admin/overview", "Сводка"], ["/admin", "Товары"], ["/admin/categories", "Категории"], ["/admin/assemblies", "Узлы"], ["/admin/attributes", "Характеристики"],
-    ["/admin/models", "Модели"], ["/admin/articles", "Статьи"], ["/admin/orders", "Заказы"], ["/admin/customers", "Покупатели"], ["/admin/mail", "Письма"],
+    ["/admin/models", "Модели"], ["/admin/articles", "Статьи"], ["/admin/orders", "Заказы"], ["/admin/customers", "Покупатели"], ["/admin/mail", "Письма"], ["/admin/messages", "Сообщения"],
   ] as const) {
     await page.goto(path);
     await expect(page.locator("h1").first()).toContainText(heading);

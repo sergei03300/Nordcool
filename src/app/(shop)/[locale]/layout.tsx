@@ -12,6 +12,7 @@ import { LangSwitch } from "@/components/shop/lang-switch";
 import { isShopLocale, SHOP_LOCALES } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { LEGAL_PAGES } from "@/lib/legal";
+import { INFO_PAGES } from "@/content/info";
 import { SITE_INDEXABLE, SITE_URL } from "@/lib/site";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin", "latin-ext", "cyrillic"] });
@@ -79,6 +80,10 @@ export default async function ShopLayout({ children }: LayoutProps<"/[locale]">)
           <footer className="border-t border-zinc-200 bg-zinc-50">
             <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-4 px-4 py-6 text-xs text-zinc-500">
               <span>© Nordcool · {t.brandTagline}</span>
+              <nav aria-label={t.footer.info} className="flex flex-wrap gap-4">
+                {INFO_PAGES.map((page) => <Link key={page} href={`/${locale}/info/${page}`} className="hover:text-zinc-900">{t.info[page]}</Link>)}
+                <Link href={`/${locale}/contact`} className="hover:text-zinc-900">{t.footer.contact}</Link>
+              </nav>
               <nav aria-label={t.nav.legal} className="flex flex-wrap gap-4">
                 {LEGAL_PAGES.map((page) => <Link key={page} href={`/${locale}/legal/${page}`} className="hover:text-zinc-900">{t.legal[page]}</Link>)}
               </nav>

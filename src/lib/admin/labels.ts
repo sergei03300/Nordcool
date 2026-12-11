@@ -9,6 +9,7 @@ export const MAIL_KIND_LABELS: Record<string, string> = {
   order_status: "Смена статуса",
   welcome: "Регистрация",
   password_reset: "Восстановление пароля",
+  contact: "Сообщение с сайта",
 };
 
 export const MAIL_STATUS_LABELS: Record<string, string> = { pending: "ждёт отправки", sent: "отправлено", failed: "ошибка" };

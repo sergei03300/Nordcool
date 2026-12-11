@@ -190,3 +190,13 @@ export function passwordResetMail(d: { locale: MailLocale; fullName: string; res
     html: layout(d.locale, `<p>${esc(t.hello(d.fullName))}</p><p>${esc(t.resetIntro)}</p>${button(d.resetUrl, t.resetButton)}<p style="color:#71717a">${esc(t.resetIgnore)}</p>`),
   };
 }
+
+/** Contact form message for the shop staff (Russian). Reply-To is the customer, so "Reply" answers them. */
+export function contactStaffMail(d: { name: string; email: string; phone: string | null; orderNumber: string | null; message: string; locale: MailLocale; adminUrl: string }): Mail {
+  const meta = [`От: ${d.name} <${d.email}>`, d.phone && `Телефон: ${d.phone}`, d.orderNumber && `Заказ: ${d.orderNumber}`, `Язык: ${d.locale}`].filter(Boolean) as string[];
+  return {
+    subject: `Сообщение с сайта от ${d.name}`.slice(0, 300),
+    text: [...meta, "", d.message, "", `В админке: ${d.adminUrl}`].join("\n"),
+    html: layout("ru", `<p>${meta.map(esc).join("<br>")}</p><p style="white-space:pre-wrap;background:#f4f4f5;padding:12px;border-radius:6px">${esc(d.message)}</p>${button(d.adminUrl, "Открыть в админке")}`),
+  };
+}

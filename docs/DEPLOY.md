@@ -28,6 +28,7 @@ docker compose exec app npm run catalog:import   # first catalog load (data/cata
 - Photos live in the `uploads` volume, the database in `pgdata`. Back up both, e.g. `docker compose exec db pg_dump -U parts parts_shop > backup.sql`.
 - Health check: `GET /api/health` returns `{"ok":true}` when the app and the database answer.
 - Update: `git pull && docker compose up -d --build`.
+- Important: `NEXT_PUBLIC_SITE_URL`, `SITE_INDEXABLE` and all `COMPANY_*` values are built into pre-rendered pages (legal pages, contacts, canonical links). docker-compose passes them to the build from `.env`; after changing any of them run `docker compose up -d --build`, a restart is not enough. Other settings (passwords, SMTP, ORDER_NOTIFY_EMAIL) only need a restart.
 
 Checked 2026-12-11: the image builds, migrations run on start, the catalog import works inside the container, and all 20 browser tests (`npm run e2e`) pass against it, including photo upload.
 
@@ -35,6 +36,7 @@ Checked 2026-12-11: the image builds, migrations run on start, the catalog impor
 
 - Works with the same code. Photos must then go to object storage (S3-compatible: Cloudflare R2, Backblaze B2, AWS S3), because platform disks are not persistent: change `src/lib/media.ts` (single place) and keep the `/media/...` URLs or migrate them.
 - Run `npx drizzle-kit migrate` as a release step.
+- Set `NEXT_PUBLIC_SITE_URL`, `SITE_INDEXABLE` and `COMPANY_*` as build-time variables too (they are built into pre-rendered pages).
 
 ## Before launch
 

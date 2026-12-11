@@ -3,6 +3,7 @@ import { sql } from "drizzle-orm";
 import { db } from "@/db";
 import { SHOP_LOCALES } from "@/i18n/config";
 import { LEGAL_PAGES } from "@/lib/legal";
+import { INFO_PAGES } from "@/content/info";
 import { SITE_URL } from "@/lib/site";
 
 // Every shop URL in every language, with hreflang alternates. Read from the DB on each request.
@@ -47,6 +48,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
       const slugs = a.slugs as Record<string, string>;
       return entry(Object.fromEntries(Object.entries(slugs).map(([l, s]) => [l, `/${l}/blog/${s}`])), a.date as Date, 0.5);
     }),
+    ...INFO_PAGES.flatMap((page) => entry(each(`/info/${page}`), undefined, 0.4)),
+    ...entry(each("/contact"), undefined, 0.4),
     ...LEGAL_PAGES.flatMap((page) => entry(each(`/legal/${page}`), undefined, 0.2)),
   ];
 }

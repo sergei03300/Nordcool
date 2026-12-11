@@ -403,6 +403,7 @@ export const mailOutbox = pgTable(
     id: serial("id").primaryKey(),
     kind: varchar("kind", { length: 40 }).notNull(), // order_confirmation, order_new, order_status, welcome, password_reset
     toAddress: varchar("to_address", { length: 254 }).notNull(),
+    replyTo: varchar("reply_to", { length: 254 }),
     subject: varchar("subject", { length: 300 }).notNull(),
     text: text("text").notNull(),
     html: text("html").notNull(),
@@ -414,6 +415,23 @@ export const mailOutbox = pgTable(
     sentAt: timestamp("sent_at", { withTimezone: true }),
   },
   (t) => [index("mail_outbox_status_idx").on(t.status)],
+);
+
+// Messages from the contact form. Staff get an e-mail (reply goes to the customer) and handle them in /admin/messages.
+export const contactMessages = pgTable(
+  "contact_messages",
+  {
+    id: serial("id").primaryKey(),
+    locale: varchar("locale", { length: 5 }).notNull(),
+    name: varchar("name", { length: 200 }).notNull(),
+    email: varchar("email", { length: 254 }).notNull(),
+    phone: varchar("phone", { length: 32 }),
+    orderNumber: varchar("order_number", { length: 32 }),
+    message: text("message").notNull(),
+    handledAt: timestamp("handled_at", { withTimezone: true }),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("contact_messages_email_idx").on(t.email), index("contact_messages_created_idx").on(t.createdAt)],
 );
 
 // One-time password reset links. Only the SHA-256 of the token is stored.
