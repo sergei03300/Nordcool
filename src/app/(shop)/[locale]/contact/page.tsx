@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { Suspense } from "react";
 import { COMPANY } from "@/lib/company";
 import { shopLocale } from "@/lib/shop/locale";
 import { localeAlternates } from "@/lib/site";
@@ -27,7 +28,10 @@ export default async function ContactPage() {
       </section>
       <section className="space-y-4 rounded-lg bg-zinc-50 p-6">
         <h2 className="text-lg font-semibold">{c.formTitle}</h2>
-        <ContactForm locale={locale} c={c} privacyLabel={t.legal.privacy} />
+        {/* The form reads ?sku= (from "ask about this part") in the browser, so the page itself stays static. */}
+        <Suspense fallback={<div className="h-80 animate-pulse rounded bg-zinc-100" />}>
+          <ContactForm locale={locale} c={c} privacyLabel={t.legal.privacy} />
+        </Suspense>
       </section>
     </div>
   );

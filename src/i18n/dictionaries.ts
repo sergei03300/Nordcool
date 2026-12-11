@@ -40,6 +40,7 @@ const ru = {
     of: "из",
   },
   product: {
+    ask: "Не уверены, что подойдёт? Спросите нас об этой детали",
     sku: "Артикул",
     oem: "OEM-номера",
     interchange: "Кросс-номера",
@@ -185,6 +186,7 @@ const ru = {
     email: "E-mail", phone: "Телефон", address: "Адрес",
     formTitle: "Написать нам",
     name: "Имя", yourEmail: "Ваш e-mail", yourPhone: "Телефон (необязательно)", order: "Номер заказа (если есть)", message: "Сообщение",
+    aboutPart: "Вопрос о детали {sku}: ",
     messageHint: "Для подбора детали укажите модель установки, серийный номер и номер OEM, если он есть.",
     privacy: "Я соглашаюсь на обработку данных для ответа на сообщение ({privacy}).",
     send: "Отправить",
@@ -237,6 +239,7 @@ const pl: Dict = {
     of: "z",
   },
   product: {
+    ask: "Nie masz pewności, czy pasuje? Zapytaj o tę część",
     sku: "Indeks",
     oem: "Numery OEM",
     interchange: "Numery zamienne",
@@ -382,6 +385,7 @@ const pl: Dict = {
     email: "E-mail", phone: "Telefon", address: "Adres",
     formTitle: "Napisz do nas",
     name: "Imię", yourEmail: "Twój e-mail", yourPhone: "Telefon (opcjonalnie)", order: "Numer zamówienia (jeśli jest)", message: "Wiadomość",
+    aboutPart: "Pytanie o część {sku}: ",
     messageHint: "Przy doborze części podaj model agregatu, numer seryjny i numer OEM, jeśli go znasz.",
     privacy: "Zgadzam się na przetwarzanie danych w celu odpowiedzi na wiadomość ({privacy}).",
     send: "Wyślij",

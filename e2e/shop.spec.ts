@@ -136,3 +136,11 @@ test("header search suggests products while typing; arrows and Enter open one", 
   await page.getByTestId("search-suggestions").locator("[role=option]").first().click();
   await expect(page).toHaveURL(/\/pl\/p\//);
 });
+
+test("product page: ask about this part opens the contact form with the SKU", async ({ page }) => {
+  await page.goto(`/pl/search?q=${encodeURIComponent(OEM)}`);
+  await page.locator(visible("main a[href*='/p/']")).first().click();
+  await page.locator(visible("[data-testid=ask-part]")).click();
+  await expect(page).toHaveURL(/\/pl\/contact\?sku=NC-0001/);
+  await expect(page.locator(visible("textarea[name=message]"))).toHaveValue(/Pytanie o część NC-0001/);
+});

@@ -108,6 +108,7 @@ async function Product({ params }: PageProps<"/[locale]/p/[slug]">) {
             <div className={`mt-1 text-sm font-medium ${p.stockQty > 0 ? "text-emerald-700" : "text-amber-700"}`}>{p.stockQty > 0 ? t.catalog.inStock : t.catalog.outOfStock}</div>
           </div>
           <AddToCart id={p.id} label={t.product.addToCart} addedLabel={t.product.added} />
+          <Link href={`/${locale}/contact?sku=${encodeURIComponent(p.sku)}`} className="block text-sm text-brand-700 underline" data-testid="ask-part">{t.product.ask}</Link>
           {p.shortDescription && <p className="text-zinc-700">{p.shortDescription}</p>}
 
           <dl className="space-y-3 rounded-lg bg-zinc-50 p-4 text-sm">
