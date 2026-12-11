@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 import sharp from "sharp";
 import { adminPage, OEM, placeGuestOrder, uniqueEmail, visible } from "./helpers";
 
@@ -86,6 +86,14 @@ test("CSV import from the admin: export, check, import back; bad file is refused
   await expect(form.getByRole("button", { name: "Импортировать" })).toBeDisabled();
 });
 
+/** Clicks "Применить" and waits until the server action has answered, so the next page load sees the change. */
+async function applyBulk(page: Page) {
+  await Promise.all([
+    page.waitForResponse((r) => r.request().method() === "POST" && new URL(r.url()).pathname === "/admin"),
+    page.locator("[data-testid='bulk-bar']").getByRole("button", { name: "Применить" }).click(),
+  ]);
+}
+
 test("bulk change: set and remove a characteristic for selected products", async ({ browser }) => {
   const page = await adminPage(browser);
   await page.goto("/admin?q=NC-000");
@@ -96,7 +104,7 @@ test("bulk change: set and remove a characteristic for selected products", async
   await bar.locator('select[name="bulkField"]').selectOption("attribute");
   await bar.locator('select[name="bulkAttribute"]').selectOption({ label: "Материал" });
   await bar.locator('input[name="bulkValue"]').fill("E2E-MAT");
-  await bar.getByRole("button", { name: "Применить" }).click();
+  await applyBulk(page);
   const firstId = await rows.nth(0).locator('input[name="ids"]').getAttribute("value");
   await page.goto(`/admin/products/${firstId}`);
   await expect(page.locator("[data-testid='product-attributes'] label:has-text('Материал') input")).toHaveValue("E2E-MAT");
@@ -106,7 +114,7 @@ test("bulk change: set and remove a characteristic for selected products", async
   await rows.nth(1).locator('input[name="ids"]').check();
   await bar.locator('select[name="bulkField"]').selectOption("attribute");
   await bar.locator('select[name="bulkAttribute"]').selectOption({ label: "Материал" });
-  await bar.getByRole("button", { name: "Применить" }).click();
+  await applyBulk(page);
   await page.goto(`/admin/products/${firstId}`);
   await expect(page.locator("[data-testid='product-attributes'] label:has-text('Материал') input")).toHaveValue("");
 });
