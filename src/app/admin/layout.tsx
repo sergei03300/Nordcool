@@ -26,6 +26,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
             <Link href="/admin/customers" className="hover:text-zinc-900">Покупатели</Link>
             <Link href="/admin/messages" className="hover:text-zinc-900">Сообщения</Link>
             <Link href="/admin/mail" className="hover:text-zinc-900">Письма</Link>
+            <Link href="/admin/settings" className="hover:text-zinc-900">Настройки</Link>
             <Link href="/ru" className="hover:text-zinc-900">Магазин ↗</Link>
           </nav>
         </div>

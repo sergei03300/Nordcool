@@ -12,6 +12,7 @@ import { newOrderStaffMail, orderConfirmationMail } from "@/lib/mail/templates";
 import { SITE_URL } from "@/lib/site";
 import { getCartProducts, getCartSuggestions, type ProductCard } from "./catalog";
 import { orderPayment } from "./payment-info";
+import { getShopSettings } from "./settings";
 import { takeStock } from "./stock";
 import { isPaymentMethod, paymentAllowed } from "./payments";
 import { DELIVERY_METHODS, EMAIL_RE, isDeliveryMethod, newOrderNumber, orderTotals, POSTCODE_PL_RE } from "./orders";
@@ -58,8 +59,9 @@ export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> 
   if (!v("fullName")) fields.push("fullName");
   if (!EMAIL_RE.test(v("email"))) fields.push("email");
   if (v("phone").replace(/\D/g, "").length < 9) fields.push("phone");
+  const settings = await getShopSettings();
   const method = v("deliveryMethod");
-  if (!isDeliveryMethod(method)) fields.push("deliveryMethod");
+  if (!isDeliveryMethod(method) || !settings.delivery.methods[method].enabled) fields.push("deliveryMethod");
   else {
     const m = DELIVERY_METHODS[method];
     if (m.needsLocker && !/^[A-Z0-9]{4,12}$/i.test(v("lockerId"))) fields.push("lockerId");
@@ -84,7 +86,7 @@ export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> 
   if (fields.length || !isDeliveryMethod(method) || !isPaymentMethod(payment)) return { ok: false, fields };
 
   const items = products.map((p) => ({ productId: p.id, sku: p.sku, name: p.name, unitPricePln: p.priceGrossPln, quantity: qty.get(p.id)! }));
-  const totals = orderTotals(items, method);
+  const totals = orderTotals(items, method, settings.delivery);
   const number = newOrderNumber();
   const address: Record<string, string> | null = DELIVERY_METHODS[method].needsLocker
     ? { lockerId: v("lockerId").toUpperCase() }
@@ -117,7 +119,7 @@ export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> 
       subtotalPln: totals.subtotalPln, deliveryPln: totals.deliveryPln, totalPln: totals.totalPln,
       deliveryLabel: getDictionary(locale).checkout.deliveryMethods[method], deliveryAddress: address,
       orderUrl: `${SITE_URL}/${locale}/order/${number}`,
-      payment: orderPayment(payment),
+      payment: orderPayment(payment, settings.paymentDays),
     };
     await enqueueMail(tx, { kind: "order_confirmation", to: v("email"), mail: orderConfirmationMail(mailData), orderId: order.id });
     const staff = staffAddress();

@@ -8,7 +8,8 @@ import { useCartProducts } from "@/components/shop/use-cart-products";
 import type { ShopLocale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { placeOrder, type CheckoutInput } from "@/lib/shop/actions";
-import { DELIVERY_METHODS, orderTotals, type DeliveryMethod } from "@/lib/shop/orders";
+import { deliveryPriceGrosz, DELIVERY_METHODS, orderTotals, type DeliveryMethod, type DeliveryPricing } from "@/lib/shop/orders";
+import { groszToPln, plnToGrosz } from "@/lib/pricing";
 import { formatPln } from "@/lib/shop/format";
 import { paymentAllowed, paymentMethodsFor, type PaymentMethod } from "@/lib/shop/payments";
 
@@ -19,11 +20,12 @@ export interface CheckoutProfile {
   street: string; postcode: string; city: string; lockerId: string;
 }
 
-export function CheckoutForm({ locale, t, profile }: { locale: ShopLocale; t: Dictionary; profile: CheckoutProfile | null }) {
+export function CheckoutForm({ locale, t, profile, pricing }: { locale: ShopLocale; t: Dictionary; profile: CheckoutProfile | null; pricing: DeliveryPricing }) {
   const router = useRouter();
   const { clear } = useCart();
   const { lines, products, loading } = useCartProducts(locale);
-  const [method, setMethod] = useState<DeliveryMethod>("inpost_locker");
+  const enabled = (Object.keys(DELIVERY_METHODS) as DeliveryMethod[]).filter((k) => pricing.methods[k].enabled);
+  const [method, setMethod] = useState<DeliveryMethod>(enabled[0] ?? "inpost_locker");
   const [chosenPayment, setPayment] = useState<PaymentMethod>("bank_transfer");
   // A payment that does not fit the delivery (pay at pickup with a courier) falls back to bank transfer.
   const payment: PaymentMethod = paymentAllowed(chosenPayment, method) ? chosenPayment : "bank_transfer";
@@ -39,7 +41,8 @@ export function CheckoutForm({ locale, t, profile }: { locale: ShopLocale; t: Di
   useEffect(() => { if (empty) router.replace(`/${locale}/cart`); }, [empty, locale, router]);
 
   if (loading || placed || empty) return <div className="h-60 animate-pulse rounded-lg bg-zinc-100" />;
-  const totals = orderTotals(priced.map((l) => ({ unitPricePln: l.p.priceGrossPln, quantity: l.qty })), method);
+  const totals = orderTotals(priced.map((l) => ({ unitPricePln: l.p.priceGrossPln, quantity: l.qty })), method, pricing);
+  const subtotalGrosz = plnToGrosz(totals.subtotalPln);
   const m = DELIVERY_METHODS[method];
   const field = (name: keyof CheckoutInput, label: string, props: React.InputHTMLAttributes<HTMLInputElement> = {}) => (
     <label className="block space-y-1 text-sm">
@@ -87,15 +90,18 @@ export function CheckoutForm({ locale, t, profile }: { locale: ShopLocale; t: Di
         </fieldset>
         <fieldset className="space-y-3">
           <legend className="mb-3 text-lg font-semibold">{t.checkout.delivery}</legend>
-          {(Object.keys(DELIVERY_METHODS) as DeliveryMethod[]).map((k) => (
+          {enabled.map((k) => (
             <label key={k} className={`flex cursor-pointer items-center justify-between rounded-md border p-3 ${method === k ? "border-brand-600 bg-brand-50" : "border-zinc-300"}`}>
               <span className="flex items-center gap-3">
                 <input type="radio" name="deliveryMethodRadio" checked={method === k} onChange={() => setMethod(k)} />
                 {t.checkout.deliveryMethods[k]}
               </span>
-              <span className="text-sm">{formatPln(locale, DELIVERY_METHODS[k].pricePln)}</span>
+              <span className="text-sm">{formatPln(locale, groszToPln(deliveryPriceGrosz(k, subtotalGrosz, pricing)))}</span>
             </label>
           ))}
+          {pricing.freeFromPln !== null && subtotalGrosz < plnToGrosz(pricing.freeFromPln) && (
+            <p className="text-xs text-zinc-500" data-testid="free-delivery-hint">{t.checkout.freeFrom.replace("{sum}", formatPln(locale, pricing.freeFromPln))}</p>
+          )}
           {m.needsLocker && field("lockerId", `${t.checkout.lockerId} *`, { placeholder: "WAW01M" })}
           {m.needsAddress && (
             <div className="grid gap-4 md:grid-cols-3">

@@ -434,6 +434,13 @@ export const contactMessages = pgTable(
   (t) => [index("contact_messages_email_idx").on(t.email), index("contact_messages_created_idx").on(t.createdAt)],
 );
 
+// Shop settings edited in the admin (/admin/settings), one JSON value per key.
+export const shopSettings = pgTable("shop_settings", {
+  key: varchar("key", { length: 64 }).primaryKey(),
+  value: jsonb("value").notNull(),
+  updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+});
+
 // One-time password reset links. Only the SHA-256 of the token is stored.
 export const passwordResets = pgTable("password_resets", {
   tokenHash: varchar("token_hash", { length: 64 }).primaryKey(),

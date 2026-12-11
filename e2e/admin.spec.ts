@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 import sharp from "sharp";
-import { adminPage, placeGuestOrder, uniqueEmail, visible } from "./helpers";
+import { adminPage, OEM, placeGuestOrder, uniqueEmail, visible } from "./helpers";
 
 test("admin needs a password", async ({ request }) => {
   const res = await request.get("/admin", { headers: {} });
@@ -11,7 +11,7 @@ test("admin sections open", async ({ browser }) => {
   const page = await adminPage(browser);
   for (const [path, heading] of [
     ["/admin/overview", "Сводка"], ["/admin", "Товары"], ["/admin/categories", "Категории"], ["/admin/assemblies", "Узлы"], ["/admin/attributes", "Характеристики"],
-    ["/admin/models", "Модели"], ["/admin/articles", "Статьи"], ["/admin/orders", "Заказы"], ["/admin/customers", "Покупатели"], ["/admin/mail", "Письма"], ["/admin/messages", "Сообщения"],
+    ["/admin/models", "Модели"], ["/admin/articles", "Статьи"], ["/admin/orders", "Заказы"], ["/admin/customers", "Покупатели"], ["/admin/mail", "Письма"], ["/admin/messages", "Сообщения"], ["/admin/settings", "Настройки"],
   ] as const) {
     await page.goto(path);
     await expect(page.locator("h1").first()).toContainText(heading);
@@ -137,4 +137,32 @@ test("order: status history, manager note, packing slip", async ({ browser, page
   await expect(admin.locator(visible("h1"))).toContainText("Lista kompletacyjna");
   await expect(admin.locator("main")).toContainText("NC-0001");
   await expect(admin.locator("main")).toContainText("Razem sztuk: 1");
+});
+
+test("shop settings: free delivery threshold and pickup hours reach the shop", async ({ browser, page }) => {
+  const admin = await adminPage(browser);
+  await admin.goto("/admin/settings");
+  await admin.fill('input[name="freeFromPln"]', "99999");
+  await admin.fill('input[name="pickupHours"]', "pon.–pt. 9–17 (e2e)");
+  await admin.fill('input[name="price_inpost_locker"]', "abc");
+  await admin.click("button:has-text('Сохранить')");
+  await expect(admin.locator("form [role=alert]")).toContainText("Цена доставки");
+  await admin.fill('input[name="price_inpost_locker"]', "15.99");
+  await admin.click("button:has-text('Сохранить')");
+  await expect(admin.locator("form [role=status]")).toHaveText("Сохранено");
+  try {
+    await page.goto("/pl/info/delivery");
+    await expect(page.locator(visible("main"))).toContainText("pon.–pt. 9–17 (e2e)");
+    await expect(page.locator(visible("main"))).toContainText("Darmowa dostawa InPost przy zamówieniu od");
+    await page.goto(`/pl/search?q=${encodeURIComponent(OEM)}`);
+    await page.locator(visible("main button:has-text('Do koszyka')")).first().click();
+    await page.goto("/pl/checkout");
+    await expect(page.getByTestId("free-delivery-hint")).toBeVisible();
+  } finally {
+    await admin.goto("/admin/settings");
+    await admin.fill('input[name="freeFromPln"]', "");
+    await admin.fill('input[name="pickupHours"]', "");
+    await admin.click("button:has-text('Сохранить')");
+    await expect(admin.locator("form [role=status]")).toHaveText("Сохранено");
+  }
 });

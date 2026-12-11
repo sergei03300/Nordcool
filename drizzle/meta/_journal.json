@@ -78,6 +78,13 @@
       "when": 1796979433103,
       "tag": "0010_contact_messages",
       "breakpoints": true
+    },
+    {
+      "idx": 11,
+      "version": "7",
+      "when": 1796980512049,
+      "tag": "0011_shop_settings",
+      "breakpoints": true
     }
   ]
 }

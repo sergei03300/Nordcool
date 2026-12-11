@@ -1,5 +1,5 @@
 // Customer information pages (pl, ru). Same format as the legal pages: {{field}} = seller details from COMPANY_*,
-// {{price:method}} = delivery price, {{days}} = payment term. [DO UZUPEŁNIENIA] / [ЗАПОЛНИТЬ] = waits for the owner.
+// {{price:method}} = delivery price, {{days}} = payment term, {{pickupHours}}, {{shippingDays}}, {{freeFrom}}: from the admin settings. [DO UZUPEŁNIENIA] / [ЗАПОЛНИТЬ] = waits for the owner.
 import type { LegalDoc } from "@/lib/legal";
 
 export const INFO_PAGES = ["delivery", "faq", "about"] as const;
@@ -12,10 +12,11 @@ export const infoPl: Record<InfoPage, LegalDoc> = {
       { h: "Sposoby dostawy", p: [
         "InPost Paczkomat: {{price:inpost_locker}}. Odbiór 24/7 w wybranym automacie, kod odbioru przychodzi SMS-em i e-mailem.",
         "Kurier InPost: {{price:inpost_courier}}. Dostawa pod wskazany adres na terenie Polski.",
-        "Odbiór osobisty: {{price:pickup}}. Adres: {{address}}. Godziny odbioru: [DO UZUPEŁNIENIA]. Prosimy poczekać na wiadomość, że zamówienie jest gotowe.",
+        "{{freeFrom}}",
+        "Odbiór osobisty: {{price:pickup}}. Adres: {{address}}. Godziny odbioru: {{pickupHours}}. Prosimy poczekać na wiadomość, że zamówienie jest gotowe.",
       ]},
       { h: "Czas realizacji", p: [
-        "Produkty oznaczone „W magazynie” wysyłamy w ciągu [DO UZUPEŁNIENIA] dni roboczych od zaksięgowania wpłaty.",
+        "Produkty oznaczone „W magazynie” wysyłamy w ciągu {{shippingDays}} dni roboczych od zaksięgowania wpłaty.",
         "Produkty oznaczone „Na zamówienie” sprowadzamy od dostawcy; termin podajemy e-mailem po złożeniu zamówienia.",
         "Wysyłka do innych krajów UE: [DO UZUPEŁNIENIA]. Napisz do nas, sprawdzimy koszt.",
       ]},
@@ -68,10 +69,11 @@ export const infoRu: Record<InfoPage, LegalDoc> = {
       { h: "Способы доставки", p: [
         "InPost Paczkomat (пачкомат): {{price:inpost_locker}}. Получение круглосуточно в выбранном автомате, код приходит по SMS и e-mail.",
         "Курьер InPost: {{price:inpost_courier}}. Доставка по адресу в Польше.",
-        "Самовывоз: {{price:pickup}}. Адрес: {{address}}. Часы выдачи: [ЗАПОЛНИТЬ]. Дождитесь сообщения, что заказ готов.",
+        "{{freeFrom}}",
+        "Самовывоз: {{price:pickup}}. Адрес: {{address}}. Часы выдачи: {{pickupHours}}. Дождитесь сообщения, что заказ готов.",
       ]},
       { h: "Сроки", p: [
-        "Товары «В наличии» отправляем в течение [ЗАПОЛНИТЬ] рабочих дней после поступления оплаты.",
+        "Товары «В наличии» отправляем в течение {{shippingDays}} рабочих дней после поступления оплаты.",
         "Товары «Под заказ» привозим от поставщика; срок сообщим письмом после оформления.",
         "Доставка в другие страны ЕС: [ЗАПОЛНИТЬ]. Напишите нам, рассчитаем стоимость.",
       ]},

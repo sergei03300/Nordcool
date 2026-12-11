@@ -45,7 +45,8 @@ Brand name and domain: not chosen yet.
 - Real catalog and supplier price lists; pricing/trade rules when goods arrive.
 - Przelewy24 and InPost accounts (sandbox first) when the owner decides to connect them.
 - Company bank account for transfers (COMPANY_BANK_ACCOUNT, COMPANY_BANK_NAME) and the payment term (7 days now).
-- Delivery prices (placeholders 15.99 / 19.99 / 0 PLN in src/lib/shop/orders.ts).
+- Delivery prices, pickup hours, shipping time: the owner can now set them in /admin/settings (placeholders 15.99 / 19.99 / 0 PLN until then).
+- Invoicing service with KSeF support (accountant's choice), to be connected to orders.
 - Brand/domain decision (NEXT_PUBLIC_SITE_URL), hosting.
 - E-mail sending service (SMTP or an API like Resend/Postmark) and a sender address on the shop domain: needed for order confirmation e-mails, password reset by e-mail and e-mail verification. Everything is built and tested with a local test SMTP server; only SMTP_URL and MAIL_FROM are missing (see .env.example). Until then e-mails wait in /admin/mail and admins can reset passwords by hand (/admin/customers).
 - Product photos (upload works in the admin; real photos needed). Hosting choice also decides photo storage: local disk now, S3-compatible bucket later.
@@ -210,3 +211,7 @@ Brand name and domain: not chosen yet.
 - Error pages: shop (pl/ru, "try again" and a code for the server logs), admin (shows the message), and a last-resort page if a layout fails.
 - Checked: a crawl of 700 shop pages from /pl and /ru found no broken internal links. Docker image built with test company details: legal and contact pages and canonical links show them.
 - e2e: 28 scenarios.
+
+## Shop settings in the admin (2026-12-11)
+- /admin/settings ("Настройки"): delivery methods on/off and prices, free delivery threshold, payment term for transfers, shipping time for items in stock, pickup hours (table shop_settings, migration 0011). Used by checkout, order totals (always computed on the server), e-mails, the order page and the "Dostawa i płatność" page. Until saved, the code defaults apply (15.99 / 19.99 / 0 PLN, 7 days).
+- Invoices: since 2026 Polish VAT invoices go through KSeF, so the shop should hand orders to an invoicing service with KSeF support (e.g. Fakturownia, inFakt, iFirma) rather than make its own PDF invoices. Needed from the owner/accountant: which service.

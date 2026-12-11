@@ -11,10 +11,28 @@ export const isDeliveryMethod = (v: string): v is DeliveryMethod => v in DELIVER
 
 export interface PricedLine { unitPricePln: string; quantity: number }
 
+/** Delivery prices as set in the admin (Настройки). Defaults = the placeholders above. */
+export interface DeliveryPricing {
+  methods: Record<DeliveryMethod, { enabled: boolean; pricePln: string }>;
+  /** Free delivery (except pickup, which is free anyway) from this order value, gross PLN. null = never. */
+  freeFromPln: string | null;
+}
+
+export const DEFAULT_DELIVERY_PRICING: DeliveryPricing = {
+  methods: Object.fromEntries(Object.entries(DELIVERY_METHODS).map(([k, v]) => [k, { enabled: true, pricePln: v.pricePln }])) as DeliveryPricing["methods"],
+  freeFromPln: null,
+};
+
+/** Delivery price for an order with this subtotal (grosz). */
+export function deliveryPriceGrosz(method: DeliveryMethod, subtotalGrosz: number, pricing: DeliveryPricing = DEFAULT_DELIVERY_PRICING): number {
+  if (pricing.freeFromPln !== null && subtotalGrosz >= plnToGrosz(pricing.freeFromPln)) return 0;
+  return plnToGrosz(pricing.methods[method].pricePln);
+}
+
 /** Totals in PLN strings, computed in grosz. */
-export function orderTotals(lines: PricedLine[], method: DeliveryMethod) {
+export function orderTotals(lines: PricedLine[], method: DeliveryMethod, pricing: DeliveryPricing = DEFAULT_DELIVERY_PRICING) {
   const subtotal = lines.reduce((s, l) => s + plnToGrosz(l.unitPricePln) * l.quantity, 0);
-  const delivery = plnToGrosz(DELIVERY_METHODS[method].pricePln);
+  const delivery = deliveryPriceGrosz(method, subtotal, pricing);
   return { subtotalPln: groszToPln(subtotal), deliveryPln: groszToPln(delivery), totalPln: groszToPln(subtotal + delivery) };
 }
 

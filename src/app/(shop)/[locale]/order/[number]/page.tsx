@@ -7,6 +7,7 @@ import * as s from "@/db/schema";
 import { formatPln } from "@/lib/shop/format";
 import { shopLocale } from "@/lib/shop/locale";
 import { orderPayment } from "@/lib/shop/payment-info";
+import { getShopSettings } from "@/lib/shop/settings";
 
 export const metadata: Metadata = { robots: { index: false } };
 
@@ -20,7 +21,7 @@ async function Order({ params }: PageProps<"/[locale]/order/[number]">) {
   if (!/^NC-\d{6}-[A-Z0-9]{6}$/.test(number)) notFound();
   const [order] = await db.select().from(s.orders).where(eq(s.orders.number, number));
   if (!order) notFound();
-  const items = await db.select().from(s.orderItems).where(eq(s.orderItems.orderId, order.id));
+  const [items, settings] = await Promise.all([db.select().from(s.orderItems).where(eq(s.orderItems.orderId, order.id)), getShopSettings()]);
   const deliveryLabel = t.checkout.deliveryMethods[order.deliveryMethod as keyof typeof t.checkout.deliveryMethods] ?? order.deliveryMethod;
   return (
     <div className="mx-auto max-w-2xl space-y-6">
@@ -29,7 +30,7 @@ async function Order({ params }: PageProps<"/[locale]/order/[number]">) {
         <p className="mt-2">{t.order.number}: <span className="font-mono font-semibold">{order.number}</span></p>
         <p className="text-sm text-zinc-600">{t.order.status}: {t.order.statuses[order.status]}</p>
       </div>
-      <PaymentInfo order={order} t={t} locale={locale} />
+      <PaymentInfo order={order} t={t} locale={locale} days={settings.paymentDays} />
       <table className="w-full text-sm">
         <tbody className="divide-y divide-zinc-200">
           {items.map((i) => (
@@ -43,8 +44,8 @@ async function Order({ params }: PageProps<"/[locale]/order/[number]">) {
   );
 }
 
-function PaymentInfo({ order, t, locale }: { order: typeof s.orders.$inferSelect; t: Awaited<ReturnType<typeof shopLocale>>["t"]; locale: Awaited<ReturnType<typeof shopLocale>>["locale"] }) {
-  const p = orderPayment(order.paymentProvider);
+function PaymentInfo({ order, t, locale, days }: { days: number; order: typeof s.orders.$inferSelect; t: Awaited<ReturnType<typeof shopLocale>>["t"]; locale: Awaited<ReturnType<typeof shopLocale>>["locale"] }) {
+  const p = orderPayment(order.paymentProvider, days);
   const box = "rounded-lg border border-zinc-200 p-5 text-sm";
   if (order.paidAt || ["paid", "shipped", "delivered"].includes(order.status)) return <p className={box} data-testid="payment-info">{t.order.paid}</p>;
   if (order.status !== "pending") return null;
