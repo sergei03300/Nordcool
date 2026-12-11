@@ -125,4 +125,8 @@ test("header search suggests products while typing; arrows and Enter open one", 
   await page.locator("header input[name=q]").fill("filtr");
   await page.locator("header input[name=q]").press("Enter");
   await expect(page).toHaveURL(/\/pl\/search\?q=filtr/);
+  // mouse: click a suggestion
+  await page.locator("header input[name=q]").fill("58 6052");
+  await page.getByTestId("search-suggestions").locator("[role=option]").first().click();
+  await expect(page).toHaveURL(/\/pl\/p\//);
 });

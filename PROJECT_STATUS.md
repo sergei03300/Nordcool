@@ -158,7 +158,7 @@ Brand name and domain: not chosen yet.
 
 ## Quality work (2026-12-11)
 - Security headers include a Content Security Policy (own scripts and connections only; checked: no console errors on shop and admin pages).
-- Accessibility: axe-core shows 0 violations on 13 shop pages at 1280px and 390px (contrast, landmarks, skip link, labelled cookie dialog, decorative card images). Header fits a 390px phone (account and cart become icons).
+- Accessibility: axe-core shows 0 violations on 13 shop pages (re-checked 2026-12-11 with contact, info pages, checkout payment step and search suggestions) at 1280px and 390px (contrast, landmarks, skip link, labelled cookie dialog, decorative card images). Header fits a 390px phone (account and cart become icons).
 - Search speed: expression indexes for the normalised OEM/SKU search (exact match uses the index).
 - Browser tests in the repo: `npm run e2e` (Playwright, 30 scenarios: shop, checkout, filters, models, blog, accounts, password reset answer, admin sections, product edit + photo upload, CSV export, overview, sitemap/robots/canonical). See README. Unit tests: `npm test`.
 - Admin overview (/admin/overview, first item in the menu): orders today/7/30 days, what needs attention (unpaid, to ship, pending/failed e-mails), customers, catalog status, card completeness (no photo, no PL card, no description, no characteristics, no models, no assembly, no cost, no weight, out of stock) with links to the filtered product list. The product list has the same "Заполненность" filter.

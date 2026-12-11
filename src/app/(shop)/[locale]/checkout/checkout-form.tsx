@@ -119,7 +119,7 @@ export function CheckoutForm({ locale, t, profile, pricing }: { locale: ShopLoca
                 <input type="radio" name="paymentMethodRadio" checked={payment === k} onChange={() => setPayment(k)} />
                 {t.checkout.paymentMethods[k]}
               </span>
-              <span className="mt-1 block pl-7 text-xs text-zinc-500">{t.checkout.paymentHints[k]}</span>
+              <span className="mt-1 block pl-7 text-xs text-zinc-600">{t.checkout.paymentHints[k]}</span>
             </label>
           ))}
           {bad.includes("paymentMethod") && <p className="text-sm text-red-700">{t.checkout.required}</p>}
