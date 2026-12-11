@@ -1,7 +1,7 @@
 # Deployment
 
 The shop is one Next.js app plus PostgreSQL 16 plus a folder (or bucket) for product photos.
-Hosting is not chosen yet; this page lists what any option needs and the ready Docker setup.
+Planned setup (2026-12-11): OVHcloud VPS (Warsaw/EU) with Docker, Cloudflare in front, domains briholm.pl (main) and briholm.com (redirect). This page lists what any option needs and the ready Docker setup.
 
 ## What the server needs
 
@@ -32,6 +32,27 @@ docker compose exec app npm run content:guides   # buyer guides (pl/ru) into the
 - Important: `NEXT_PUBLIC_SITE_URL`, `SITE_INDEXABLE` and all `COMPANY_*` values are built into pre-rendered pages (legal pages, contacts, canonical links). docker-compose passes them to the build from `.env`; after changing any of them run `docker compose up -d --build`, a restart is not enough. Other settings (passwords, SMTP, ORDER_NOTIFY_EMAIL) only need a restart.
 
 Checked 2026-12-11 (again after the day's changes): the image builds with the settings from .env, all 12 migrations run on start, catalog import and demo data work inside the container, all 31 browser tests (`npm run e2e`) pass against it, and the backup command below produces a database dump and a photo archive.
+
+## Domains, DNS and HTTPS (Briholm)
+
+1. Cloudflare (free plan): add the zones briholm.pl and briholm.com. At OVHcloud, set the briholm.pl name servers to the two Cloudflare ones; briholm.com bought at Cloudflare Registrar uses them already.
+2. DNS in Cloudflare:
+   - briholm.pl: `A @ -> VPS IPv4` and `AAAA @ -> VPS IPv6` (proxied, orange cloud); `CNAME www -> briholm.pl` (proxied).
+   - briholm.com: `A @ -> 192.0.2.1` and `CNAME www -> briholm.com` (proxied, the address is a placeholder: the redirect below answers first).
+   - Mail: MX/SPF/DKIM/DMARC records from the e-mail provider (OVH Zimbra mailbox for receiving, Resend or similar for shop e-mails). Add `TXT _dmarc "v=DMARC1; p=quarantine; rua=mailto:..."`.
+3. Cloudflare SSL/TLS mode: **Full (strict)**. Turn on "Always Use HTTPS" and HSTS once everything works.
+4. Redirects (Cloudflare Rules -> Redirect Rules, free): `briholm.com/*` and `www.briholm.com/*` -> `https://briholm.pl/${1}` (301, keep query); `www.briholm.pl/*` -> `https://briholm.pl/${1}` (301).
+5. On the server, Caddy terminates HTTPS with its own certificate and forwards to the app:
+
+```
+briholm.pl {
+  reverse_proxy 127.0.0.1:3000
+}
+```
+
+   Allow ports 80/443 only (ideally only from Cloudflare address ranges), SSH by key.
+6. `.env`: `NEXT_PUBLIC_SITE_URL=https://briholm.pl`, `NEXT_PUBLIC_SITE_NAME=Briholm`, then `docker compose up -d --build`.
+7. Before indexing: `SITE_INDEXABLE=true`, rebuild, add briholm.pl to Google Search Console and Bing Webmaster Tools, submit `/sitemap.xml`.
 
 ## Backups (Option A)
 
