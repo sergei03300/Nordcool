@@ -31,7 +31,7 @@ jobs:
       - run: npm ci
       - run: npm audit --omit=dev --audit-level=high
       - run: npm run lint
-      - run: npx tsc --noEmit -p .
+      - run: npx next typegen && npx tsc --noEmit -p .
       - run: npm test
       - run: npx drizzle-kit migrate
       - run: npm run catalog:import && npm run demo:enrich && npm run content:guides
