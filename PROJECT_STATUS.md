@@ -50,7 +50,7 @@ Brand: **Briholm** (umbrella brand, chosen by the owner 2026-12-11). Domains: br
 - Invoicing service with KSeF support (accountant's choice), to be connected to orders.
 - Domains and hosting (brand Briholm chosen 2026-12-11). Checked 2026-12-11: briholm.pl and briholm.com are free (NASK and Verisign registries), 0 EUIPO marks for "briholm".
   - briholm.pl at OVHcloud, 2 years: 54.99 PLN net / 67.64 PLN gross (renewal 58.99 net/year; DNSSEC and one Zimbra mailbox included). BOUGHT 2026-12-11 (OVH order #266084047, owner's individual account).
-  - briholm.com at Cloudflare Registrar: 11.17 USD/year, renewal at the same price. The owner creates a Cloudflare account (free plan, also used for DNS/CDN/protection) and pays.
+  - briholm.com at Cloudflare Registrar: 11.17 USD/year, renewal at the same price. BOUGHT 2026-12-11 (owner's Cloudflare account, auto-renew on, expires 2027-12-12). briholm.pl zone added to Cloudflare Free with NO records (nameservers otto/veronica.ns.cloudflare.com, to be set at OVH once the .pl domain is created).
   - Server at launch: OVHcloud VPS-1 (2 vCores, 4 GB, 40 GB NVMe), 20.07 PLN gross/month; upgrade to VPS-2 (37.85 PLN) in one click without migration.
   - After purchase: set NEXT_PUBLIC_SITE_URL=https://briholm.pl and rebuild; briholm.com 301 -> briholm.pl.
 - E-mail sending service (SMTP or an API like Resend/Postmark) and a sender address on the shop domain: needed for order confirmation e-mails, password reset by e-mail and e-mail verification. Everything is built and tested with a local test SMTP server; only SMTP_URL and MAIL_FROM are missing (see .env.example). Until then e-mails wait in /admin/mail and admins can reset passwords by hand (/admin/customers).
