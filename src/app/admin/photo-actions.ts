@@ -2,17 +2,16 @@
 
 import { eq } from "drizzle-orm";
 import { refresh } from "next/cache";
-import { headers } from "next/headers";
 import { db } from "@/db";
 import * as s from "@/db/schema";
-import { checkAdminAuth } from "@/lib/admin-auth";
+import { assertAdmin } from "@/lib/admin-session";
 import { deleteUnusedMedia } from "@/lib/admin/media-cleanup";
 import { isValidImageUrl, MAX_IMAGES_PER_PRODUCT, saveProductImage, UploadError } from "@/lib/media";
 
 export interface PhotoResult { ok: boolean; message: string }
 
 async function requireAdmin() {
-  if (checkAdminAuth((await headers()).get("authorization")) !== "ok") throw new Error("Unauthorized");
+  await assertAdmin();
 }
 
 async function load(id: number) {

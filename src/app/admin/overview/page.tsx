@@ -6,6 +6,7 @@ import { countByStatus, countIssues, PRODUCT_ISSUES, type ProductIssue } from "@
 import { STATUS_LABELS } from "@/lib/admin/labels";
 import { mailConfigured } from "@/lib/mail/outbox";
 import { COMPANY } from "@/lib/company";
+import { twoFactorEnabled } from "@/lib/admin-auth";
 import { validIban } from "@/lib/shop/payments";
 import { getShopSettings } from "@/lib/shop/settings";
 
@@ -77,6 +78,7 @@ async function Overview() {
             {m.failed > 0 && <li><Link href="/admin/mail?status=failed" className="text-red-700 underline">Письма с ошибкой: {m.failed}</Link></li>}
             {!COMPANY.bankAccount && <li className="text-amber-700">Номер счёта для переводов не задан (COMPANY_BANK_ACCOUNT): покупателям пишем, что реквизиты придут письмом.</li>}
             {COMPANY.bankAccount && !validIban(COMPANY.bankAccount) && <li className="text-red-700">Номер счёта COMPANY_BANK_ACCOUNT не проходит проверку IBAN.</li>}
+            {!twoFactorEnabled() && <li className="text-amber-700">Вход в админку без второго фактора: создайте код командой <code>npm run admin:2fa</code> и задайте ADMIN_TOTP_SECRET.</li>}
             {!mailConfigured() && <li className="text-amber-700">Почта не подключена (SMTP_URL): письма копятся в очереди.</li>}
           </ul>
         </div>

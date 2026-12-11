@@ -2,12 +2,15 @@ import type { Browser, Page } from "@playwright/test";
 
 export const OEM = "58 60524 03";
 
-/** Admin page with Basic auth from .env. */
+/** Admin page signed in through /admin-login with the password from .env (2FA is off in tests). */
 export async function adminPage(browser: Browser): Promise<Page> {
-  const ctx = await browser.newContext({
-    httpCredentials: { username: process.env.ADMIN_USER || "admin", password: process.env.ADMIN_PASSWORD || "" },
-  });
-  return ctx.newPage();
+  const page = await (await browser.newContext()).newPage();
+  await page.goto("/admin-login?next=/admin/overview");
+  await page.fill('input[name="user"]', process.env.ADMIN_USER || "admin");
+  await page.fill('input[name="password"]', process.env.ADMIN_PASSWORD || "");
+  await page.click("button:has-text('Войти')");
+  await page.waitForURL((u) => u.pathname === "/admin/overview");
+  return page;
 }
 
 export const uniqueEmail = (prefix: string) => `${prefix}-${Date.now()}-${Math.floor(Math.random() * 1e6)}@example.com`;

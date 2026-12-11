@@ -2,15 +2,14 @@
 
 import { and, eq, sql } from "drizzle-orm";
 import { refresh } from "next/cache";
-import { headers } from "next/headers";
 import { db } from "@/db";
 import * as s from "@/db/schema";
-import { checkAdminAuth } from "@/lib/admin-auth";
+import { assertAdmin } from "@/lib/admin-session";
 import { ATTRIBUTE_CODE_RE, normalizeAttrValue } from "@/lib/attributes";
 import { slugify } from "@/lib/catalog";
 
 async function requireAdmin() {
-  if (checkAdminAuth((await headers()).get("authorization")) !== "ok") throw new Error("Unauthorized");
+  await assertAdmin();
 }
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 

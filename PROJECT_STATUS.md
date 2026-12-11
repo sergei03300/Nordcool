@@ -35,8 +35,8 @@ Brand name and domain: not chosen yet.
 - PostgreSQL 16 running locally; DB `parts_shop`, user `parts` (dev password only in .env, not committed).
 - `npx drizzle-kit migrate` applies migrations; `npx tsx scripts/seed-test.ts` loads test data.
 - `npm run catalog:validate` checks data/catalog.csv; `npm run catalog:import` validates, then loads it (replaces catalog tables).
-- `npm test` runs the unit tests (pricing, catalog validation, admin auth).
-- Admin: set ADMIN_PASSWORD (and optionally ADMIN_USER, default "admin") in .env, then open /admin. Without ADMIN_PASSWORD the admin answers 503.
+- `npm test` runs the unit tests.
+- Admin: set ADMIN_PASSWORD (and optionally ADMIN_USER, default "admin", and ADMIN_TOTP_SECRET from `npm run admin:2fa`) in .env, then open /admin. Without ADMIN_PASSWORD the admin answers 503.
 
 ## Needed from the owner (development continues without it; placeholders stay)
 - Company details after registration: name, full address, NIP, REGON, register entry, phone, return address (COMPANY_* in .env; highlighted on legal pages).
@@ -70,7 +70,7 @@ Brand name and domain: not chosen yet.
   Report: docs/CATALOG_VALIDATION.md; per-row list: data/catalog-validation.csv.
 - Current catalog: 419 rows, 0 errors. 37 rows share an OEM number with another row: check for duplicates.
 - Import now also loads PL names/descriptions, interchange numbers, relations, dimensions, images, row status and PL category names, in one transaction.
-- Admin panel at /admin, HTTP Basic auth in src/proxy.ts (+ re-check in every server action):
+- Admin panel at /admin, sign-in form /admin-login with optional 2FA (since 2026-12-11; was HTTP Basic auth), checked in src/proxy.ts and again in every server action:
   product list with search by SKU/OEM (ignores spaces and dashes)/name, filters, pagination, bulk status change, "recalculate all prices";
   product edit page: status, competitor net price with live -3% preview, VAT, stock, weight/dimensions, photos, RU/PL texts and SEO, OEM/interchange/competitor numbers, relations by SKU, compatibility (+ add new models).
 - Next.js 16 note: cacheComponents is on, so DB reads in pages sit inside <Suspense>; admin layout sets `instant = false`.
@@ -230,3 +230,10 @@ Brand name and domain: not chosen yet.
 - Order page: "Zamów ponownie / Заказать снова" puts the order's products back into the cart (current prices).
 - Product page: "Zapytaj o tę część / Спросите об этой детали" opens the contact form with the SKU filled in.
 - e2e: 31 scenarios.
+
+## Launch plan (owner said "запускай", 2026-12-11)
+Roles: the owner handles money, legal and brand approval and pays for services when needed; everything else is done here. Goal: top positions in search (Google, and answers in AI search).
+
+### Security
+- Admin sign-in replaced HTTP Basic auth: form /admin-login, signed session cookie (12 h, httpOnly, SameSite=Strict, Secure on https), optional two-factor codes from an authenticator app (`npm run admin:2fa` -> ADMIN_TOTP_SECRET), 5 failed attempts per address = 15 min block, plus a global brake. Changing the password or the 2FA secret signs everyone out. The overview warns while 2FA is off.
+- Needed from the owner: turn on 2FA on the production server (run the command, scan the code).

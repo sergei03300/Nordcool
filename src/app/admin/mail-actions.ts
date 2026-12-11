@@ -2,14 +2,13 @@
 
 import { eq } from "drizzle-orm";
 import { refresh } from "next/cache";
-import { headers } from "next/headers";
 import { db } from "@/db";
 import * as s from "@/db/schema";
-import { checkAdminAuth } from "@/lib/admin-auth";
+import { assertAdmin } from "@/lib/admin-session";
 import { deliverPending } from "@/lib/mail/outbox";
 
 async function requireAdmin() {
-  if (checkAdminAuth((await headers()).get("authorization")) !== "ok") throw new Error("Unauthorized");
+  await assertAdmin();
 }
 
 export async function sendPendingMail() {

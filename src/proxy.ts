@@ -1,9 +1,9 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { checkAdminAuth } from "./lib/admin-auth";
+import { ADMIN_COOKIE, adminConfigured, verifySession } from "./lib/admin-auth";
 import { localeFromAcceptLanguage } from "./i18n/config";
 
 export function proxy(request: NextRequest) {
-  const { pathname } = request.nextUrl;
+  const { pathname, search } = request.nextUrl;
 
   // "/" -> the shop in the visitor's language (pl by default).
   if (pathname === "/") {
@@ -12,16 +12,21 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
-  // Admin area: HTTP Basic auth (ADMIN_USER / ADMIN_PASSWORD).
-  const result = checkAdminAuth(request.headers.get("authorization"));
-  if (result === "ok") return NextResponse.next();
-  if (result === "not_configured") {
-    return new NextResponse("Admin is disabled: ADMIN_PASSWORD is not set.", { status: 503 });
+  // Admin area: signed session cookie from /admin-login (password + optional authenticator code).
+  if (!adminConfigured()) return new NextResponse("Admin is disabled: ADMIN_PASSWORD is not set.", { status: 503 });
+  if (verifySession(request.cookies.get(ADMIN_COOKIE)?.value)) {
+    const res = NextResponse.next();
+    res.headers.set("Cache-Control", "no-store");
+    return res;
   }
-  return new NextResponse("Authentication required.", {
-    status: 401,
-    headers: { "WWW-Authenticate": 'Basic realm="Nordcool admin", charset="UTF-8"' },
-  });
+  // Files and API-like routes get a plain 401; pages go to the sign-in form.
+  if (/\/(export|slip)(\/|$)/.test(pathname) && request.method === "GET" && !request.headers.get("accept")?.includes("text/html")) {
+    return new NextResponse("Authentication required.", { status: 401 });
+  }
+  const url = request.nextUrl.clone();
+  url.pathname = "/admin-login";
+  url.search = `?next=${encodeURIComponent(pathname + search)}`;
+  return NextResponse.redirect(url);
 }
 
 export const config = {

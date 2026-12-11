@@ -2,9 +2,18 @@ import { expect, test } from "@playwright/test";
 import sharp from "sharp";
 import { adminPage, OEM, placeGuestOrder, uniqueEmail, visible } from "./helpers";
 
-test("admin needs a password", async ({ request }) => {
-  const res = await request.get("/admin", { headers: {} });
-  expect([401, 503]).toContain(res.status());
+test("admin needs a sign-in; wrong password is refused", async ({ browser, request }) => {
+  // a separate address for the failed attempt, so repeated runs don't trip the brute-force brake for other tests
+  const page = await (await browser.newContext({ extraHTTPHeaders: { "x-forwarded-for": `10.9.${Math.floor(Math.random() * 250)}.${Math.floor(Math.random() * 250)}` } })).newPage();
+  const res = await request.get("/admin", { maxRedirects: 0 });
+  expect(res.status()).toBe(307);
+  expect(res.headers()["location"]).toContain("/admin-login?next=%2Fadmin");
+  expect((await request.get("/admin/orders/export", { maxRedirects: 0, headers: { accept: "text/csv" } })).status()).toBe(401);
+  await page.goto("/admin/orders");
+  await expect(page).toHaveURL(/\/admin-login\?next=%2Fadmin%2Forders/);
+  await page.fill('input[name="password"]', "wrong-password");
+  await page.click("button:has-text('Войти')");
+  await expect(page.locator("form [role=alert]")).toContainText("Неверный логин");
 });
 
 test("admin sections open", async ({ browser }) => {

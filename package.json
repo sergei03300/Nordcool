@@ -11,7 +11,8 @@
     "catalog:validate": "tsx scripts/validate-catalog.ts",
     "catalog:import": "tsx scripts/import-catalog.ts",
     "demo:enrich": "tsx scripts/demo-enrich.ts",
-    "e2e": "playwright test"
+    "e2e": "playwright test",
+    "admin:2fa": "tsx scripts/admin-2fa.ts"
   },
   "dependencies": {
     "dotenv": "^18.0.10",

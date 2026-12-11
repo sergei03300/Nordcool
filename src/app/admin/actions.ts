@@ -3,7 +3,6 @@
 import { and, eq, inArray } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
-import { headers } from "next/headers";
 import { after } from "next/server";
 import { deliverPending, enqueueMail } from "@/lib/mail/outbox";
 import { orderStatusMail } from "@/lib/mail/templates";
@@ -11,7 +10,7 @@ import { releasesStock, returnStock, takeStock } from "@/lib/shop/stock";
 import { SITE_URL } from "@/lib/site";
 import { db } from "@/db";
 import * as s from "@/db/schema";
-import { checkAdminAuth } from "@/lib/admin-auth";
+import { assertAdmin } from "@/lib/admin-session";
 import { deleteUnusedMedia } from "@/lib/admin/media-cleanup";
 import { productIdsBySku, STATUSES, type ProductStatus } from "@/lib/admin/products";
 import { normalizeAttrValue } from "@/lib/attributes";
@@ -26,7 +25,7 @@ export interface FormState {
 
 // The proxy already guards /admin; this check also covers server action requests directly.
 async function requireAdmin() {
-  if (checkAdminAuth((await headers()).get("authorization")) !== "ok") throw new Error("Unauthorized");
+  await assertAdmin();
 }
 
 const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();

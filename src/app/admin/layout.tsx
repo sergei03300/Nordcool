@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { adminLogout } from "../admin-login/actions";
 import "../globals.css";
 
 export const metadata = { title: "Nordcool — админка", robots: { index: false, follow: false } };
@@ -29,6 +30,7 @@ export default function AdminLayout({ children }: LayoutProps<"/admin">) {
             <Link href="/admin/settings" className="hover:text-zinc-900">Настройки</Link>
             <Link href="/ru" className="hover:text-zinc-900">Магазин ↗</Link>
           </nav>
+          <form action={adminLogout} className="ml-auto"><button className="text-sm text-zinc-500 hover:text-zinc-900">Выйти</button></form>
         </div>
       </header>
       <main className="mx-auto max-w-7xl px-4 py-6">{children}</main>

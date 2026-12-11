@@ -2,15 +2,14 @@
 
 import { eq } from "drizzle-orm";
 import { refresh } from "next/cache";
-import { headers } from "next/headers";
 import { db } from "@/db";
 import * as s from "@/db/schema";
-import { checkAdminAuth } from "@/lib/admin-auth";
+import { assertAdmin } from "@/lib/admin-session";
 import { hashPassword, temporaryPassword } from "@/lib/auth/password";
 import { endAllSessions } from "@/lib/auth/session";
 
 async function requireAdmin() {
-  if (checkAdminAuth((await headers()).get("authorization")) !== "ok") throw new Error("Unauthorized");
+  await assertAdmin();
 }
 
 export interface ResetState { password?: string }

@@ -1,13 +1,12 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { headers } from "next/headers";
-import { checkAdminAuth } from "@/lib/admin-auth";
+import { assertAdmin } from "@/lib/admin-session";
 import { ISSUE_TITLES, parseCsv, validateCatalog } from "@/lib/catalog";
 import { checkSpecs, dbValidationContext, importCatalog } from "@/lib/catalog-import";
 
 async function requireAdmin() {
-  if (checkAdminAuth((await headers()).get("authorization")) !== "ok") throw new Error("Unauthorized");
+  await assertAdmin();
 }
 
 export interface ImportResult {

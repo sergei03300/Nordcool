@@ -51,5 +51,6 @@ Copy the `backups` folder off the server too (e.g. the hosting provider's backup
 ## Before launch
 
 - `SITE_INDEXABLE=true` and the real `NEXT_PUBLIC_SITE_URL`.
-- Strong `ADMIN_PASSWORD` (the admin is protected by HTTP Basic auth over HTTPS).
+- Strong `ADMIN_PASSWORD` and two-factor sign-in (`npm run admin:2fa` -> `ADMIN_TOTP_SECRET`).
+- Put the app behind one reverse proxy (Caddy or nginx) that terminates HTTPS and sets `X-Forwarded-For`; the sign-in brake uses the last address in that header. Do not expose port 3000 directly.
 - Company details, lawyer-reviewed legal pages, e-mail service, Przelewy24 and InPost (see PROJECT_STATUS.md, "Needed from the owner").

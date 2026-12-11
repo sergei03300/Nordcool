@@ -1,8 +1,7 @@
 "use server";
 
 import { refresh } from "next/cache";
-import { headers } from "next/headers";
-import { checkAdminAuth } from "@/lib/admin-auth";
+import { assertAdmin } from "@/lib/admin-session";
 import { DELIVERY_METHODS, type DeliveryMethod } from "@/lib/shop/orders";
 import { getShopSettings, saveShopSettings } from "@/lib/shop/settings";
 
@@ -11,7 +10,7 @@ export type SettingsState = { ok: boolean; errors?: string[] };
 const MONEY = /^\d{1,6}([.,]\d{1,2})?$/;
 
 export async function saveSettings(_prev: SettingsState, fd: FormData): Promise<SettingsState> {
-  if (checkAdminAuth((await headers()).get("authorization")) !== "ok") throw new Error("Unauthorized");
+  await assertAdmin();
   const str = (k: string) => String(fd.get(k) ?? "").trim();
   const errors: string[] = [];
   const current = await getShopSettings();
