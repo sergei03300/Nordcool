@@ -10,6 +10,9 @@ import { getModel, listAssemblies, listFacets, listProducts } from "@/lib/shop/c
 import { appendSpecParams, specFiltersFromParams } from "@/lib/attributes";
 import { SpecFilters } from "@/components/shop/spec-filters";
 import { one, shopLocale } from "@/lib/shop/locale";
+import { breadcrumbList, ldJson } from "@/lib/seo/structured";
+import { SITE_URL } from "@/lib/site";
+
 
 export async function generateMetadata({ params, searchParams }: PageProps<"/[locale]/models/[id]">): Promise<Metadata> {
   const { locale, t } = await shopLocale();
@@ -59,6 +62,7 @@ async function Model({ params, searchParams }: PageProps<"/[locale]/models/[id]"
   const current = assemblies.find((a) => a.slug === asm);
   return (
     <div className="space-y-5">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(breadcrumbList(SITE_URL, [[t.nav.models, `/${locale}/models`], [`${model.make} ${model.modelName}`, `/${locale}/models/${id}`]])) }} />
       <Link href={`/${locale}/models`} className="text-sm text-zinc-500 hover:text-brand-700">← {t.model.all}</Link>
       <h1 className="text-2xl font-semibold">{t.model.title} {model.make} {model.modelName}{current && <span className="text-zinc-500"> · {current.name}</span>}</h1>
       <section>

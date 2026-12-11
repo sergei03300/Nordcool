@@ -10,6 +10,9 @@ import { listAssemblies, listCategories, listFacets, listModels, listProducts } 
 import { appendSpecParams, specFiltersFromParams } from "@/lib/attributes";
 import { SpecFilters } from "@/components/shop/spec-filters";
 import { one, shopLocale } from "@/lib/shop/locale";
+import { breadcrumbList, ldJson } from "@/lib/seo/structured";
+import { SITE_URL } from "@/lib/site";
+
 
 export async function generateMetadata({ params, searchParams }: PageProps<"/[locale]/c/[slug]">): Promise<Metadata> {
   const { locale, t } = await shopLocale();
@@ -66,6 +69,7 @@ async function Category({ params, searchParams }: PageProps<"/[locale]/c/[slug]"
 
   return (
     <div className="grid gap-6 md:grid-cols-[220px_1fr]">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(breadcrumbList(SITE_URL, [[t.catalog.title, `/${locale}/c`], [category.name, `/${locale}/c/${slug}`]])) }} />
       <aside className="order-last space-y-6 text-sm md:order-none">
         <div>
           <div className="mb-2 font-semibold">{t.catalog.title}</div>

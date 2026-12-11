@@ -69,7 +69,7 @@ export default async function ShopLayout({ children }: LayoutProps<"/[locale]">)
             </div>
             <div className="border-b border-amber-200 bg-amber-50 px-4 py-1.5 text-center text-xs text-amber-900">{t.home.demo}</div>
           </header>
-          <main id="main" className="mx-auto w-full max-w-7xl flex-1 px-4 py-6">{children}</main>
+          <main id="main" className="mx-auto min-h-svh w-full max-w-7xl flex-1 px-4 py-6">{children}</main>
           <footer className="border-t border-zinc-200 bg-zinc-50">
             <div className="mx-auto flex max-w-7xl flex-wrap justify-between gap-4 px-4 py-6 text-xs text-zinc-500">
               <span>© Nordcool · {t.brandTagline}</span>

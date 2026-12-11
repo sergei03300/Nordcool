@@ -15,20 +15,26 @@ import { displayValue } from "@/lib/attributes";
 import { localeAlternates, SITE_URL } from "@/lib/site";
 import { formatPln, netFromGross } from "@/lib/shop/format";
 import { shopLocale } from "@/lib/shop/locale";
+import { getShopSettings } from "@/lib/shop/settings";
+import { breadcrumbList, ldJson, offerExtras, productMetaDescription } from "@/lib/seo/structured";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/p/[slug]">): Promise<Metadata> {
   const { locale } = await shopLocale();
   const data = await getProductBySlug(locale, decodeURIComponent((await params).slug));
   if (!data) return {};
   const p = data.product;
+  const description = p.seoDescription || p.shortDescription || productMetaDescription(locale, {
+    name: p.name, oem: data.oem, models: data.models.map((m) => `${m.make} ${m.modelName}`),
+    price: formatPln(locale, p.priceGrossPln).replace(/\s*zł$/, ""), inStock: p.stockQty > 0,
+  });
   return {
     title: p.seoTitle || p.name,
-    description: p.seoDescription || p.shortDescription || undefined,
+    description,
     alternates: localeAlternates(locale, (l) => {
       const s = p.slugs?.[l] ?? p.slugs?.ru;
       return s ? `/p/${encodeURIComponent(s)}` : null;
     }),
-    openGraph: { title: p.name, description: p.shortDescription ?? undefined, images: p.images?.length ? p.images : undefined, type: "website" },
+    openGraph: { title: p.name, description, images: p.images?.length ? p.images : undefined, type: "website" },
   };
 }
 
@@ -61,11 +67,9 @@ async function Product({ params }: PageProps<"/[locale]/p/[slug]">) {
     ...(p.categorySlug ? [[p.categoryName ?? p.categorySlug, `/${locale}/c/${p.categorySlug}`] as [string, string]] : []),
     [p.name, `/${locale}/p/${p.slug}`],
   ];
-  const breadcrumbs = {
-    "@context": "https://schema.org",
-    "@type": "BreadcrumbList",
-    itemListElement: crumbs.map(([name, path], i) => ({ "@type": "ListItem", position: i + 1, name, item: `${SITE_URL}${encodeURI(path)}` })),
-  };
+  const breadcrumbs = breadcrumbList(SITE_URL, crumbs);
+  const settings = await getShopSettings();
+  const locker = settings.delivery.methods.inpost_locker;
   const jsonLd = {
     "@context": "https://schema.org",
     "@type": "Product",
@@ -84,13 +88,16 @@ async function Product({ params }: PageProps<"/[locale]/p/[slug]">) {
       price: p.priceGrossPln,
       availability: p.stockQty > 0 ? "https://schema.org/InStock" : "https://schema.org/BackOrder",
       itemCondition: "https://schema.org/NewCondition",
+      url: `${SITE_URL}/${locale}/p/${encodeURIComponent(p.slug)}`,
+      seller: { "@id": `${SITE_URL}/#organization` },
+      ...offerExtras(locker.enabled ? locker.pricePln : null),
     },
   };
 
   return (
     <div className="space-y-10">
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }} />
-      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(breadcrumbs).replace(/</g, "\\u003c") }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(jsonLd) }} />
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(breadcrumbs) }} />
       <nav className="text-sm text-zinc-500">
         <Link href={`/${locale}/c`} className="hover:text-brand-700">{t.catalog.title}</Link>
         {p.categorySlug && <> / <Link href={`/${locale}/c/${p.categorySlug}`} className="hover:text-brand-700">{p.categoryName}</Link></>}

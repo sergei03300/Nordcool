@@ -240,3 +240,10 @@ Roles: the owner handles money, legal and brand approval and pays for services w
 - Registration brake: at most 60 new accounts per hour (each sends a welcome e-mail).
 - Dependencies: nodemailer 8 -> 10.6 (fixes a high-severity advisory); `npm audit --omit=dev` is clean. Checked e-mail delivery against a local SMTP server.
 - GitHub: CI workflow (lint, types, unit tests, migrations, import, build, all browser tests on PostgreSQL 16), CodeQL code scanning (weekly + every PR), Dependabot (npm weekly, actions and Docker monthly).
+
+### Technical SEO
+- Structured data (schema.org JSON-LD): Organization + WebSite with site search on the home page; Product with Offer (price, stock, seller, delivery cost in Poland, 14-day returns) and BreadcrumbList on product pages; BreadcrumbList on categories, models and info pages; FAQPage on the FAQ page. Helpers in `src/lib/seo/structured.ts` (unit tests).
+- Product meta description is generated from name, OEM number, models, price and stock when the product has no own SEO text (max 160 characters).
+- Share image (Open Graph, 1200x630) generated for each language.
+- Metadata for crawlers: Googlebot, Bingbot and AI bots (GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot and others) get title/description in `<head>` before the page streams (`htmlLimitedBots` in next.config.ts); browsers keep streaming.
+- Speed (Lighthouse mobile, local server): home performance 94, product 90; layout shift on product pages fixed (0.25 -> 0); accessibility and best practices 100. The local "SEO" score is low only because indexing is off without SITE_INDEXABLE.

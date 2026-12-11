@@ -8,7 +8,8 @@ import { shopLocale } from "@/lib/shop/locale";
 import { Suspense } from "react";
 import { DELIVERY_METHODS, type DeliveryMethod } from "@/lib/shop/orders";
 import { getShopSettings, type ShopSettings } from "@/lib/shop/settings";
-import { localeAlternates } from "@/lib/site";
+import { localeAlternates, SITE_URL } from "@/lib/site";
+import { breadcrumbList, faqPage, ldJson } from "@/lib/seo/structured";
 
 const isInfoPage = (v: string): v is InfoPage => (INFO_PAGES as readonly string[]).includes(v);
 
@@ -30,6 +31,11 @@ export default async function InfoPageView({ params }: PageProps<"/[locale]/info
   const doc = (locale === "ru" ? infoRu : infoPl)[page];
   return (
     <article className="mx-auto max-w-3xl space-y-6">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(breadcrumbList(SITE_URL, [[doc.title, `/${locale}/info/${page}`]])) }} />
+      {page === "faq" && (
+        // Questions and answers as structured data: search engines and AI answers can quote them directly.
+        <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(faqPage(doc.sections.map((s) => ({ q: s.h, a: s.p.join(" ") })))) }} />
+      )}
       <h1 className="text-2xl font-semibold">{doc.title}</h1>
       {/* Sections read the shop settings (delivery prices, terms) from the database on each request. */}
       <Suspense fallback={<div className="h-40 animate-pulse rounded bg-zinc-100" />}>
