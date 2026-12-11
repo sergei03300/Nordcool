@@ -261,7 +261,13 @@ export async function setOrderStatus(fd: FormData) {
   if (!Number.isInteger(id) || !s.orderStatus.enumValues.includes(status)) return;
   const [before] = await db.select().from(s.orders).where(eq(s.orders.id, id));
   if (!before) return;
-  if (status === before.status) return;
+  // Tracking number is saved with the status form (the field is optional).
+  const tracking = fd.has("trackingNumber") ? String(fd.get("trackingNumber") ?? "").trim().replace(/\s+/g, "").slice(0, 64) || null : before.trackingNumber;
+  if (tracking !== before.trackingNumber) {
+    await db.update(s.orders).set({ trackingNumber: tracking }).where(eq(s.orders.id, id));
+    await db.insert(s.orderEvents).values({ orderId: id, kind: "note", note: tracking ? `Номер посылки: ${tracking}` : "Номер посылки удалён" });
+  }
+  if (status === before.status) { refresh(); return; }
   await db.transaction(async (tx) => {
     await tx.update(s.orders).set({ status, ...(status === "paid" && !before.paidAt ? { paidAt: new Date() } : {}) }).where(eq(s.orders.id, id));
     await tx.insert(s.orderEvents).values({ orderId: id, kind: "status", fromStatus: before.status, toStatus: status });
@@ -272,7 +278,7 @@ export async function setOrderStatus(fd: FormData) {
     const locale = before.locale === "ru" ? "ru" : "pl";
     await enqueueMail(db, {
       kind: "order_status", to: before.email, orderId: id,
-      mail: orderStatusMail({ number: before.number, locale, fullName: before.fullName, status, orderUrl: `${SITE_URL}/${locale}/order/${before.number}` }),
+      mail: orderStatusMail({ number: before.number, locale, fullName: before.fullName, status, orderUrl: `${SITE_URL}/${locale}/order/${before.number}`, trackingNumber: tracking }),
     });
     after(() => deliverPending().catch((e) => console.error("mail delivery failed", e)));
   }

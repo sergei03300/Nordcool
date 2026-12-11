@@ -51,6 +51,11 @@ assert.ok(orderConfirmationMail({ ...order, locale: "ru", payment: { method: "pa
 assert.ok(c.text.includes("Link do płatności"), "old orders without a payment method keep the old text");
 assert.ok(newOrderStaffMail({ ...order, payment: { method: "pay_on_pickup" }, email: "a@b.c", phone: "1", companyName: null, nip: null, adminUrl: "x" }).text.includes("Оплата: при самовывозе"));
 
+const shipped = orderStatusMail({ number: order.number, locale: "pl", fullName: "Jan", status: "shipped", orderUrl: order.orderUrl, trackingNumber: "620000123456789012345678" });
+assert.ok(shipped.text.includes("Numer przesyłki do śledzenia: 620000123456789012345678"));
+assert.ok(shipped.html.includes("inpost.pl/sledzenie-przesylek?number=620000123456789012345678"));
+assert.ok(!orderStatusMail({ number: order.number, locale: "pl", fullName: "Jan", status: "paid", orderUrl: order.orderUrl, trackingNumber: "X1" }).text.includes("X1"), "tracking only for shipped");
+
 const st = orderStatusMail({ number: order.number, locale: "pl", fullName: "Jan", status: "shipped", orderUrl: order.orderUrl });
 assert.equal(st.subject, "Zamówienie NC-261211-ABC123: wysłane");
 

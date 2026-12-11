@@ -85,6 +85,13 @@
       "when": 1796980512049,
       "tag": "0011_shop_settings",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796981344203,
+      "tag": "0012_tracking_number",
+      "breakpoints": true
     }
   ]
 }

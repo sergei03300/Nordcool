@@ -224,3 +224,6 @@ Brand name and domain: not chosen yet.
 ## Protection against fake orders (2026-12-11)
 - Orders reserve stock, so placing orders is limited: 5 per e-mail per hour and 200 per hour for the whole shop (the customer sees a friendly message).
 - Overview shows bank-transfer orders unpaid past the payment term, with a link to the list; cancelling them returns the goods to stock. (No automatic cancellation: the owner decides.)
+
+## Parcel tracking (2026-12-11)
+- Admin order page: "Номер посылки (InPost)" next to the status. With status "Отправлен" the customer's e-mail and order page show the number with a link to InPost tracking (migration 0012). Changes are logged in the order history.

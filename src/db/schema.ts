@@ -357,6 +357,8 @@ export const orders = pgTable(
     paymentProvider: varchar("payment_provider", { length: 32 }).notNull().default("przelewy24"),
     paymentSessionId: varchar("payment_session_id", { length: 120 }),
     paidAt: timestamp("paid_at", { withTimezone: true }),
+    // Parcel number from the carrier (InPost), shown to the customer and in the "shipped" e-mail.
+    trackingNumber: varchar("tracking_number", { length: 64 }),
 
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },

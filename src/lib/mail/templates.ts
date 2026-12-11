@@ -37,6 +37,7 @@ const T = {
     confirmSubject: (n: string) => `Заказ ${n} принят`,
     confirmIntro: "Спасибо за заказ в NORDCOOL. Мы его получили.",
     paymentSoon: "Ссылку на оплату пришлём отдельно: онлайн-оплата будет подключена позже.",
+    tracking: "Номер посылки для отслеживания",
     transferTitle: "Данные для перевода", recipient: "Получатель", bankAccount: "Номер счёта", bank: "Банк", amount: "Сумма", reference: "Назначение платежа",
     transferDeadline: (d: number) => `Оплатите, пожалуйста, в течение ${d} дней. Заказ отправим после поступления денег.`,
     transferLater: "Номер счёта для перевода пришлём отдельным письмом.",
@@ -60,6 +61,7 @@ const T = {
     confirmSubject: (n: string) => `Zamówienie ${n} przyjęte`,
     confirmIntro: "Dziękujemy za zamówienie w NORDCOOL. Otrzymaliśmy je.",
     paymentSoon: "Link do płatności wyślemy osobno: płatności online zostaną uruchomione wkrótce.",
+    tracking: "Numer przesyłki do śledzenia",
     transferTitle: "Dane do przelewu", recipient: "Odbiorca", bankAccount: "Numer rachunku", bank: "Bank", amount: "Kwota", reference: "Tytuł przelewu",
     transferDeadline: (d: number) => `Prosimy o wpłatę w ciągu ${d} dni. Wyślemy zamówienie po zaksięgowaniu wpłaty.`,
     transferLater: "Numer rachunku do przelewu wyślemy w osobnej wiadomości.",
@@ -163,13 +165,19 @@ export function newOrderStaffMail(d: OrderMailData & { email: string; phone: str
   };
 }
 
-export function orderStatusMail(d: { number: string; locale: MailLocale; fullName: string; status: string; orderUrl: string }): Mail {
+/** Public tracking page for an InPost parcel number. */
+export function trackingUrl(trackingNumber: string): string {
+  return `https://inpost.pl/sledzenie-przesylek?number=${encodeURIComponent(trackingNumber)}`;
+}
+
+export function orderStatusMail(d: { number: string; locale: MailLocale; fullName: string; status: string; orderUrl: string; trackingNumber?: string | null }): Mail {
   const t = T[d.locale];
   const st = t.statuses[d.status] ?? d.status;
+  const track = d.status === "shipped" && d.trackingNumber ? d.trackingNumber : null;
   return {
     subject: t.statusSubject(d.number, st),
-    text: [t.hello(d.fullName), "", t.statusIntro(d.number, st), "", `${t.view}: ${d.orderUrl}`].join("\n"),
-    html: layout(d.locale, `<p>${esc(t.hello(d.fullName))}</p><p>${esc(t.statusIntro(d.number, st))}</p>${button(d.orderUrl, t.view)}`),
+    text: [t.hello(d.fullName), "", t.statusIntro(d.number, st), ...(track ? ["", `${t.tracking}: ${track}`, trackingUrl(track)] : []), "", `${t.view}: ${d.orderUrl}`].join("\n"),
+    html: layout(d.locale, `<p>${esc(t.hello(d.fullName))}</p><p>${esc(t.statusIntro(d.number, st))}</p>${track ? `<p>${esc(t.tracking)}: <a href="${esc(trackingUrl(track))}">${esc(track)}</a></p>` : ""}${button(d.orderUrl, t.view)}`),
   };
 }
 

@@ -47,6 +47,9 @@ async function Order({ params }: PageProps<"/admin/orders/[id]">) {
               </select>
               <button className="rounded bg-zinc-900 px-3 py-1 text-white">Сохранить</button>
             </div>
+            <label className="block text-xs text-zinc-600">Номер посылки (InPost)
+              <input name="trackingNumber" defaultValue={o.trackingNumber ?? ""} placeholder="для статуса «Отправлен»" className="mt-1 block w-full rounded border border-zinc-300 px-2 py-1 font-mono text-sm" />
+            </label>
             <label className="flex items-center gap-1.5 text-xs text-zinc-600"><input type="checkbox" name="notify" value="yes" defaultChecked /> Уведомить покупателя письмом</label>
           </form>
           <p className="mt-2 text-zinc-500">Оплата: {PAYMENT_LABELS[o.paymentProvider] ?? o.paymentProvider}{o.paidAt ? `, оплачен ${o.paidAt.toLocaleString("ru-RU", { timeZone: "Europe/Warsaw" })}` : ", ещё не оплачен"}</p>

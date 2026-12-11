@@ -8,6 +8,7 @@ import { formatPln } from "@/lib/shop/format";
 import { shopLocale } from "@/lib/shop/locale";
 import { orderPayment } from "@/lib/shop/payment-info";
 import { getShopSettings } from "@/lib/shop/settings";
+import { trackingUrl } from "@/lib/mail/templates";
 
 export const metadata: Metadata = { robots: { index: false } };
 
@@ -29,6 +30,9 @@ async function Order({ params }: PageProps<"/[locale]/order/[number]">) {
         <h1 className="text-2xl font-semibold text-emerald-900">{t.order.thanks}</h1>
         <p className="mt-2">{t.order.number}: <span className="font-mono font-semibold">{order.number}</span></p>
         <p className="text-sm text-zinc-600">{t.order.status}: {t.order.statuses[order.status]}</p>
+        {order.trackingNumber && ["shipped", "delivered"].includes(order.status) && (
+          <p className="mt-1 text-sm" data-testid="tracking">{t.order.tracking}: <a href={trackingUrl(order.trackingNumber)} target="_blank" rel="noopener noreferrer" className="font-mono text-brand-700 underline">{order.trackingNumber}</a></p>
+        )}
       </div>
       <PaymentInfo order={order} t={t} locale={locale} days={settings.paymentDays} />
       <table className="w-full text-sm">
