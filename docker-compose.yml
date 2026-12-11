@@ -46,7 +46,7 @@ services:
       DATABASE_URL: postgres://parts:${POSTGRES_PASSWORD}@db:5432/parts_shop
       UPLOAD_DIR: /app/uploads
     ports:
-      - "${APP_PORT:-3000}:3000"
+      - "127.0.0.1:${APP_PORT:-3000}:3000"   # only the local proxy/tunnel reaches the app
     volumes:
       - uploads:/app/uploads
     depends_on:

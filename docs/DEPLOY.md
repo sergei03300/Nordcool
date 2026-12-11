@@ -33,6 +33,16 @@ docker compose exec app npm run content:guides   # buyer guides (pl/ru) into the
 
 Checked 2026-12-11 (again after the day's changes): the image builds with the settings from .env, all 12 migrations run on start, catalog import and demo data work inside the container, all 31 browser tests (`npm run e2e`) pass against it, and the backup command below produces a database dump and a photo archive.
 
+## Private preview (staging) for the owner only
+
+The site is not public until the owner allows it. For viewing it, run it on the server behind Cloudflare Tunnel + Cloudflare Access (both free):
+
+1. Server: Docker setup above with `SITE_INDEXABLE` unset (pages send `noindex`, robots.txt disallows everything). The app port is bound to 127.0.0.1 only; open no ports except SSH.
+2. Cloudflare Zero Trust -> Networks -> Tunnels -> create tunnel `briholm-staging`, install `cloudflared` on the server with the token shown, add a public hostname `test.briholm.pl` -> `http://localhost:3000`. The tunnel creates the DNS record itself; the server needs no public web port.
+3. Zero Trust -> Access -> Applications -> Self-hosted: domain `test.briholm.pl` (whole host, includes /admin), policy "Allow" with "Emails" = the owner's address, login method "One-time PIN". Everyone else gets the Cloudflare login page; search engines see nothing.
+4. `.env`: `NEXT_PUBLIC_SITE_URL=https://test.briholm.pl`, then `docker compose up -d --build`. The admin keeps its own password and 2FA on top of Access.
+5. Going public later (owner's decision only): add `briholm.pl` as a second hostname without the Access policy, set `NEXT_PUBLIC_SITE_URL=https://briholm.pl`, `SITE_INDEXABLE=true`, rebuild.
+
 ## Domains, DNS and HTTPS (Briholm)
 
 1. Cloudflare (free plan): add the zones briholm.pl and briholm.com. At OVHcloud, set the briholm.pl name servers to the two Cloudflare ones; briholm.com bought at Cloudflare Registrar uses them already.
