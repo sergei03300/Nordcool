@@ -110,3 +110,19 @@ test("contact form: validation, message saved, visible in the admin", async ({ p
   await item.locator("button:has-text('Отметить как обработанное')").click();
   await expect(admin.locator("li", { hasText: email })).toHaveCount(0);
 });
+
+test("header search suggests products while typing; arrows and Enter open one", async ({ page }) => {
+  await page.goto("/pl");
+  const box = page.locator("header input[name=q]");
+  await box.fill("58 6052");
+  const list = page.getByTestId("search-suggestions");
+  await expect(list.locator("[role=option]").first()).toContainText("58-60524-03");
+  await box.press("ArrowDown");
+  await box.press("Enter");
+  await expect(page).toHaveURL(/\/pl\/p\//);
+  await expect(page.locator(visible("h1"))).toContainText("58-60524-03");
+  // plain Enter without choosing still goes to the search page
+  await page.locator("header input[name=q]").fill("filtr");
+  await page.locator("header input[name=q]").press("Enter");
+  await expect(page).toHaveURL(/\/pl\/search\?q=filtr/);
+});

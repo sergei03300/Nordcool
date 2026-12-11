@@ -7,6 +7,7 @@ const ru = {
   search: {
     placeholder: "OEM-номер, артикул или название",
     button: "Найти",
+    allResults: "Все результаты",
     title: "Поиск",
     resultsFor: "Результаты по запросу",
     exact: "Точное совпадение по номеру",
@@ -200,6 +201,7 @@ const pl: Dict = {
   search: {
     placeholder: "Numer OEM, indeks lub nazwa",
     button: "Szukaj",
+    allResults: "Wszystkie wyniki",
     title: "Wyszukiwanie",
     resultsFor: "Wyniki dla",
     exact: "Dokładne dopasowanie numeru",

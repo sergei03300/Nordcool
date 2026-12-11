@@ -13,6 +13,7 @@ import { isShopLocale, SHOP_LOCALES } from "@/i18n/config";
 import { getDictionary } from "@/i18n/dictionaries";
 import { LEGAL_PAGES } from "@/lib/legal";
 import { INFO_PAGES } from "@/content/info";
+import { SearchBox } from "@/components/shop/search-box";
 import { SITE_INDEXABLE, SITE_URL } from "@/lib/site";
 
 const inter = Inter({ variable: "--font-inter", subsets: ["latin", "latin-ext", "cyrillic"] });
@@ -51,15 +52,7 @@ export default async function ShopLayout({ children }: LayoutProps<"/[locale]">)
                 <svg aria-hidden width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8"><path d="M12 2v20M3.3 7l17.4 10M3.3 17L20.7 7M9 4l3 2 3-2M9 20l3-2 3 2" /></svg>
                 <span className="text-xl font-bold tracking-wide">NORDCOOL</span>
               </Link>
-              <form action={`/${locale}/search`} className="order-last flex w-full md:order-none md:w-auto md:flex-1">
-                <input
-                  name="q"
-                  placeholder={t.search.placeholder}
-                  aria-label={t.nav.search}
-                  className="w-full rounded-l-md border-0 bg-white px-3 py-2 text-sm text-zinc-900 outline-none"
-                />
-                <button className="rounded-r-md bg-brand-600 px-4 text-sm font-medium hover:bg-brand-700">{t.search.button}</button>
-              </form>
+              <SearchBox locale={locale} placeholder={t.search.placeholder} label={t.nav.search} button={t.search.button} allResults={t.search.allResults} />
               <nav aria-label={t.nav.menu} className="flex flex-wrap items-center gap-1 text-sm">
                 <Link href={`/${locale}/c`} className="rounded-md px-2 py-2 hover:bg-white/10 sm:px-3">{t.nav.catalog}</Link>
                 <Link href={`/${locale}/models`} className="rounded-md px-2 py-2 hover:bg-white/10 sm:px-3">{t.nav.models}</Link>

@@ -159,7 +159,7 @@ Brand name and domain: not chosen yet.
 ## Quality work (2026-12-11)
 - Accessibility: axe-core shows 0 violations on 13 shop pages at 1280px and 390px (contrast, landmarks, skip link, labelled cookie dialog, decorative card images). Header fits a 390px phone (account and cart become icons).
 - Search speed: expression indexes for the normalised OEM/SKU search (exact match uses the index).
-- Browser tests in the repo: `npm run e2e` (Playwright, 28 scenarios: shop, checkout, filters, models, blog, accounts, password reset answer, admin sections, product edit + photo upload, CSV export, overview, sitemap/robots/canonical). See README. Unit tests: `npm test`.
+- Browser tests in the repo: `npm run e2e` (Playwright, 30 scenarios: shop, checkout, filters, models, blog, accounts, password reset answer, admin sections, product edit + photo upload, CSV export, overview, sitemap/robots/canonical). See README. Unit tests: `npm test`.
 - Admin overview (/admin/overview, first item in the menu): orders today/7/30 days, what needs attention (unpaid, to ship, pending/failed e-mails), customers, catalog status, card completeness (no photo, no PL card, no description, no characteristics, no models, no assembly, no cost, no weight, out of stock) with links to the filtered product list. The product list has the same "Заполненность" filter.
 
 ## Deployment package (2026-12-11)
@@ -215,3 +215,7 @@ Brand name and domain: not chosen yet.
 ## Shop settings in the admin (2026-12-11)
 - /admin/settings ("Настройки"): delivery methods on/off and prices, free delivery threshold, payment term for transfers, shipping time for items in stock, pickup hours (table shop_settings, migration 0011). Used by checkout, order totals (always computed on the server), e-mails, the order page and the "Dostawa i płatność" page. Until saved, the code defaults apply (15.99 / 19.99 / 0 PLN, 7 days).
 - Invoices: since 2026 Polish VAT invoices go through KSeF, so the shop should hand orders to an invoicing service with KSeF support (e.g. Fakturownia, inFakt, iFirma) rather than make its own PDF invoices. Needed from the owner/accountant: which service.
+
+## Search suggestions (2026-12-11)
+- The header search shows up to 6 products while typing (number or name, exact number matches first) with photo, OEM and price; arrows + Enter open a product, plain Enter opens the full search page. Works as a normal search form without JavaScript. API: /api/suggest.
+- e2e: 30 scenarios.
