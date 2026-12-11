@@ -7,6 +7,7 @@ import { headers } from "next/headers";
 import { after } from "next/server";
 import { deliverPending, enqueueMail } from "@/lib/mail/outbox";
 import { orderStatusMail } from "@/lib/mail/templates";
+import { releasesStock, returnStock, takeStock } from "@/lib/shop/stock";
 import { SITE_URL } from "@/lib/site";
 import { db } from "@/db";
 import * as s from "@/db/schema";
@@ -264,6 +265,8 @@ export async function setOrderStatus(fd: FormData) {
   await db.transaction(async (tx) => {
     await tx.update(s.orders).set({ status, ...(status === "paid" && !before.paidAt ? { paidAt: new Date() } : {}) }).where(eq(s.orders.id, id));
     await tx.insert(s.orderEvents).values({ orderId: id, kind: "status", fromStatus: before.status, toStatus: status });
+    if (releasesStock(status) && !releasesStock(before.status)) await returnStock(tx, id);
+    if (!releasesStock(status) && releasesStock(before.status)) await takeStock(tx, id);
   });
   if (fd.get("notify") === "yes" && status !== "pending") {
     const locale = before.locale === "ru" ? "ru" : "pl";

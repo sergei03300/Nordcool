@@ -56,15 +56,18 @@ async function Order({ params }: PageProps<"/admin/orders/[id]">) {
       <History orderId={o.id} createdAt={o.createdAt} />
       <Mails orderId={o.id} />
       <table className="w-full rounded border border-zinc-200 bg-white text-sm">
-        <thead className="bg-zinc-100 text-left text-xs uppercase text-zinc-500"><tr><th className="p-2">SKU</th><th className="p-2">Товар</th><th className="p-2 text-right">Цена</th><th className="p-2 text-right">Кол-во</th></tr></thead>
+        <thead className="bg-zinc-100 text-left text-xs uppercase text-zinc-500"><tr><th className="p-2">SKU</th><th className="p-2">Товар</th><th className="p-2 text-right">Цена</th><th className="p-2 text-right">Кол-во</th><th className="p-2 text-right" title="Сколько штук списано со склада; остальное под заказ">Со склада</th></tr></thead>
         <tbody>
           {items.map((i) => (
             <tr key={i.id} className="border-t border-zinc-100">
               <td className="p-2 font-mono">{i.productId ? <Link href={`/admin/products/${i.productId}`} className="text-blue-700 hover:underline">{i.sku}</Link> : i.sku}</td>
               <td className="p-2">{i.name}</td><td className="p-2 text-right">{i.unitPricePln}</td><td className="p-2 text-right">{i.quantity}</td>
+              <td className={`p-2 text-right ${i.stockTaken < i.quantity && !["cancelled", "refunded"].includes(o.status) ? "text-amber-700" : ""}`}>
+                {i.stockTaken}{i.stockTaken < i.quantity && !["cancelled", "refunded"].includes(o.status) && <span className="block text-xs">под заказ: {i.quantity - i.stockTaken}</span>}
+              </td>
             </tr>
           ))}
-          <tr className="border-t font-semibold"><td colSpan={2} className="p-2">Итого (товары {o.subtotalPln} + доставка {o.deliveryCostPln})</td><td colSpan={2} className="p-2 text-right">{o.totalPln} PLN</td></tr>
+          <tr className="border-t font-semibold"><td colSpan={2} className="p-2">Итого (товары {o.subtotalPln} + доставка {o.deliveryCostPln})</td><td colSpan={3} className="p-2 text-right">{o.totalPln} PLN</td></tr>
         </tbody>
       </table>
     </div>

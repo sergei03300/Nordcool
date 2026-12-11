@@ -12,6 +12,7 @@ import { newOrderStaffMail, orderConfirmationMail } from "@/lib/mail/templates";
 import { SITE_URL } from "@/lib/site";
 import { getCartProducts, getCartSuggestions, type ProductCard } from "./catalog";
 import { orderPayment } from "./payment-info";
+import { takeStock } from "./stock";
 import { isPaymentMethod, paymentAllowed } from "./payments";
 import { DELIVERY_METHODS, EMAIL_RE, isDeliveryMethod, newOrderNumber, orderTotals, POSTCODE_PL_RE } from "./orders";
 
@@ -109,6 +110,7 @@ export async function placeOrder(input: CheckoutInput): Promise<CheckoutResult> 
       paymentProvider: payment,
     }).returning({ id: s.orders.id });
     await tx.insert(s.orderItems).values(items.map((i) => ({ ...i, orderId: order.id })));
+    await takeStock(tx, order.id);
 
     const mailData = {
       number, locale, fullName: v("fullName"), items,

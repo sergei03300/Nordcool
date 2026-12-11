@@ -389,6 +389,8 @@ export const orderItems = pgTable("order_items", {
   name: varchar("name", { length: 300 }).notNull(),
   unitPricePln: numeric("unit_price_pln", { precision: 12, scale: 2 }).notNull(),
   quantity: integer("quantity").notNull(),
+  // How many pieces this line took from stock (the rest is "on order"); returned to stock when the order is cancelled.
+  stockTaken: integer("stock_taken").notNull().default(0),
 });
 
 // ---------- E-mail outbox ----------

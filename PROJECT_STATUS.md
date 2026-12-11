@@ -197,3 +197,7 @@ Brand name and domain: not chosen yet.
 - Admin overview warns when the bank account is missing or fails the IBAN check, and when e-mail is not connected.
 - Terms of sale (pl/ru) §4 describe the payment methods; the 7-day term is marked for confirmation.
 - Needed from the owner: company bank account (COMPANY_BANK_ACCOUNT, COMPANY_BANK_NAME), confirm the payment term.
+
+## Stock (2026-12-11)
+- Placing an order takes the pieces from stock (never below zero; what is missing is sold "под заказ / na zamówienie"). Each order line remembers how many pieces it took (order_items.stock_taken, migration 0009).
+- Status "Отменён" or "Возврат" puts exactly those pieces back; moving the order back to an active status takes them again. The admin order page shows "Со склада" and "под заказ" per line.

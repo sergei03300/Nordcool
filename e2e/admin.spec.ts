@@ -131,6 +131,8 @@ test("order: status history, manager note, packing slip", async ({ browser, page
   await admin.uncheck('input[name="notify"]');
   await admin.click("button:has-text('Сохранить')");
   await expect(admin.getByTestId("order-history")).toContainText("→ Оплачен");
+  // NC-0001 is in stock in the demo data: the piece was taken from stock when the order was placed
+  await expect(admin.locator("tbody tr", { hasText: "NC-0001" }).locator("td").nth(4)).toHaveText("1");
   await admin.click("a:has-text('Лист комплектации')");
   await expect(admin.locator(visible("h1"))).toContainText("Lista kompletacyjna");
   await expect(admin.locator("main")).toContainText("NC-0001");
