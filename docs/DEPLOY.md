@@ -30,7 +30,7 @@ docker compose exec app npm run catalog:import   # first catalog load (data/cata
 - Update: `git pull && docker compose up -d --build`.
 - Important: `NEXT_PUBLIC_SITE_URL`, `SITE_INDEXABLE` and all `COMPANY_*` values are built into pre-rendered pages (legal pages, contacts, canonical links). docker-compose passes them to the build from `.env`; after changing any of them run `docker compose up -d --build`, a restart is not enough. Other settings (passwords, SMTP, ORDER_NOTIFY_EMAIL) only need a restart.
 
-Checked 2026-12-11: the image builds, migrations run on start, the catalog import works inside the container, and all 20 browser tests (`npm run e2e`) pass against it, including photo upload.
+Checked 2026-12-11 (again after the day's changes): the image builds with the settings from .env, all 12 migrations run on start, catalog import and demo data work inside the container, all 31 browser tests (`npm run e2e`) pass against it, and the backup command below produces a database dump and a photo archive.
 
 ## Backups (Option A)
 
