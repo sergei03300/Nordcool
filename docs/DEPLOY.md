@@ -32,6 +32,16 @@ docker compose exec app npm run catalog:import   # first catalog load (data/cata
 
 Checked 2026-12-11: the image builds, migrations run on start, the catalog import works inside the container, and all 20 browser tests (`npm run e2e`) pass against it, including photo upload.
 
+## Backups (Option A)
+
+Daily database dump and photo archive, kept for 14 days. Add to the server's crontab (`crontab -e`), in the folder with docker-compose.yml:
+
+```
+30 3 * * * cd /srv/nordcool && mkdir -p backups && docker compose exec -T db pg_dump -U parts parts_shop | gzip > backups/db-$(date +\%F).sql.gz && docker compose run --rm -T --entrypoint tar app czf - -C /app uploads > backups/uploads-$(date +\%F).tgz && find backups -mtime +14 -delete
+```
+
+Copy the `backups` folder off the server too (e.g. the hosting provider's backup space or object storage). Restore: `gunzip -c backups/db-DATE.sql.gz | docker compose exec -T db psql -U parts parts_shop`.
+
 ## Option B: managed platform (Vercel / Railway / Render) + managed PostgreSQL
 
 - Works with the same code. Photos must then go to object storage (S3-compatible: Cloudflare R2, Backblaze B2, AWS S3), because platform disks are not persistent: change `src/lib/media.ts` (single place) and keep the `/media/...` URLs or migrate them.
