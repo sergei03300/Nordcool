@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useState } from "react";
 import { useCart } from "./cart-context";
+import { track } from "@/lib/analytics";
 
 export function CartBadge({ href, label }: { href: string; label: string }) {
   const { count } = useCart();
@@ -21,7 +22,7 @@ export function AddToCart({ id, label, addedLabel, compact = false }: { id: numb
   return (
     <button
       type="button"
-      onClick={() => { add(id); setDone(true); setTimeout(() => setDone(false), 1500); }}
+      onClick={() => { add(id); track("Add to cart"); setDone(true); setTimeout(() => setDone(false), 1500); }}
       className={`${compact ? "px-3 py-1.5 text-sm" : "px-6 py-3"} rounded-md bg-brand-600 font-medium text-white hover:bg-brand-700`}
     >
       {done ? `✓ ${addedLabel}` : label}

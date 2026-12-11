@@ -5,7 +5,7 @@ import { Markdown } from "@/components/markdown";
 import { ProductGrid } from "@/components/shop/product-card";
 import { getArticle } from "@/lib/articles";
 import { shopLocale } from "@/lib/shop/locale";
-import { localeAlternates } from "@/lib/site";
+import { localeAlternates, SITE_NAME } from "@/lib/site";
 
 export async function generateMetadata({ params }: PageProps<"/[locale]/blog/[slug]">): Promise<Metadata> {
   const { locale } = await shopLocale();
@@ -37,7 +37,7 @@ async function Article({ params }: PageProps<"/[locale]/blog/[slug]">) {
   const jsonLd = {
     "@context": "https://schema.org", "@type": "Article", headline: a.title,
     datePublished: new Date(date).toISOString(), image: a.coverUrl ?? undefined,
-    publisher: { "@type": "Organization", name: "Nordcool" }, inLanguage: locale,
+    publisher: { "@type": "Organization", name: SITE_NAME }, inLanguage: locale,
   };
   return (
     <article className="mx-auto max-w-3xl space-y-6">

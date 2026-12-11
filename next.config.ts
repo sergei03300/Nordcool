@@ -1,4 +1,7 @@
 import type { NextConfig } from "next";
+import { analyticsOrigin } from "./src/lib/analytics";
+
+const ANALYTICS = analyticsOrigin();
 
 // Crawlers that get <head> metadata before the page streams (instead of meta tags appended to <body>).
 // Next's default list + Googlebot (its first pass reads raw HTML) + AI search/answer bots, which don't run JavaScript.
@@ -16,11 +19,11 @@ const securityHeaders = [
     key: "Content-Security-Policy",
     value: [
       "default-src 'self'",
-      "script-src 'self' 'unsafe-inline'",
+      `script-src 'self' 'unsafe-inline'${ANALYTICS ? ` ${ANALYTICS}` : ""}`,
       "style-src 'self' 'unsafe-inline'",
       "img-src 'self' data: blob: https:",
       "font-src 'self'",
-      "connect-src 'self'",
+      `connect-src 'self'${ANALYTICS ? ` ${ANALYTICS}` : ""}`,
       "frame-src 'self'",
       "frame-ancestors 'none'",
       "base-uri 'self'",

@@ -1,5 +1,8 @@
 // E-mail templates (ru/pl). Pure functions: data in, { subject, text, html } out. Tested in templates.test.ts.
 
+import { SITE_NAME } from "@/lib/site";
+
+const BRAND = SITE_NAME.toUpperCase();
 export type MailLocale = "ru" | "pl";
 
 export interface Mail { subject: string; text: string; html: string }
@@ -35,7 +38,7 @@ const T = {
   ru: {
     hello: (n: string) => `Здравствуйте, ${n}!`,
     confirmSubject: (n: string) => `Заказ ${n} принят`,
-    confirmIntro: "Спасибо за заказ в NORDCOOL. Мы его получили.",
+    confirmIntro: `Спасибо за заказ в ${BRAND}. Мы его получили.`,
     paymentSoon: "Ссылку на оплату пришлём отдельно: онлайн-оплата будет подключена позже.",
     tracking: "Номер посылки для отслеживания",
     transferTitle: "Данные для перевода", recipient: "Получатель", bankAccount: "Номер счёта", bank: "Банк", amount: "Сумма", reference: "Назначение платежа",
@@ -47,19 +50,19 @@ const T = {
     statusSubject: (n: string, st: string) => `Заказ ${n}: ${st}`,
     statusIntro: (n: string, st: string) => `Статус вашего заказа ${n} изменился: ${st}.`,
     statuses: { pending: "ожидает оплаты", paid: "оплачен", shipped: "отправлен", delivered: "доставлен", cancelled: "отменён", refunded: "деньги возвращены" } as Record<string, string>,
-    welcomeSubject: "Аккаунт в NORDCOOL создан",
+    welcomeSubject: `Аккаунт в ${BRAND} создан`,
     welcomeIntro: "Ваш аккаунт создан. В личном кабинете видны заказы, а ваши данные подставляются при оформлении.",
     account: "Личный кабинет",
-    resetSubject: "Восстановление пароля NORDCOOL",
+    resetSubject: `Восстановление пароля ${BRAND}`,
     resetIntro: "Мы получили запрос на смену пароля. Ссылка действует 1 час и работает один раз.",
     resetButton: "Задать новый пароль",
     resetIgnore: "Если вы не запрашивали смену пароля, просто проигнорируйте это письмо.",
-    footer: "NORDCOOL: запчасти для рефрижераторов. Это автоматическое письмо.",
+    footer: `${BRAND}: запчасти для рефрижераторов. Это автоматическое письмо.`,
   },
   pl: {
     hello: (n: string) => `Dzień dobry, ${n}!`,
     confirmSubject: (n: string) => `Zamówienie ${n} przyjęte`,
-    confirmIntro: "Dziękujemy za zamówienie w NORDCOOL. Otrzymaliśmy je.",
+    confirmIntro: `Dziękujemy za zamówienie w ${BRAND}. Otrzymaliśmy je.`,
     paymentSoon: "Link do płatności wyślemy osobno: płatności online zostaną uruchomione wkrótce.",
     tracking: "Numer przesyłki do śledzenia",
     transferTitle: "Dane do przelewu", recipient: "Odbiorca", bankAccount: "Numer rachunku", bank: "Bank", amount: "Kwota", reference: "Tytuł przelewu",
@@ -71,14 +74,14 @@ const T = {
     statusSubject: (n: string, st: string) => `Zamówienie ${n}: ${st}`,
     statusIntro: (n: string, st: string) => `Status Twojego zamówienia ${n} zmienił się: ${st}.`,
     statuses: { pending: "oczekuje na płatność", paid: "opłacone", shipped: "wysłane", delivered: "dostarczone", cancelled: "anulowane", refunded: "zwrot pieniędzy" } as Record<string, string>,
-    welcomeSubject: "Konto w NORDCOOL zostało utworzone",
+    welcomeSubject: `Konto w ${BRAND} zostało utworzone`,
     welcomeIntro: "Twoje konto zostało utworzone. W panelu widzisz zamówienia, a Twoje dane uzupełniają się przy zamówieniu.",
     account: "Moje konto",
-    resetSubject: "Resetowanie hasła NORDCOOL",
+    resetSubject: `Resetowanie hasła ${BRAND}`,
     resetIntro: "Otrzymaliśmy prośbę o zmianę hasła. Link jest ważny 1 godzinę i działa jeden raz.",
     resetButton: "Ustaw nowe hasło",
     resetIgnore: "Jeśli to nie Ty, zignoruj tę wiadomość.",
-    footer: "NORDCOOL: części do agregatów chłodniczych. To wiadomość automatyczna.",
+    footer: `${BRAND}: części do agregatów chłodniczych. To wiadomość automatyczna.`,
   },
 };
 
@@ -87,7 +90,7 @@ function layout(locale: MailLocale, bodyHtml: string): string {
 <body style="margin:0;background:#f4f4f5;font-family:Arial,Helvetica,sans-serif;color:#18181b">
 <table role="presentation" width="100%" cellpadding="0" cellspacing="0"><tr><td align="center" style="padding:24px 12px">
 <table role="presentation" width="600" cellpadding="0" cellspacing="0" style="max-width:600px;width:100%;background:#ffffff;border-radius:8px">
-<tr><td style="background:#0a2a4a;color:#ffffff;padding:16px 24px;font-size:20px;font-weight:bold;letter-spacing:1px;border-radius:8px 8px 0 0">NORDCOOL</td></tr>
+<tr><td style="background:#0a2a4a;color:#ffffff;padding:16px 24px;font-size:20px;font-weight:bold;letter-spacing:1px;border-radius:8px 8px 0 0">${BRAND}</td></tr>
 <tr><td style="padding:24px;font-size:14px;line-height:1.5">${bodyHtml}</td></tr>
 <tr><td style="padding:16px 24px;font-size:12px;color:#71717a;border-top:1px solid #e4e4e7">${esc(T[locale].footer)}</td></tr>
 </table></td></tr></table></body></html>`;

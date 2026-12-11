@@ -1,4 +1,5 @@
 // schema.org structured data and meta texts. Pure functions (tested in structured.test.ts).
+import { SITE_NAME } from "@/lib/site";
 
 export type Locale = "pl" | "ru";
 
@@ -20,7 +21,7 @@ export function organization(siteUrl: string, c: { name: string; email: string; 
     "@context": "https://schema.org",
     "@type": "Organization",
     "@id": `${siteUrl}/#organization`,
-    name: "NORDCOOL",
+    name: SITE_NAME,
     ...(c.name ? { legalName: c.name } : {}),
     url: siteUrl,
     ...(c.email || c.phone
@@ -36,7 +37,7 @@ export function website(siteUrl: string, locale: Locale) {
     "@context": "https://schema.org",
     "@type": "WebSite",
     "@id": `${siteUrl}/#website-${locale}`,
-    name: "NORDCOOL",
+    name: SITE_NAME,
     url: `${siteUrl}/${locale}`,
     inLanguage: locale,
     publisher: { "@id": `${siteUrl}/#organization` },

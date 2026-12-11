@@ -4,6 +4,8 @@
 import { SHOP_LOCALES, type ShopLocale } from "@/i18n/config";
 
 export const SITE_URL = (process.env.NEXT_PUBLIC_SITE_URL || "http://localhost:3000").replace(/\/$/, "");
+/** Shop brand shown on the site, in e-mails, structured data and llms.txt. Brand not final yet: change NEXT_PUBLIC_SITE_NAME (rebuild needed). */
+export const SITE_NAME = process.env.NEXT_PUBLIC_SITE_NAME || "Nordcool";
 export const SITE_INDEXABLE = process.env.SITE_INDEXABLE === "true";
 
 /** canonical + hreflang alternates for a page whose path depends on the locale. */

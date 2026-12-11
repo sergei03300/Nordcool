@@ -247,3 +247,18 @@ Roles: the owner handles money, legal and brand approval and pays for services w
 - Share image (Open Graph, 1200x630) generated for each language.
 - Metadata for crawlers: Googlebot, Bingbot and AI bots (GPTBot, OAI-SearchBot, ClaudeBot, PerplexityBot and others) get title/description in `<head>` before the page streams (`htmlLimitedBots` in next.config.ts); browsers keep streaming.
 - Speed (Lighthouse mobile, local server): home performance 94, product 90; layout shift on product pages fixed (0.25 -> 0); accessibility and best practices 100. The local "SEO" score is low only because indexing is off without SITE_INDEXABLE.
+- Brand name in one place: NEXT_PUBLIC_SITE_NAME (header, titles, e-mails, structured data, terms, share image). Default "Nordcool"; when the brand is chosen, set it in .env and rebuild.
+
+### AI search (GEO)
+- `/llms.txt`: Markdown map of the shop for AI assistants (key facts: search by OEM, delivery and prices from the admin settings, payment, returns; categories, info pages, full FAQ, articles and models in pl and ru). Built from the database on each request; builder in `src/lib/seo/llms.ts` (unit tests).
+- FAQ structured data now uses the same filled-in texts as the page (delivery prices and terms from the settings).
+- AI crawlers get metadata in `<head>` (see Technical SEO). robots.txt allows all crawlers once SITE_INDEXABLE=true.
+
+### Content
+- Three buyer guides in Polish and Russian (`src/content/guides.ts`): finding a part by OEM number; replacement vs original part; pre-season check of a refrigeration unit (linked to service consumables). `npm run content:guides` copies them into the blog (safe to repeat; overwrites admin edits of these three). No invented specifications: service intervals are left to the unit's manual.
+- Next ideas: guides per part group (fans, sensors, compressors) once real catalog data arrives; answers to real customer questions from /admin/messages.
+
+### Measurement
+- Search Console and Bing Webmaster Tools: set GOOGLE_SITE_VERIFICATION / BING_SITE_VERIFICATION (HTML-tag codes) and rebuild; then submit `/sitemap.xml` in both.
+- Plausible analytics (no cookies, so no consent banner): set NEXT_PUBLIC_PLAUSIBLE_SRC and rebuild; the security policy allows that host automatically. Goals sent: "Add to cart", "Order" (with delivery and payment method), "Contact".
+- Needed from the owner (accounts/payments): Google Search Console and Bing Webmaster Tools (free, need the domain); Plausible (paid, from about 9 EUR/month, or self-hosted on the same server for free).

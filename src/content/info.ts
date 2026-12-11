@@ -1,6 +1,7 @@
 // Customer information pages (pl, ru). Same format as the legal pages: {{field}} = seller details from COMPANY_*,
 // {{price:method}} = delivery price, {{days}} = payment term, {{pickupHours}}, {{shippingDays}}, {{freeFrom}}: from the admin settings. [DO UZUPEŁNIENIA] / [ЗАПОЛНИТЬ] = waits for the owner.
 import type { LegalDoc } from "@/lib/legal";
+import { SITE_NAME } from "@/lib/site";
 
 export const INFO_PAGES = ["delivery", "faq", "about"] as const;
 export type InfoPage = (typeof INFO_PAGES)[number];
@@ -54,7 +55,7 @@ export const infoPl: Record<InfoPage, LegalDoc> = {
   about: {
     title: "O nas",
     sections: [
-      { h: "NORDCOOL", p: [
+      { h: SITE_NAME.toUpperCase(), p: [
         "Sprzedajemy części do agregatów chłodniczych naczep i samochodów: Thermo King i Carrier Transicold. Wyszukiwanie po numerach OEM i modelach agregatów pomaga szybko znaleźć właściwą część.",
         "Sprzedawca: {{name}}, {{address}}, NIP {{nip}}.",
       ]},
@@ -111,7 +112,7 @@ export const infoRu: Record<InfoPage, LegalDoc> = {
   about: {
     title: "О нас",
     sections: [
-      { h: "NORDCOOL", p: [
+      { h: SITE_NAME.toUpperCase(), p: [
         "Продаём запчасти для рефрижераторных установок полуприцепов и грузовиков: Thermo King и Carrier Transicold. Поиск по номерам OEM и моделям установок помогает быстро найти нужную деталь.",
         "Продавец: {{name}}, {{address}}, NIP {{nip}}.",
       ]},

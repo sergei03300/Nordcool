@@ -1,5 +1,6 @@
 // DRAFT. Russian translation for information; the Polish version is binding. Must be reviewed by a lawyer before launch.
 import type { LegalDoc } from "@/lib/legal";
+import { SITE_NAME } from "@/lib/site";
 
 const note = "Это перевод для удобства. Юридическую силу имеет польская версия.";
 
@@ -9,7 +10,7 @@ export const legalRu: Record<string, LegalDoc> = {
     sections: [
       { h: "§1. Общие положения", p: [
         note,
-        "Интернет-магазин Nordcool ведёт {{name}}, {{address}}, NIP {{nip}}, REGON {{regon}}, запись в {{register}} (далее: Продавец). Контакты: {{email}}, тел. {{phone}}.",
+        `Интернет-магазин ${SITE_NAME} ведёт {{name}}, {{address}}, NIP {{nip}}, REGON {{regon}}, запись в {{register}} (далее: Продавец). Контакты: {{email}}, тел. {{phone}}.`,
         "Правила определяют порядок пользования магазином, оформления заказов, доставки, оплаты, отказа от договора и рекламаций. Правила доступны бесплатно до заключения договора, их можно скачать и сохранить.",
         "Магазин продаёт аналоги (неоригинальные запчасти) для рефрижераторных установок. Названия и номера производителей (например, Thermo King, Carrier Transicold) указаны только для подбора.",
         "Цены указаны в польских злотых с НДС. Стоимость доставки показывается до оформления заказа.",

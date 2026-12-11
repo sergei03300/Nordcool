@@ -21,6 +21,7 @@ git clone <repo> nordcool && cd nordcool
 cp .env.example .env        # fill ADMIN_PASSWORD, POSTGRES_PASSWORD, NEXT_PUBLIC_SITE_URL, COMPANY_*, SMTP_*
 docker compose up -d --build
 docker compose exec app npm run catalog:import   # first catalog load (data/catalog.csv)
+docker compose exec app npm run content:guides   # buyer guides (pl/ru) into the blog; run again after they change
 ```
 
 - The app container applies database migrations on every start, then starts the shop on `APP_PORT` (default 3000).

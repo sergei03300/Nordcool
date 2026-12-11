@@ -12,7 +12,7 @@ import { RecentlyViewed } from "@/components/shop/product-strips";
 import { articlesForProduct } from "@/lib/articles";
 import { findProductSlugBySkuSuffix, getProductAttributes, getProductBySlug } from "@/lib/shop/catalog";
 import { displayValue } from "@/lib/attributes";
-import { localeAlternates, SITE_URL } from "@/lib/site";
+import { localeAlternates, SITE_NAME, SITE_URL } from "@/lib/site";
 import { formatPln, netFromGross } from "@/lib/shop/format";
 import { shopLocale } from "@/lib/shop/locale";
 import { getShopSettings } from "@/lib/shop/settings";
@@ -78,7 +78,7 @@ async function Product({ params }: PageProps<"/[locale]/p/[slug]">) {
     mpn: oem[0],
     description: p.shortDescription ?? undefined,
     image: p.images?.length ? p.images.map((u: string) => absoluteImageUrl(u, SITE_URL)) : undefined,
-    brand: { "@type": "Brand", name: "NORDCOOL" },
+    brand: { "@type": "Brand", name: SITE_NAME },
     additionalProperty: attrs.length
       ? attrs.map((a) => ({ "@type": "PropertyValue", name: a.name, value: a.value, ...(a.unit ? { unitText: a.unit } : {}) }))
       : undefined,

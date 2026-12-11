@@ -12,6 +12,7 @@ import { deliveryPriceGrosz, DELIVERY_METHODS, orderTotals, type DeliveryMethod,
 import { groszToPln, plnToGrosz } from "@/lib/pricing";
 import { formatPln } from "@/lib/shop/format";
 import { paymentAllowed, paymentMethodsFor, type PaymentMethod } from "@/lib/shop/payments";
+import { track } from "@/lib/analytics";
 
 const input = "w-full rounded-md border px-3 py-2 text-sm outline-none focus:border-brand-600";
 
@@ -62,6 +63,7 @@ export function CheckoutForm({ locale, t, profile, pricing }: { locale: ShopLoca
           const res = await placeOrder({ ...data, locale, deliveryMethod: method, paymentMethod: payment, lines: priced.map((l) => ({ id: l.id, qty: l.qty })) });
           if (res.ok) {
             setPlaced(true);
+            track("Order", { delivery: method, payment });
             clear();
             router.push(`/${locale}/order/${res.number}`);
           } else {

@@ -1,10 +1,11 @@
 "use client";
 
 import { useSearchParams } from "next/navigation";
-import { startTransition, useActionState } from "react";
+import { startTransition, useActionState, useEffect } from "react";
 import type { ShopLocale } from "@/i18n/config";
 import type { Dictionary } from "@/i18n/dictionaries";
 import { sendContactMessage, type ContactState } from "@/lib/shop/contact-actions";
+import { track } from "@/lib/analytics";
 
 type C = Dictionary["contact"];
 const input = "w-full rounded-md border px-3 py-2 text-sm outline-none focus:border-brand-600";
@@ -12,6 +13,7 @@ const input = "w-full rounded-md border px-3 py-2 text-sm outline-none focus:bor
 export function ContactForm({ locale, c, privacyLabel }: { locale: ShopLocale; c: C; privacyLabel: string }) {
   const [state, action, pending] = useActionState<ContactState, FormData>(sendContactMessage, { ok: false });
   const sku = (useSearchParams().get("sku") ?? "").replace(/[^A-Za-z0-9-]/g, "").slice(0, 64);
+  useEffect(() => { if (state.ok) track("Contact"); }, [state.ok]);
   if (state.ok) return <p role="status" className="rounded-md bg-emerald-50 p-4 text-emerald-900" data-testid="contact-sent">{c.sent}</p>;
   const bad = (k: string) => state.errors?.includes(k);
   const cls = (k: string) => `${input} ${bad(k) ? "border-red-500 bg-red-50" : "border-zinc-300"}`;

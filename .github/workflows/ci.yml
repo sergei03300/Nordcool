@@ -34,7 +34,7 @@ jobs:
       - run: npx tsc --noEmit -p .
       - run: npm test
       - run: npx drizzle-kit migrate
-      - run: npm run catalog:import && npm run demo:enrich
+      - run: npm run catalog:import && npm run demo:enrich && npm run content:guides
       - run: npm run build
       - run: npx playwright install --with-deps chromium
       - run: npx playwright test --trace off

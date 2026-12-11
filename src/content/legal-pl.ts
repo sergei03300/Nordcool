@@ -1,13 +1,14 @@
 // DRAFT legal texts (Polish, binding version). Must be reviewed by a lawyer before launch.
 // {{field}} is replaced with seller details from src/lib/company.ts.
 import type { LegalDoc } from "@/lib/legal";
+import { SITE_NAME } from "@/lib/site";
 
 export const legalPl: Record<string, LegalDoc> = {
   terms: {
     title: "Regulamin sklepu internetowego",
     sections: [
       { h: "§1. Postanowienia ogólne", p: [
-        "Sklep internetowy Nordcool prowadzi {{name}}, {{address}}, NIP {{nip}}, REGON {{regon}}, wpisany do {{register}} (dalej: Sprzedawca). Kontakt: {{email}}, tel. {{phone}}.",
+        `Sklep internetowy ${SITE_NAME} prowadzi {{name}}, {{address}}, NIP {{nip}}, REGON {{regon}}, wpisany do {{register}} (dalej: Sprzedawca). Kontakt: {{email}}, tel. {{phone}}.`,
         "Regulamin określa zasady korzystania ze sklepu, składania zamówień, dostawy, płatności, odstąpienia od umowy i reklamacji. Regulamin jest udostępniany nieodpłatnie przed zawarciem umowy w sposób umożliwiający jego pobranie i zapisanie.",
         "Sklep sprzedaje zamienniki (części nieoryginalne) do agregatów chłodniczych. Nazwy i numery producentów (np. Thermo King, Carrier Transicold) służą wyłącznie do identyfikacji, do jakich urządzeń pasuje część.",
         "Ceny podane są w złotych polskich i zawierają podatek VAT. Koszt dostawy jest podawany przed złożeniem zamówienia.",
