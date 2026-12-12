@@ -51,7 +51,7 @@ async function Customer({ params }: PageProps<"/admin/customers/[id]">) {
       <section className="rounded border border-zinc-200 bg-white p-4 text-sm">
         <h2 className="mb-2 font-semibold">Заказы ({orders.length})</h2>
         {orders.length === 0 ? <p className="text-zinc-500">Заказов нет.</p> : (
-          <table className="w-full">
+          <div className="overflow-x-auto"><table className="w-full">
             <tbody className="divide-y divide-zinc-200">
               {orders.map((o) => (
                 <tr key={o.id}>
@@ -62,7 +62,7 @@ async function Customer({ params }: PageProps<"/admin/customers/[id]">) {
                 </tr>
               ))}
             </tbody>
-          </table>
+          </table></div>
         )}
       </section>
     </div>

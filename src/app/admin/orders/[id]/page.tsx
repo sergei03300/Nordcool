@@ -58,7 +58,7 @@ async function Order({ params }: PageProps<"/admin/orders/[id]">) {
       </div>
       <History orderId={o.id} createdAt={o.createdAt} />
       <Mails orderId={o.id} />
-      <table className="w-full rounded border border-zinc-200 bg-white text-sm">
+      <div className="overflow-x-auto"><table className="w-full rounded border border-zinc-200 bg-white text-sm">
         <thead className="bg-zinc-100 text-left text-xs uppercase text-zinc-500"><tr><th className="p-2">SKU</th><th className="p-2">Товар</th><th className="p-2 text-right">Цена</th><th className="p-2 text-right">Кол-во</th><th className="p-2 text-right" title="Сколько штук списано со склада; остальное под заказ">Со склада</th></tr></thead>
         <tbody>
           {items.map((i) => (
@@ -72,7 +72,7 @@ async function Order({ params }: PageProps<"/admin/orders/[id]">) {
           ))}
           <tr className="border-t font-semibold"><td colSpan={2} className="p-2">Итого (товары {o.subtotalPln} + доставка {o.deliveryCostPln})</td><td colSpan={3} className="p-2 text-right">{o.totalPln} PLN</td></tr>
         </tbody>
-      </table>
+      </table></div>
     </div>
   );
 }

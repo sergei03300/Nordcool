@@ -31,7 +31,7 @@ async function List({ searchParams }: PageProps<"/admin/customers">) {
         <button className="rounded bg-zinc-900 px-3 py-1.5 text-sm text-white">Найти</button>
       </form>
       {rows.length === 0 ? <p className="text-sm text-zinc-500">Покупателей нет.</p> : (
-        <table className="w-full bg-white text-sm">
+        <div className="overflow-x-auto"><table className="w-full bg-white text-sm">
           <thead className="text-left text-zinc-500"><tr><th className="p-2">Email</th><th className="p-2">Имя</th><th className="p-2">Компания</th><th className="p-2">Заказов</th><th className="p-2">Сумма, PLN</th><th className="p-2">Создан</th></tr></thead>
           <tbody className="divide-y divide-zinc-200">
             {rows.map((c) => (
@@ -45,7 +45,7 @@ async function List({ searchParams }: PageProps<"/admin/customers">) {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       )}
     </div>
   );

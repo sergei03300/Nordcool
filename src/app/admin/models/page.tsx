@@ -27,9 +27,9 @@ async function List() {
           <ModelForm initial={m} />
           <div className="mt-2 flex flex-wrap items-center gap-4 text-xs text-zinc-500">
             <a href={`/pl/models/${m.id}`} className="underline">Товаров: {m.count} · в магазине ↗</a>
-            <form action={mergeModel} className="flex items-center gap-1">
+            <form action={mergeModel} className="flex min-w-0 max-w-full flex-wrap items-center gap-1">
               <input type="hidden" name="id" value={m.id} />
-              <select name="into" className="rounded border border-zinc-300 px-1 py-0.5">
+              <select name="into" className="min-w-0 max-w-full rounded border border-zinc-300 px-1 py-0.5">
                 {rows.filter((o) => o.id !== m.id).map((o) => <option key={o.id} value={o.id}>{o.make} {o.modelName}</option>)}
               </select>
               <button className="underline">Объединить в выбранную</button>

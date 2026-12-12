@@ -48,7 +48,7 @@ async function List({ searchParams }: PageProps<"/admin/mail">) {
         ))}
       </nav>
       {rows.length === 0 ? <p className="text-sm text-zinc-500">Писем нет.</p> : (
-        <table className="w-full bg-white text-sm">
+        <div className="overflow-x-auto"><table className="w-full bg-white text-sm">
           <thead className="text-left text-zinc-500"><tr><th className="p-2">Когда</th><th className="p-2">Тип</th><th className="p-2">Кому</th><th className="p-2">Тема</th><th className="p-2">Статус</th></tr></thead>
           <tbody className="divide-y divide-zinc-200">
             {rows.map((m) => (
@@ -61,7 +61,7 @@ async function List({ searchParams }: PageProps<"/admin/mail">) {
               </tr>
             ))}
           </tbody>
-        </table>
+        </table></div>
       )}
     </div>
   );

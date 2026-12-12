@@ -25,7 +25,7 @@ async function List() {
     from articles a left join article_translations t on t.article_id = a.id
     group by a.id order by a.id desc`)).rows as { id: number; status: string; publishedAt: Date | null; titleRu: string | null; titlePl: string | null; products: number }[];
   return (
-    <table className="w-full rounded border border-zinc-200 bg-white text-sm">
+    <div className="overflow-x-auto"><table className="w-full rounded border border-zinc-200 bg-white text-sm">
       <thead className="bg-zinc-100 text-left text-xs uppercase text-zinc-500">
         <tr><th className="p-2">Заголовок</th><th className="p-2">Языки</th><th className="p-2">Статус</th><th className="p-2">Дата</th><th className="p-2 text-right">Товаров</th></tr>
       </thead>
@@ -41,6 +41,6 @@ async function List() {
         ))}
         {rows.length === 0 && <tr><td colSpan={5} className="p-6 text-center text-zinc-500">Статей пока нет</td></tr>}
       </tbody>
-    </table>
+    </table></div>
   );
 }

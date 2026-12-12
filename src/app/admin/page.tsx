@@ -42,7 +42,7 @@ async function ProductList({ searchParams }: { searchParams: PageProps<"/admin">
             {STATUSES.map((st) => `${STATUS_LABELS[st]}: ${counts[st] ?? 0}`).join(" · ")}
           </p>
         </div>
-        <div className="flex gap-2">
+        <div className="flex flex-wrap gap-2">
         <Link href="/admin/products/new" className="rounded bg-zinc-900 px-3 py-1.5 text-sm text-white">+ Новый товар</Link>
         {/* A file download, not a page: a plain link is intended. */}
         <a href="/admin/export" download className="rounded border border-zinc-300 bg-white px-3 py-1.5 text-sm hover:bg-zinc-100">Экспорт CSV</a>

@@ -27,14 +27,14 @@ export function CartView({ locale, t }: { locale: ShopLocale; t: Dictionary }) {
 
   return (
     <div className="space-y-10">
-    <div className="grid gap-8 lg:grid-cols-[1fr_320px]">
+    <div className="grid grid-cols-1 gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
       <ul className="divide-y divide-zinc-200 rounded-lg border border-zinc-200">
         {lines.map((l) => {
           const p = byId.get(l.id);
           return (
-            <li key={l.id} className="flex items-center gap-4 p-4">
+            <li key={l.id} className="flex flex-wrap items-center gap-x-4 gap-y-2 p-4 sm:flex-nowrap">
               <PartImage src={p?.image ?? null} alt={p?.name ?? ""} className="h-16 w-16 shrink-0 rounded" />
-              <div className="min-w-0 flex-1">
+              <div className="min-w-0 flex-1 basis-[calc(100%-5rem)] sm:basis-auto">
                 {p ? <Link href={`/${locale}/p/${p.slug}`} className="font-medium hover:text-brand-700">{p.name}</Link> : <span className="text-red-700">{t.cart.unavailable}</span>}
                 {p && <div className="font-mono text-xs text-zinc-500">{p.sku}</div>}
               </div>
@@ -42,10 +42,10 @@ export function CartView({ locale, t }: { locale: ShopLocale; t: Dictionary }) {
                 <input
                   type="number" min={1} max={999} value={l.qty} aria-label={t.cart.qty}
                   onChange={(e) => setQty(l.id, Math.max(1, Number(e.target.value) || 1))}
-                  className="w-16 rounded border border-zinc-300 px-2 py-1 text-right"
+                  className="ml-20 w-16 rounded border border-zinc-300 px-2 py-1 text-right sm:ml-0"
                 />
               )}
-              <div className="w-28 text-right font-medium">{p ? formatPln(locale, groszToPln(plnToGrosz(p.priceGrossPln) * l.qty)) : "—"}</div>
+              <div className="flex-1 text-right font-medium sm:w-28 sm:flex-none">{p ? formatPln(locale, groszToPln(plnToGrosz(p.priceGrossPln) * l.qty)) : "—"}</div>
               <button onClick={() => remove(l.id)} className="text-sm text-zinc-500 hover:text-red-700" aria-label={t.cart.remove}>✕</button>
             </li>
           );
