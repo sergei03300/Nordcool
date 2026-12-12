@@ -25,6 +25,7 @@ Status: DRAFT. Every product is `draft`, stock is the owner's hypothesis, nothin
 
 ## Conflicts to resolve
 - Pricing: resolved on 2026-12-10. The owner keeps net -3% from the competitor. The business plan's base-price wording is outdated for pricing; its other figures are still used. The 75% gross-margin figure and the scenarios in the plan assume the old base price and need recalculation.
+- Below-cost items: resolved on 2026-12-10. The price is never below landed cost; for 5 items the -3% rule does not apply (see docs/PRICING_RECALC.md).
 - Supplier prices on the "Поставщики Alibaba" sheet are unverified.
 
 ## Open checks

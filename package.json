@@ -6,19 +6,30 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
-    "lint": "eslint"
+    "lint": "eslint",
+    "test": "tsx src/lib/pricing.test.ts && tsx src/lib/catalog.test.ts && tsx src/lib/admin-auth.test.ts && tsx src/lib/shop/orders.test.ts && tsx src/lib/markdown.test.ts && tsx src/lib/media.test.ts && tsx src/lib/attributes.test.ts && tsx src/lib/auth/password.test.ts && tsx src/lib/shop/account-paths.test.ts && tsx src/lib/mail/templates.test.ts && tsx src/lib/admin/order-filters.test.ts && tsx src/lib/shop/payments.test.ts && tsx src/lib/shop/settings.test.ts && tsx src/lib/seo/structured.test.ts && tsx src/lib/seo/llms.test.ts",
+    "catalog:validate": "tsx scripts/validate-catalog.ts",
+    "catalog:import": "tsx scripts/import-catalog.ts",
+    "demo:enrich": "tsx scripts/demo-enrich.ts",
+    "content:guides": "tsx scripts/sync-guides.ts",
+    "e2e": "playwright test",
+    "admin:2fa": "tsx scripts/admin-2fa.ts"
   },
   "dependencies": {
     "dotenv": "^18.0.10",
     "drizzle-orm": "^0.45.4",
     "next": "16.5.1",
+    "nodemailer": "^10.6.6",
     "pg": "^8.23.1",
     "react": "19.3.1",
-    "react-dom": "19.3.1"
+    "react-dom": "19.3.1",
+    "sharp": "^0.35.6"
   },
   "devDependencies": {
+    "@playwright/test": "^1.63.0",
     "@tailwindcss/turbopack": "4.3.3",
     "@types/node": "^20",
+    "@types/nodemailer": "^8.0.2",
     "@types/pg": "^8.23.1",
     "@types/react": "^19",
     "@types/react-dom": "^19",

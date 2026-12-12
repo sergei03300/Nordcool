@@ -1,6 +1,6 @@
-# Business rules (Nordcool)
+# Business rules (Briholm)
 
-Working name: Nordcool. Brand and domain not yet confirmed (see trademark notes in PROJECT_STATUS.md).
+Brand: Briholm (umbrella brand, chosen by the owner 2026-12-11). Domains: briholm.pl (main), briholm.com (redirect).
 
 ## Scope
 - Aftermarket (analog) refrigeration parts for trailer and truck reefer units: Thermo King and Carrier Transicold.
@@ -15,15 +15,16 @@ Working name: Nordcool. Brand and domain not yet confirmed (see trademark notes 
 - Decided by the owner on 2026-12-10: -3% from the competitor's NET price. This overrides the base-price wording in the business plan (Claude Doc 4xEdwu7Fc5EYp4a6xKM25C).
 - Competitor reference: tk.istore.pl (CHŁODNICTWO Rakoniewice). Their listed net price is the reference.
 - Our NET price = competitor NET price x 0.97 (3% below). Rounded to grosz (0.01 PLN).
+- The price is never below our landed cost (owner, 2026-12-10). If -3% would go below cost, the -3% rule does not apply and our NET price = landed cost + 20%, rounded up to the grosz. If -3% is at or above cost, -3% applies as usual.
 - Our GROSS price = our NET x (1 + VAT rate). Default VAT rate 23%. Rounded to grosz.
-- The competitor price and the date it was checked are stored on each product.
+- The competitor price, the date it was checked and our landed cost are stored on each product.
 - Implemented in src/lib/pricing.ts.
 
 ## Catalog
-- Owner creates the catalog in data/catalog.csv using data/catalog-template.csv as the template.
+- Owner creates the catalog in data/catalog.csv using docs/CATALOG_TEMPLATE.csv as the template.
 - Each product needs: SKU, brand, category, names and descriptions in ru and pl, competitor net price, stock, weight and dimensions.
 - Compatibility (equipment models) and relations (analogs, accessories, kits) are referenced by SKU.
-- Import into the database is a separate step, not yet built.
+- Import: `npm run catalog:import` (validates first; report in docs/CATALOG_VALIDATION.md). Editing after import: admin panel at /admin.
 
 ## Delivery and payments (planned)
 - Payments: Przelewy24 (BLIK included). Not yet connected.

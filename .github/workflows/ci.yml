@@ -1,0 +1,46 @@
+name: CI
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: parts
+          POSTGRES_PASSWORD: ci
+          POSTGRES_DB: parts_shop
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U parts -d parts_shop" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://parts:ci@localhost:5432/parts_shop
+      ADMIN_PASSWORD: ci-admin
+      NEXT_TELEMETRY_DISABLED: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm audit --omit=dev --audit-level=high
+      - run: npm run lint
+      - run: npx next typegen && npx tsc --noEmit -p .
+      - run: npm test
+      - run: npx drizzle-kit migrate
+      - run: npm run catalog:import && npm run demo:enrich && npm run content:guides
+      - run: npm run build
+      - run: npx playwright install --with-deps chromium
+      - run: npx playwright test --trace off
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: playwright-results
+          path: test-results/
+          retention-days: 7
