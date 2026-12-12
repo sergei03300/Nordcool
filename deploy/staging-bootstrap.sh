@@ -8,8 +8,8 @@
 #   - clones the shop into /opt/briholm, creates .env with random secrets (noindex, SITE_INDEXABLE=false);
 #   - builds and starts the shop + PostgreSQL (app listens on 127.0.0.1:3000 only), loads the demo catalog;
 #   - Caddy serves test.briholm.pl on 443 with its own certificate (Cloudflare SSL mode "Full").
-# Visitors only reach it through Cloudflare, and Cloudflare Access lets in only the owner's e-mail.
-# The admin password is generated here and printed once at the end (also kept in /opt/briholm/.env, root only).
+# Visitors only reach it through Cloudflare, and every page asks for a login and password (Caddy basic auth).
+# The site and admin passwords are generated here and printed once at the end (also kept in /opt/briholm/.env, root only).
 set -euo pipefail
 
 HOST="${STAGING_HOST:-test.briholm.pl}"
@@ -73,12 +73,24 @@ if [ ! -f .catalog-loaded ]; then
   touch .catalog-loaded
 fi
 
-echo "== 6/6 Caddy for $HOST"
+echo "== 6/6 Caddy for $HOST (login + password for the whole site)"
+NEW_PREVIEW_PASSWORD=""
+if [ ! -f "$DIR/.preview-password" ]; then
+  NEW_PREVIEW_PASSWORD="$(openssl rand -base64 18 | tr -dc 'A-Za-z0-9' | head -c 16)"
+  printf '%s\n' "$NEW_PREVIEW_PASSWORD" > "$DIR/.preview-password"
+  chmod 600 "$DIR/.preview-password"
+fi
+PREVIEW_HASH="$(caddy hash-password --plaintext "$(cat "$DIR/.preview-password")")"
 cat > /etc/caddy/Caddyfile <<EOF
-# Only reachable through Cloudflare (firewall); Cloudflare Access guards the whole host.
+# Only reachable through Cloudflare (firewall). Every page asks for a login (browser prompt);
+# the admin has its own password on top. Pages also send noindex (SITE_INDEXABLE=false).
 https://$HOST {
   tls internal
   encode zstd gzip
+  header X-Robots-Tag "noindex, nofollow"
+  basicauth {
+    briholm $PREVIEW_HASH
+  }
   reverse_proxy 127.0.0.1:3000
 }
 EOF
@@ -87,7 +99,10 @@ systemctl restart caddy
 
 echo
 echo "================ DONE ================"
-echo "Shop:  https://$HOST  (through Cloudflare Access)"
+echo "Shop:  https://$HOST"
+if [ -n "$NEW_PREVIEW_PASSWORD" ]; then
+  echo "Site login: briholm   password: $NEW_PREVIEW_PASSWORD   (asked by the browser before any page)"
+fi
 if [ -n "$NEW_ADMIN_PASSWORD" ]; then
   echo "Admin: https://$HOST/admin   user: admin   password: $NEW_ADMIN_PASSWORD"
   echo "Write the password down now. It is also in $DIR/.env (root only)."
