@@ -98,11 +98,39 @@ EOF
 systemctl enable caddy >/dev/null
 systemctl restart caddy
 
+echo "== extras: automatic security updates, daily database backup, update command"
+cat > /etc/apt/apt.conf.d/20auto-upgrades <<'CFG'
+APT::Periodic::Update-Package-Lists "1";
+APT::Periodic::Unattended-Upgrade "1";
+CFG
+mkdir -p /var/backups/briholm && chmod 700 /var/backups/briholm
+cat > /etc/cron.daily/briholm-backup <<CRON
+#!/bin/sh
+# Daily PostgreSQL dump + weekly photos archive, kept 14 days. Restore: see docs/DEPLOY.md (Backups).
+set -e
+cd $DIR
+docker compose exec -T db pg_dump -U parts -d parts_shop </dev/null | gzip > /var/backups/briholm/db-\$(date +%F).sql.gz
+if [ "\$(date +%u)" = 7 ]; then
+  docker run --rm -v briholm_uploads:/u:ro -v /var/backups/briholm:/b alpine tar czf /b/uploads-\$(date +%F).tgz -C /u .
+fi
+find /var/backups/briholm -type f -mtime +14 -delete
+CRON
+chmod 755 /etc/cron.daily/briholm-backup
+/etc/cron.daily/briholm-backup && echo "first backup: $(ls /var/backups/briholm | tail -1)"
+cat > /usr/local/bin/briholm-update <<UPD
+#!/bin/sh
+# Update the preview to the latest code of the branch and rebuild (passwords and data are kept).
+set -e
+git -C $DIR fetch -q origin $BRANCH && git -C $DIR reset -q --hard origin/$BRANCH
+exec bash $DIR/deploy/staging-bootstrap.sh
+UPD
+chmod 755 /usr/local/bin/briholm-update
+
 echo
 echo "================ DONE ================"
 echo "Shop:  https://$HOST"
 echo "Site login:  briholm   password: $(cat "$DIR/.preview-password")   (asked by the browser before any page)"
 echo "Admin:       https://$HOST/admin   user: admin   password: $(grep '^ADMIN_PASSWORD=' "$DIR/.env" | cut -d= -f2-)"
-echo "Write both passwords down. Show them again any time: sudo bash $DIR/deploy/staging-bootstrap.sh"
+echo "Write both passwords down. Update the site later (also shows the passwords): sudo briholm-update"
 echo "Server IPv4: $(curl -fsS4 https://ifconfig.co 2>/dev/null || hostname -I | awk '{print $1}')"
 echo "======================================"

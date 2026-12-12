@@ -74,6 +74,8 @@ Daily database dump and photo archive, kept for 14 days. Add to the server's cro
 30 3 * * * cd /srv/briholm && mkdir -p backups && docker compose exec -T db pg_dump -U parts parts_shop | gzip > backups/db-$(date +\%F).sql.gz && docker compose run --rm -T --entrypoint tar app czf - -C /app uploads > backups/uploads-$(date +\%F).tgz && find backups -mtime +14 -delete
 ```
 
+Preview server (test.briholm.pl): `deploy/staging-bootstrap.sh` installs this as `/etc/cron.daily/briholm-backup` into `/var/backups/briholm` (OVH also keeps its own daily VPS backup). Update the preview to the latest code: `sudo briholm-update`.
+
 Copy the `backups` folder off the server too (e.g. the hosting provider's backup space or object storage). Restore: `gunzip -c backups/db-DATE.sql.gz | docker compose exec -T db psql -U parts parts_shop`.
 
 ## Option B: managed platform (Vercel / Railway / Render) + managed PostgreSQL
