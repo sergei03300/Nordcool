@@ -1,6 +1,7 @@
 #!/usr/bin/env bash
 # Private preview server (staging) for the owner: Ubuntu 24.04 VPS, one command, safe to re-run.
-#   curl -fsSL https://raw.githubusercontent.com/sergei03300/Nordcool/catalog-validation-admin/deploy/staging-bootstrap.sh | sudo bash
+#   curl -fsSL https://raw.githubusercontent.com/sergei03300/Nordcool/catalog-validation-admin/deploy/staging-bootstrap.sh -o setup.sh && sudo bash setup.sh
+# (docker compose exec reads stdin, so every exec below gets </dev/null; running from a file is safer than curl | bash)
 #
 # What it does:
 #   - installs Docker, Caddy, ufw, unattended security updates;
@@ -62,14 +63,14 @@ EOF
 fi
 
 echo "== 5/6 build and start (takes a few minutes)"
-docker compose up -d --build
+docker compose up -d --build </dev/null
 for i in $(seq 1 60); do
-  docker compose exec -T app wget -qO- http://127.0.0.1:3000/api/health >/dev/null 2>&1 && break
+  docker compose exec -T app wget -qO- http://127.0.0.1:3000/api/health </dev/null >/dev/null 2>&1 && break
   sleep 5
 done
 if [ ! -f .catalog-loaded ]; then
-  docker compose exec -T app npm run -s catalog:import
-  docker compose exec -T app npm run -s demo:enrich
+  docker compose exec -T app npm run -s catalog:import </dev/null
+  docker compose exec -T app npm run -s demo:enrich </dev/null
   touch .catalog-loaded
 fi
 
@@ -100,12 +101,8 @@ systemctl restart caddy
 echo
 echo "================ DONE ================"
 echo "Shop:  https://$HOST"
-if [ -n "$NEW_PREVIEW_PASSWORD" ]; then
-  echo "Site login: briholm   password: $NEW_PREVIEW_PASSWORD   (asked by the browser before any page)"
-fi
-if [ -n "$NEW_ADMIN_PASSWORD" ]; then
-  echo "Admin: https://$HOST/admin   user: admin   password: $NEW_ADMIN_PASSWORD"
-  echo "Write the password down now. It is also in $DIR/.env (root only)."
-fi
+echo "Site login:  briholm   password: $(cat "$DIR/.preview-password")   (asked by the browser before any page)"
+echo "Admin:       https://$HOST/admin   user: admin   password: $(grep '^ADMIN_PASSWORD=' "$DIR/.env" | cut -d= -f2-)"
+echo "Write both passwords down. Show them again any time: sudo bash $DIR/deploy/staging-bootstrap.sh"
 echo "Server IPv4: $(curl -fsS4 https://ifconfig.co 2>/dev/null || hostname -I | awk '{print $1}')"
 echo "======================================"
