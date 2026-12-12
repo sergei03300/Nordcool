@@ -43,6 +43,8 @@ The site is not public until the owner allows it. For viewing it, run it on the 
 4. `.env`: `NEXT_PUBLIC_SITE_URL=https://test.briholm.pl`, then `docker compose up -d --build`. The admin keeps its own password and 2FA on top of Access.
 5. Going public later (owner's decision only): add `briholm.pl` as a second hostname without the Access policy, set `NEXT_PUBLIC_SITE_URL=https://briholm.pl`, `SITE_INDEXABLE=true`, rebuild.
 
+Chosen setup (2026-12-12), no tunnel token needed: OVH VPS-2 (Strasbourg, Ubuntu 24.04) runs `deploy/staging-bootstrap.sh` once from the OVH KVM console (`curl -fsSL https://raw.githubusercontent.com/sergei03300/Nordcool/catalog-validation-admin/deploy/staging-bootstrap.sh | sudo bash`). The script installs Docker, Caddy and ufw, opens only 22 and 443 (443 only from Cloudflare ranges), starts the shop with random secrets and prints the admin password once. In Cloudflare: `A test -> VPS IPv4` (proxied), SSL/TLS mode "Full", and an Access application for `test.briholm.pl` that allows only the owner's e-mail (One-time PIN).
+
 ## Domains, DNS and HTTPS (Briholm)
 
 1. Cloudflare (free plan): add the zones briholm.pl and briholm.com. At OVHcloud, set the briholm.pl name servers to the two Cloudflare ones; briholm.com bought at Cloudflare Registrar uses them already.
