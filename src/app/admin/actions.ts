@@ -1,6 +1,6 @@
 "use server";
 
-import { and, eq, inArray } from "drizzle-orm";
+import { and, eq, inArray, sql } from "drizzle-orm";
 import { refresh } from "next/cache";
 import { redirect } from "next/navigation";
 import { after } from "next/server";
@@ -43,10 +43,6 @@ export async function updateProduct(id: number, _prev: FormState, fd: FormData):
 
   const status = str(fd, "status") as ProductStatus;
   if (!STATUSES.includes(status)) errors.push("Неизвестный статус");
-
-  const categoryRaw = str(fd, "categoryId");
-  const categoryId = categoryRaw ? Number(categoryRaw) : null;
-  if (categoryId !== null && !Number.isInteger(categoryId)) errors.push("Неизвестная категория");
 
   const assemblyRaw = str(fd, "assemblyId");
   const assemblyId = assemblyRaw ? Number(assemblyRaw) : null;
@@ -135,7 +131,7 @@ export async function updateProduct(id: number, _prev: FormState, fd: FormData):
   try {
     await db.transaction(async (tx) => {
       await tx.update(s.products).set({
-        status, categoryId, assemblyId, vatRate, priceGrossPln, competitorPricePln, landedCostPln,
+        status, assemblyId, vatRate, priceGrossPln, competitorPricePln, landedCostPln,
         competitorCheckedAt: str(fd, "competitorCheckedAt") ? new Date(str(fd, "competitorCheckedAt")) : null,
         stockQty, weightG, lengthMm, widthMm, heightMm,
         updatedAt: new Date(),
@@ -193,7 +189,7 @@ export async function updateProduct(id: number, _prev: FormState, fd: FormData):
   return { ok: true, message: `Сохранено: ${priceGrossPln} PLN брутто${note}`, errors: [] };
 }
 
-/** Bulk change for the products ticked in the list: status, category, assembly, a characteristic or compatibility. */
+/** Bulk change for the products ticked in the list: status, assembly node, a characteristic or compatibility (one model or a whole series). */
 export async function bulkUpdate(fd: FormData) {
   await requireAdmin();
   const ids = [...new Set(fd.getAll("ids").map(Number).filter(Number.isInteger))];
@@ -204,10 +200,18 @@ export async function bulkUpdate(fd: FormData) {
   if (field === "status") {
     if (!STATUSES.includes(value as ProductStatus)) return;
     await db.update(s.products).set({ status: value as ProductStatus, updatedAt: now }).where(inArray(s.products.id, ids));
-  } else if (field === "category") {
-    const categoryId = Number(value);
-    if (!Number.isInteger(categoryId)) return;
-    await db.update(s.products).set({ categoryId, updatedAt: now }).where(inArray(s.products.id, ids));
+  } else if (field === "addSeries" || field === "removeSeries") {
+    const seriesId = Number(value);
+    if (!Number.isInteger(seriesId)) return;
+    const idList = sql.join(ids.map((x) => sql`${x}`), sql`, `);
+    if (field === "addSeries") {
+      await db.execute(sql`insert into product_compatibility (product_id, equipment_model_id)
+        select p.id, m.id from products p cross join equipment_models m where p.id in (${idList}) and m.series_id = ${seriesId}
+        on conflict do nothing`);
+    } else {
+      await db.execute(sql`delete from product_compatibility where product_id in (${idList})
+        and equipment_model_id in (select id from equipment_models where series_id = ${seriesId})`);
+    }
   } else if (field === "assembly") {
     const assemblyId = value ? Number(value) : null;
     if (assemblyId !== null && !Number.isInteger(assemblyId)) return;
@@ -300,7 +304,7 @@ export async function createProduct(_prev: FormState, fd: FormData): Promise<For
   const errors: string[] = [];
   const sku = str(fd, "sku").toUpperCase();
   const name = str(fd, "name_ru");
-  const categoryId = Number(str(fd, "categoryId")) || null;
+  const assemblyId = Number(str(fd, "assemblyId")) || null;
   if (!/^[A-Z0-9][A-Z0-9-]{1,63}$/.test(sku)) errors.push("SKU: латинские буквы, цифры и дефис, например NC-0500");
   if (!name) errors.push("Название (ru) обязательно");
   let priceGrossPln = "0.00";
@@ -320,7 +324,7 @@ export async function createProduct(_prev: FormState, fd: FormData): Promise<For
 
   const id = await db.transaction(async (tx) => {
     const [p] = await tx.insert(s.products).values({
-      sku, status: "draft", categoryId, priceGrossPln, competitorPricePln,
+      sku, status: "draft", assemblyId, priceGrossPln, competitorPricePln,
       competitorCheckedAt: competitorPricePln ? new Date() : null,
     }).returning({ id: s.products.id });
     await tx.insert(s.productTranslations).values({ productId: p.id, locale: "ru", name, slug: slugify(`${name}-${sku}`) });

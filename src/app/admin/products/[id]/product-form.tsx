@@ -12,8 +12,6 @@ export interface ProductFormData {
   id: number;
   sku: string;
   status: string;
-  categoryId: string;
-  categories: { id: number; name: string }[];
   assemblyId: string;
   assemblies: { id: number; name: string }[];
   competitorName: string;
@@ -36,7 +34,8 @@ export interface ProductFormData {
   accessory: string;
   kit: string;
   replaces: string;
-  models: { id: number; label: string; checked: boolean }[];
+  /** Compatible models, grouped by make and series ("Thermo King · SLXi"). */
+  models: { id: number; label: string; group: string; checked: boolean }[];
   attributes: { id: number; name: string; unit: string | null; kind: "number" | "text"; value: string }[];
 }
 
@@ -98,12 +97,6 @@ export function ProductForm({ initial }: { initial: ProductFormData }) {
             <Field label="Статус">
               <select name="status" defaultValue={initial.status} className={input}>
                 {Object.entries(STATUS_LABELS).map(([v, l]) => <option key={v} value={v}>{l}</option>)}
-              </select>
-            </Field>
-            <Field label="Категория">
-              <select name="categoryId" defaultValue={initial.categoryId} className={input}>
-                <option value="">— без категории —</option>
-                {initial.categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
               </select>
             </Field>
             <Field label="Узел">
@@ -184,15 +177,23 @@ export function ProductForm({ initial }: { initial: ProductFormData }) {
         </Section>
 
         <Section title="Совместимость с техникой">
-          <div className="max-h-64 space-y-1 overflow-y-auto">
-            {initial.models.map((m) => (
-              <label key={m.id} className="flex items-center gap-2 text-sm">
-                <input type="checkbox" name="models" value={m.id} defaultChecked={m.checked} />
-                {m.label}
-              </label>
+          <p className="text-xs text-zinc-500">Одна деталь может подходить к любому числу моделей: в магазине она появится под каждой из них. Модели и серии: «Марки и серии», «Модели техники».</p>
+          <div className="max-h-80 space-y-3 overflow-y-auto" data-testid="compat-models">
+            {[...new Set(initial.models.map((m) => m.group))].map((g) => (
+              <fieldset key={g}>
+                <legend className="text-xs font-semibold text-zinc-500">{g}</legend>
+                <div className="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+                  {initial.models.filter((m) => m.group === g).map((m) => (
+                    <label key={m.id} className="flex items-center gap-1.5 text-sm">
+                      <input type="checkbox" name="models" value={m.id} defaultChecked={m.checked} />
+                      {m.label}
+                    </label>
+                  ))}
+                </div>
+              </fieldset>
             ))}
           </div>
-          <Field label="Добавить модели" hint="По одной в строке: Марка|Модель, например Thermo King|SLXi 300">
+          <Field label="Добавить модели" hint="По одной в строке: Марка|Модель, например Thermo King|SLXi-300. Новую модель потом поставьте в серию в «Моделях техники».">
             <textarea name="newModels" rows={2} className={area} />
           </Field>
         </Section>

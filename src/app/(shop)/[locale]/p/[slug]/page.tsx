@@ -62,11 +62,26 @@ async function Product({ params }: PageProps<"/[locale]/p/[slug]">) {
 
   const [articles, attrs] = await Promise.all([articlesForProduct(locale, p.id), getProductAttributes(locale, p.id)]);
   const dims = [p.lengthMm, p.widthMm, p.heightMm].every(Boolean) ? `${p.lengthMm}×${p.widthMm}×${p.heightMm} mm` : null;
+  // Breadcrumbs follow the first compatible model in the tree: catalog / make / series / model / node / part.
+  const home = models.find((m) => m.path);
+  const seg = home?.path?.split("/").filter(Boolean) ?? [];
+  const nodeHref = home?.path && p.assemblySlug ? `/${locale}${home.path}/${p.assemblySlug}` : null;
   const crumbs: [string, string][] = [
-    [t.catalog.title, `/${locale}/c`],
-    ...(p.categorySlug ? [[p.categoryName ?? p.categorySlug, `/${locale}/c/${p.categorySlug}`] as [string, string]] : []),
+    [t.catalog.title, `/${locale}/catalog`],
+    ...(home?.path ? [
+      [home.make, `/${locale}/${seg[0]}`],
+      [home.seriesName ?? seg[2], `/${locale}/${seg.slice(0, 3).join("/")}`],
+      [home.modelName, `/${locale}${home.path}`],
+    ] as [string, string][] : []),
+    ...(nodeHref && p.assemblyName ? [[p.assemblyName, nodeHref] as [string, string]] : []),
     [p.name, `/${locale}/p/${p.slug}`],
   ];
+  // Compatible models grouped by make and series: "Thermo King SLXi: SLXi-100, SLXi-300".
+  const modelGroups = [...models.reduce((g, m) => {
+    const key = `${m.make} ${m.seriesName ?? ""}`.trim();
+    g.set(key, [...(g.get(key) ?? []), m]);
+    return g;
+  }, new Map<string, typeof models>())];
   const breadcrumbs = breadcrumbList(SITE_URL, crumbs);
   const settings = await getShopSettings();
   const locker = settings.delivery.methods.inpost_locker;
@@ -98,10 +113,10 @@ async function Product({ params }: PageProps<"/[locale]/p/[slug]">) {
     <div className="space-y-10">
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(jsonLd) }} />
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: ldJson(breadcrumbs) }} />
-      <nav className="text-sm text-zinc-500">
-        <Link href={`/${locale}/c`} className="hover:text-brand-700">{t.catalog.title}</Link>
-        {p.categorySlug && <> / <Link href={`/${locale}/c/${p.categorySlug}`} className="hover:text-brand-700">{p.categoryName}</Link></>}
-        {p.categorySlug && p.assemblySlug && <> / <Link href={`/${locale}/c/${p.categorySlug}?assembly=${p.assemblySlug}`} className="hover:text-brand-700">{p.assemblyName}</Link></>}
+      <nav aria-label="breadcrumbs" className="flex flex-wrap gap-x-1.5 text-sm text-zinc-500">
+        {crumbs.slice(0, -1).map(([name, href], i) => (
+          <span key={href}>{i > 0 && <span aria-hidden>/ </span>}<Link href={href} className="hover:text-brand-700">{name}</Link></span>
+        ))}
       </nav>
 
       <div className="grid gap-8 md:grid-cols-2">
@@ -124,11 +139,18 @@ async function Product({ params }: PageProps<"/[locale]/p/[slug]">) {
             {models.length > 0 && (
               <div>
                 <dt className="font-medium text-zinc-500">{t.product.compatibility}</dt>
-                <dd className="mt-1 flex flex-wrap gap-2">
-                  {models.map((m) => (
-                    <Link key={m.id} href={`/${locale}/models/${m.id}${p.assemblySlug ? `?assembly=${p.assemblySlug}` : ""}`} className="rounded-full border border-zinc-300 bg-white px-2.5 py-1 hover:border-brand-600 hover:text-brand-700">
-                      {m.make} {m.modelName}
-                    </Link>
+                <dd className="mt-1 space-y-2" data-testid="compatibility">
+                  {modelGroups.map(([group, list]) => (
+                    <div key={group}>
+                      <div className="text-xs text-zinc-500">{group}</div>
+                      <div className="mt-1 flex flex-wrap gap-2">
+                        {list.map((m) => m.path ? (
+                          <Link key={m.id} href={`/${locale}${m.path}${p.assemblySlug ? `/${p.assemblySlug}` : ""}`} className="rounded-full border border-zinc-300 bg-white px-2.5 py-1 hover:border-brand-600 hover:text-brand-700">
+                            {m.modelName}
+                          </Link>
+                        ) : <span key={m.id} className="rounded-full border border-zinc-200 bg-white px-2.5 py-1">{m.modelName}</span>)}
+                      </div>
+                    </div>
                   ))}
                 </dd>
               </div>
@@ -155,8 +177,8 @@ async function Product({ params }: PageProps<"/[locale]/p/[slug]">) {
                 <tr key={a.code}>
                   <td className="py-2 text-zinc-500">{a.name}</td>
                   <td className="py-2">
-                    {a.filterable && p.categorySlug
-                      ? <Link href={`/${locale}/c/${p.categorySlug}?spec_${a.code}=${encodeURIComponent(a.value)}`} title={t.catalog.sameSpec} className="hover:text-brand-700 hover:underline">{displayValue(a.value, a.unit, locale)}</Link>
+                    {a.filterable && nodeHref
+                      ? <Link href={`${nodeHref}?spec_${a.code}=${encodeURIComponent(a.value)}`} title={t.catalog.sameSpec} className="hover:text-brand-700 hover:underline">{displayValue(a.value, a.unit, locale)}</Link>
                       : displayValue(a.value, a.unit, locale)}
                   </td>
                 </tr>

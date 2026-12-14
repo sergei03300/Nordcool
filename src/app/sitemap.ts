@@ -17,9 +17,24 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     }));
   const each = (path: string) => Object.fromEntries(SHOP_LOCALES.map((l) => [l, `/${l}${path}`]));
 
-  const [categories, models, products, articles] = await Promise.all([
-    db.execute(sql`select slug from categories where is_active`),
-    db.execute(sql`select id from equipment_models`),
+  const [tree, products, articles] = await Promise.all([
+    // Catalog tree pages: makes, make/type, series, models and model/node pages that have parts.
+    db.execute(sql`
+      with s as (
+        select s.id, mk.slug as make, ut.slug as type, s.slug as series, mk.sort_order as o1, ut.sort_order as o2, s.sort_order as o3
+        from unit_series s join unit_makes mk on mk.id = s.make_id join unit_types ut on ut.id = s.type_id
+        where s.is_active and mk.is_active),
+      m as (select m.id, s.make || '/' || s.type || '/' || s.series || '/' || m.slug as path from equipment_models m join s on s.id = m.series_id where m.slug is not null),
+      nodes as (
+        select distinct m.path || '/' || a.slug as path from m
+        join product_compatibility pc on pc.equipment_model_id = m.id
+        join products p on p.id = pc.product_id and p.status = 'active'
+        join assemblies a on a.id = p.assembly_id or a.id = (select parent_id from assemblies where id = p.assembly_id))
+      select path, 0.8 as priority from (select distinct make as path from s) x
+      union all select path, 0.8 from (select distinct make || '/' || type as path from s) x
+      union all select make || '/' || type || '/' || series, 0.7 from s
+      union all select path, 0.7 from m
+      union all select path, 0.6 from nodes`),
     db.execute(sql`
       select p.updated_at as "updatedAt", jsonb_object_agg(t.locale, t.slug) as slugs
       from products p join product_translations t on t.product_id = p.id
@@ -32,10 +47,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
 
   return [
     ...entry(each(""), undefined, 1),
-    ...entry(each("/c"), undefined, 0.8),
-    ...categories.rows.flatMap((c) => entry(each(`/c/${c.slug}`), undefined, 0.8)),
-    ...entry(each("/models"), undefined, 0.7),
-    ...models.rows.flatMap((m) => entry(each(`/models/${m.id}`), undefined, 0.7)),
+    ...entry(each("/catalog"), undefined, 0.9),
+    ...tree.rows.flatMap((r) => entry(each(`/${r.path}`), undefined, Number(r.priority))),
     ...products.rows.flatMap((p) => {
       const slugs = p.slugs as Record<string, string>;
       // A locale without its own translation shows the Russian text under the Russian slug.

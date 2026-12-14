@@ -68,13 +68,19 @@ export const categoryTranslations = pgTable(
   (t) => [primaryKey({ columns: [t.categoryId, t.locale] })],
 );
 
-// Assembly groups of a refrigeration unit (condenser, evaporator, compressor, engine...).
-// Second axis next to categories: a model page lists its parts by assembly.
-export const assemblies = pgTable("assemblies", {
-  id: serial("id").primaryKey(),
-  slug: varchar("slug", { length: 120 }).notNull().unique(),
-  sortOrder: integer("sort_order").notNull().default(0),
-});
+// Assembly groups ("nodes") of a refrigeration unit: compressor, engine -> filters / belts / gaskets, electrics...
+// Last level of the catalog tree (make -> unit type -> series -> model -> node). Two levels: parent_id points to the
+// parent node; a parent's page also lists the parts of its children.
+export const assemblies = pgTable(
+  "assemblies",
+  {
+    id: serial("id").primaryKey(),
+    parentId: integer("parent_id"),
+    slug: varchar("slug", { length: 120 }).notNull().unique(),
+    sortOrder: integer("sort_order").notNull().default(0),
+  },
+  (t) => [index("assemblies_parent_idx").on(t.parentId)],
+);
 
 export const assemblyTranslations = pgTable(
   "assembly_translations",
@@ -210,18 +216,74 @@ export const productAliases = pgTable(
   ],
 );
 
-// Refrigeration equipment, e.g. Thermo King / Carrier Transicold models.
+// ---------- Catalog tree: make -> unit type -> series -> model ----------
+
+// Unit makes: the top level of the catalog (Thermo King, Carrier Transicold).
+export const unitMakes = pgTable("unit_makes", {
+  id: serial("id").primaryKey(),
+  slug: varchar("slug", { length: 120 }).notNull().unique(), // URL segment: /pl/thermo-king
+  name: varchar("name", { length: 100 }).notNull().unique(), // as in equipment_models.make and the catalog CSV
+  sortOrder: integer("sort_order").notNull().default(0),
+  isActive: boolean("is_active").notNull().default(true),
+});
+
+// Unit types: truck, trailer, container, APU and bus.
+export const unitTypes = pgTable("unit_types", {
+  id: serial("id").primaryKey(),
+  slug: varchar("slug", { length: 120 }).notNull().unique(),
+  sortOrder: integer("sort_order").notNull().default(0),
+});
+
+export const unitTypeTranslations = pgTable(
+  "unit_type_translations",
+  {
+    typeId: integer("type_id")
+      .notNull()
+      .references(() => unitTypes.id, { onDelete: "cascade" }),
+    locale: varchar("locale", { length: 5 }).notNull(),
+    name: varchar("name", { length: 200 }).notNull(),
+  },
+  (t) => [primaryKey({ columns: [t.typeId, t.locale] })],
+);
+
+// Series of one make and unit type (SLXi, T-Series, Vector, Supra...). Slug is unique within the make.
+export const unitSeries = pgTable(
+  "unit_series",
+  {
+    id: serial("id").primaryKey(),
+    makeId: integer("make_id")
+      .notNull()
+      .references(() => unitMakes.id, { onDelete: "cascade" }),
+    typeId: integer("type_id")
+      .notNull()
+      .references(() => unitTypes.id),
+    slug: varchar("slug", { length: 120 }).notNull(),
+    name: varchar("name", { length: 120 }).notNull(),
+    sortOrder: integer("sort_order").notNull().default(0),
+    isActive: boolean("is_active").notNull().default(true),
+  },
+  (t) => [uniqueIndex("unit_series_make_slug_idx").on(t.makeId, t.slug), index("unit_series_type_idx").on(t.typeId)],
+);
+
+// Unit models (SLXi-300, Vector 1950...). One part fits many models through product_compatibility.
+// make stays as text (the catalog CSV names models "Make|Model"); series_id places the model in the tree.
 export const equipmentModels = pgTable(
   "equipment_models",
   {
     id: serial("id").primaryKey(),
     make: varchar("make", { length: 100 }).notNull(), // "Thermo King", "Carrier Transicold"
-    series: varchar("series", { length: 120 }), // e.g. "Magnum", "Ultra"
+    series: varchar("series", { length: 120 }), // legacy free-text series, superseded by series_id
+    seriesId: integer("series_id").references(() => unitSeries.id, { onDelete: "set null" }),
+    slug: varchar("slug", { length: 120 }), // URL segment within the series: /pl/thermo-king/trailer/slxi/slxi-300
     modelName: varchar("model_name", { length: 200 }).notNull(),
+    sortOrder: integer("sort_order").notNull().default(0),
     yearFrom: integer("year_from"),
     yearTo: integer("year_to"),
   },
-  (t) => [uniqueIndex("equipment_models_unique_idx").on(t.make, t.modelName)],
+  (t) => [
+    uniqueIndex("equipment_models_unique_idx").on(t.make, t.modelName),
+    uniqueIndex("equipment_models_series_slug_idx").on(t.seriesId, t.slug),
+  ],
 );
 
 export const productCompatibility = pgTable(

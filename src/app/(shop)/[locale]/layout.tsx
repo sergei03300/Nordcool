@@ -14,6 +14,7 @@ import { getDictionary } from "@/i18n/dictionaries";
 import { LEGAL_PAGES } from "@/lib/legal";
 import { INFO_PAGES } from "@/content/info";
 import { SearchBox } from "@/components/shop/search-box";
+import { UNIT_MAKES } from "@/lib/unit-tree";
 import { Analytics } from "@/components/shop/analytics";
 import { SITE_INDEXABLE, SITE_NAME, SITE_URL } from "@/lib/site";
 
@@ -72,8 +73,10 @@ export default async function ShopLayout({ children }: LayoutProps<"/[locale]">)
               </div>
               <SearchBox locale={locale} placeholder={t.search.placeholder} label={t.nav.search} button={t.search.button} allResults={t.search.allResults} />
               <nav aria-label={t.nav.menu} className="order-last -mx-2 flex w-full flex-wrap items-center gap-1 text-sm md:order-none md:mx-0 md:w-auto">
-                <Link href={`/${locale}/c`} className="rounded-md px-2 py-2 hover:bg-white/10 sm:px-3">{t.nav.catalog}</Link>
-                <Link href={`/${locale}/models`} className="rounded-md px-2 py-2 hover:bg-white/10 sm:px-3">{t.nav.models}</Link>
+                <Link href={`/${locale}/catalog`} className="rounded-md px-2 py-2 hover:bg-white/10 sm:px-3">{t.nav.catalog}</Link>
+                {UNIT_MAKES.map((m) => (
+                  <Link key={m.slug} href={`/${locale}/${m.slug}`} className="rounded-md px-2 py-2 hover:bg-white/10 sm:px-3">{m.name}</Link>
+                ))}
                 <Link href={`/${locale}/blog`} className="rounded-md px-2 py-2 hover:bg-white/10 sm:px-3">{t.nav.blog}</Link>
               </nav>
             </div>

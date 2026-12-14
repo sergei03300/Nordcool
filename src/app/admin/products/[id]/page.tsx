@@ -2,7 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
 import { ProductForm, type ProductFormData } from "./product-form";
-import { getProduct, listAssemblies, listAttributes, listCategories, listEquipmentModels } from "@/lib/admin/products";
+import { getProduct, listAssemblies, listAttributes, listEquipmentModels } from "@/lib/admin/products";
 import { DeleteProduct } from "./delete-product";
 import { ProductPhotos } from "./product-photos";
 import { MAX_IMAGES_PER_PRODUCT } from "@/lib/media";
@@ -18,7 +18,7 @@ export default function EditProductPage({ params }: PageProps<"/admin/products/[
 async function EditProduct({ params }: { params: PageProps<"/admin/products/[id]">["params"] }) {
   const id = Number((await params).id);
   if (!Number.isInteger(id)) notFound();
-  const [data, models, categories, assemblies, attributes] = await Promise.all([getProduct(id), listEquipmentModels(), listCategories(), listAssemblies(), listAttributes()]);
+  const [data, models, assemblies, attributes] = await Promise.all([getProduct(id), listEquipmentModels(), listAssemblies(), listAttributes()]);
   if (!data) notFound();
   const { product: p, translations: t, aliases, modelIds, relations, attributeValues } = data;
 
@@ -37,10 +37,8 @@ async function EditProduct({ params }: { params: PageProps<"/admin/products/[id]
     id: p.id,
     sku: p.sku,
     status: p.status,
-    categoryId: p.categoryId ? String(p.categoryId) : "",
-    categories: categories.map((c) => ({ id: c.id, name: c.name ?? c.slug })),
     assemblyId: p.assemblyId ? String(p.assemblyId) : "",
-    assemblies: assemblies.map((a) => ({ id: a.id, name: a.name ?? a.slug })),
+    assemblies: assemblies.map((a) => ({ id: a.id, name: a.label })),
     competitorName: p.competitorName ?? "",
     competitorPricePln: p.competitorPricePln ?? "",
     competitorCheckedAt: p.competitorCheckedAt ? p.competitorCheckedAt.toISOString().slice(0, 10) : "",
@@ -61,7 +59,7 @@ async function EditProduct({ params }: { params: PageProps<"/admin/products/[id]
     accessory: relList("accessory"),
     kit: relList("kit"),
     replaces: relList("replaces"),
-    models: models.map((m) => ({ id: m.id, label: `${m.make} · ${m.modelName}`, checked: modelIds.has(m.id) })),
+    models: models.map((m) => ({ id: m.id, label: m.modelName, group: m.group, checked: modelIds.has(m.id) })),
     attributes: attributes.map((a) => ({ id: a.id, name: a.nameRu ?? a.code, unit: a.unit, kind: a.kind, value: attributeValues[a.id] ?? "" })),
   };
 

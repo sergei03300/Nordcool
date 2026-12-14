@@ -40,6 +40,15 @@ const securityHeaders = [
 const nextConfig: NextConfig = {
   htmlLimitedBots: HTML_LIMITED_BOTS,
   poweredByHeader: false,
+  // Addresses of the old category catalog (before the brand tree, 2026-12-14). /<locale>/models/<id> is
+  // redirected to its model page by src/app/(shop)/[locale]/models/[id]/route.ts.
+  async redirects() {
+    return [
+      { source: "/:locale(pl|ru)/c", destination: "/:locale/catalog", statusCode: 301 },
+      { source: "/:locale(pl|ru)/c/:slug*", destination: "/:locale/catalog", statusCode: 301 },
+      { source: "/:locale(pl|ru)/models", destination: "/:locale/catalog", statusCode: 301 },
+    ];
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

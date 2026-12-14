@@ -6,15 +6,16 @@ import { createProduct, type FormState } from "../../actions";
 const input = "w-full rounded border border-zinc-300 px-2 py-1.5 text-sm";
 const init: FormState = { ok: false, message: "", errors: [] };
 
-export function NewProductForm({ categories }: { categories: { id: number; name: string }[] }) {
+export function NewProductForm({ assemblies }: { assemblies: { id: number; name: string }[] }) {
   const [state, action, pending] = useActionState(createProduct, init);
   return (
     <form action={action} className="space-y-3 rounded border border-zinc-200 bg-white p-4">
       <label className="block text-sm">SKU<input name="sku" required placeholder="NC-0500" className={`${input} font-mono`} /></label>
       <label className="block text-sm">Название (ru)<input name="name_ru" required className={input} /></label>
-      <label className="block text-sm">Категория
-        <select name="categoryId" className={input}>
-          {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
+      <label className="block text-sm">Узел
+        <select name="assemblyId" className={input}>
+          <option value="">— выберу позже —</option>
+          {assemblies.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
         </select>
       </label>
       <label className="block text-sm">Цена конкурента нетто, PLN (можно позже)<input name="competitorPricePln" inputMode="decimal" className={input} /></label>

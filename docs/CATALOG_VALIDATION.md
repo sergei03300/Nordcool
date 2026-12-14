@@ -1,6 +1,6 @@
 # Отчёт проверки каталога
 
-Файл: `data/catalog.csv`. Проверено: 2026-12-10. Скрипт: `npx tsx scripts/validate-catalog.ts`.
+Файл: `data/catalog.csv`. Проверено: 2026-12-14. Скрипт: `npx tsx scripts/validate-catalog.ts`.
 
 - Строк: 419
 - Ошибок: 0 (импорт возможен)

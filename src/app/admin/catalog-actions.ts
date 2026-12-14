@@ -7,6 +7,7 @@ import * as s from "@/db/schema";
 import { assertAdmin } from "@/lib/admin-session";
 import { ATTRIBUTE_CODE_RE, normalizeAttrValue } from "@/lib/attributes";
 import { slugify } from "@/lib/catalog";
+import { modelSlug } from "@/lib/unit-tree";
 
 async function requireAdmin() {
   await assertAdmin();
@@ -15,41 +16,99 @@ const str = (fd: FormData, k: string) => String(fd.get(k) ?? "").trim();
 
 export interface ActionState { ok: boolean; message: string }
 
-// ---------- Categories ----------
+// ---------- Catalog tree: makes, unit types, series ----------
 
-export async function saveCategory(_prev: ActionState, fd: FormData): Promise<ActionState> {
+/** Latin URL segment: "Thermo King" -> "thermo-king". */
+const urlSlug = (v: string) => modelSlug(v);
+
+export async function saveMake(_prev: ActionState, fd: FormData): Promise<ActionState> {
   await requireAdmin();
   const id = Number(str(fd, "id")) || null;
-  const nameRu = str(fd, "name_ru");
-  const namePl = str(fd, "name_pl");
-  const slug = slugify(str(fd, "slug") || namePl || nameRu).replace(/[^a-z0-9-]/g, "");
+  const name = str(fd, "name");
+  const slug = urlSlug(str(fd, "slug") || name);
   const sortOrder = Number(str(fd, "sortOrder")) || 0;
   const isActive = fd.get("isActive") === "on";
-  if (!nameRu || !namePl) return { ok: false, message: "Нужны названия на ru и pl" };
-  if (!slug) return { ok: false, message: "Адрес (slug) латиницей обязателен" };
-  const [taken] = await db.select({ id: s.categories.id }).from(s.categories).where(eq(s.categories.slug, slug));
-  if (taken && taken.id !== id) return { ok: false, message: `Адрес ${slug} уже занят` };
-
+  if (!name) return { ok: false, message: "Нужно название марки" };
+  const [taken] = await db.select({ id: s.unitMakes.id }).from(s.unitMakes).where(sql`${s.unitMakes.slug} = ${slug} or ${s.unitMakes.name} = ${name}`);
+  if (taken && taken.id !== id) return { ok: false, message: `Марка ${name} (${slug}) уже есть` };
   await db.transaction(async (tx) => {
-    let catId = id;
-    if (catId) await tx.update(s.categories).set({ slug, sortOrder, isActive }).where(eq(s.categories.id, catId));
-    else catId = (await tx.insert(s.categories).values({ slug, sortOrder, isActive }).returning({ id: s.categories.id }))[0].id;
-    for (const [locale, name, description] of [["ru", nameRu, str(fd, "desc_ru")], ["pl", namePl, str(fd, "desc_pl")]] as const) {
-      await tx.insert(s.categoryTranslations).values({ categoryId: catId, locale, name, description: description || null })
-        .onConflictDoUpdate({ target: [s.categoryTranslations.categoryId, s.categoryTranslations.locale], set: { name, description: description || null } });
+    if (id) {
+      const [old] = await tx.select().from(s.unitMakes).where(eq(s.unitMakes.id, id));
+      await tx.update(s.unitMakes).set({ name, slug, sortOrder, isActive }).where(eq(s.unitMakes.id, id));
+      // Models keep the make as text (the catalog CSV names them "Make|Model"): rename it there too.
+      if (old && old.name !== name) await tx.update(s.equipmentModels).set({ make: name }).where(eq(s.equipmentModels.make, old.name));
+    } else {
+      await tx.insert(s.unitMakes).values({ name, slug, sortOrder, isActive });
     }
   });
   refresh();
   return { ok: true, message: "Сохранено" };
 }
 
-export async function deleteCategory(fd: FormData) {
+export async function saveUnitType(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const id = Number(str(fd, "id")) || null;
+  const nameRu = str(fd, "name_ru");
+  const namePl = str(fd, "name_pl");
+  const slug = urlSlug(str(fd, "slug") || namePl);
+  const sortOrder = Number(str(fd, "sortOrder")) || 0;
+  if (!nameRu || !namePl) return { ok: false, message: "Нужны названия на ru и pl" };
+  const [taken] = await db.select({ id: s.unitTypes.id }).from(s.unitTypes).where(eq(s.unitTypes.slug, slug));
+  if (taken && taken.id !== id) return { ok: false, message: `Адрес ${slug} уже занят` };
+  await db.transaction(async (tx) => {
+    let tid = id;
+    if (tid) await tx.update(s.unitTypes).set({ slug, sortOrder }).where(eq(s.unitTypes.id, tid));
+    else tid = (await tx.insert(s.unitTypes).values({ slug, sortOrder }).returning({ id: s.unitTypes.id }))[0].id;
+    for (const [locale, name] of [["ru", nameRu], ["pl", namePl]] as const) {
+      await tx.insert(s.unitTypeTranslations).values({ typeId: tid, locale, name })
+        .onConflictDoUpdate({ target: [s.unitTypeTranslations.typeId, s.unitTypeTranslations.locale], set: { name } });
+    }
+  });
+  refresh();
+  return { ok: true, message: "Сохранено" };
+}
+
+export async function deleteUnitType(fd: FormData) {
   await requireAdmin();
   const id = Number(fd.get("id"));
-  if (!Number.isInteger(id)) return;
-  const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(s.products).where(eq(s.products.categoryId, id));
-  if (n > 0) return; // the page only offers delete for empty categories
-  await db.delete(s.categories).where(eq(s.categories.id, id));
+  if (!Number.isInteger(id) || fd.get("confirm") !== "yes") return;
+  const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(s.unitSeries).where(eq(s.unitSeries.typeId, id));
+  if (n > 0) return; // the page offers delete only for types without series
+  await db.delete(s.unitTypes).where(eq(s.unitTypes.id, id));
+  refresh();
+}
+
+export async function saveSeries(_prev: ActionState, fd: FormData): Promise<ActionState> {
+  await requireAdmin();
+  const id = Number(str(fd, "id")) || null;
+  const makeId = Number(str(fd, "makeId"));
+  const typeId = Number(str(fd, "typeId"));
+  const name = str(fd, "name");
+  const slug = urlSlug(str(fd, "slug") || name);
+  const sortOrder = Number(str(fd, "sortOrder")) || 0;
+  const isActive = fd.get("isActive") === "on";
+  if (!name || !Number.isInteger(makeId) || !Number.isInteger(typeId)) return { ok: false, message: "Нужны марка, тип установки и название серии" };
+  const [taken] = await db.select({ id: s.unitSeries.id }).from(s.unitSeries).where(and(eq(s.unitSeries.makeId, makeId), eq(s.unitSeries.slug, slug)));
+  if (taken && taken.id !== id) return { ok: false, message: `У этой марки уже есть серия с адресом ${slug}` };
+  const [make] = await db.select().from(s.unitMakes).where(eq(s.unitMakes.id, makeId));
+  if (!make) return { ok: false, message: "Неизвестная марка" };
+  await db.transaction(async (tx) => {
+    if (id) {
+      await tx.update(s.unitSeries).set({ makeId, typeId, name, slug, sortOrder, isActive }).where(eq(s.unitSeries.id, id));
+      await tx.update(s.equipmentModels).set({ make: make.name }).where(eq(s.equipmentModels.seriesId, id));
+    } else {
+      await tx.insert(s.unitSeries).values({ makeId, typeId, name, slug, sortOrder, isActive });
+    }
+  });
+  refresh();
+  return { ok: true, message: "Сохранено" };
+}
+
+export async function deleteSeries(fd: FormData) {
+  await requireAdmin();
+  const id = Number(fd.get("id"));
+  if (!Number.isInteger(id) || fd.get("confirm") !== "yes") return;
+  await db.delete(s.unitSeries).where(eq(s.unitSeries.id, id)); // its models stay, without a series (hidden in the shop)
   refresh();
 }
 
@@ -60,13 +119,26 @@ const optYear = (v: string) => (/^\d{4}$/.test(v) ? Number(v) : null);
 export async function saveModel(_prev: ActionState, fd: FormData): Promise<ActionState> {
   await requireAdmin();
   const id = Number(str(fd, "id")) || null;
-  const make = str(fd, "make");
+  const seriesId = Number(str(fd, "seriesId")) || null;
   const modelName = str(fd, "modelName");
-  if (!make || !modelName) return { ok: false, message: "Нужны марка и модель" };
+  const [series] = seriesId
+    ? (await db.execute(sql`select s.id, mk.name as make from unit_series s join unit_makes mk on mk.id = s.make_id where s.id = ${seriesId}`)).rows as { id: number; make: string }[]
+    : [];
+  const make = series?.make ?? str(fd, "make");
+  if (!make || !modelName) return { ok: false, message: "Нужны серия (или марка) и модель" };
+  const slug = series ? urlSlug(str(fd, "slug") || modelName) : null;
   const [dup] = await db.select({ id: s.equipmentModels.id }).from(s.equipmentModels)
     .where(and(eq(s.equipmentModels.make, make), eq(s.equipmentModels.modelName, modelName)));
   if (dup && dup.id !== id) return { ok: false, message: `${make} ${modelName} уже есть. Используйте «Объединить».` };
-  const values = { make, modelName, series: str(fd, "series") || null, yearFrom: optYear(str(fd, "yearFrom")), yearTo: optYear(str(fd, "yearTo")) };
+  if (slug) {
+    const [taken] = await db.select({ id: s.equipmentModels.id }).from(s.equipmentModels)
+      .where(and(eq(s.equipmentModels.seriesId, seriesId!), eq(s.equipmentModels.slug, slug)));
+    if (taken && taken.id !== id) return { ok: false, message: `В этой серии уже есть модель с адресом ${slug}` };
+  }
+  const values = {
+    make, modelName, seriesId: series ? seriesId : null, slug, sortOrder: Number(str(fd, "sortOrder")) || 0,
+    yearFrom: optYear(str(fd, "yearFrom")), yearTo: optYear(str(fd, "yearTo")),
+  };
   if (id) await db.update(s.equipmentModels).set(values).where(eq(s.equipmentModels.id, id));
   else await db.insert(s.equipmentModels).values(values);
   refresh();
@@ -106,14 +178,25 @@ export async function saveAssembly(_prev: ActionState, fd: FormData): Promise<Ac
   const namePl = str(fd, "name_pl");
   const slug = slugify(str(fd, "slug") || namePl || nameRu).replace(/[^a-z0-9-]/g, "");
   const sortOrder = Number(str(fd, "sortOrder")) || 0;
+  const parentId = Number(str(fd, "parentId")) || null;
   if (!nameRu || !namePl) return { ok: false, message: "Нужны названия на ru и pl" };
   if (!slug) return { ok: false, message: "Адрес (slug) латиницей обязателен" };
   const [taken] = await db.select({ id: s.assemblies.id }).from(s.assemblies).where(eq(s.assemblies.slug, slug));
   if (taken && taken.id !== id) return { ok: false, message: `Адрес ${slug} уже занят` };
+  // Two levels only: the parent must be a top node, and a node with children cannot become a child.
+  if (parentId) {
+    if (parentId === id) return { ok: false, message: "Узел не может входить сам в себя" };
+    const [parent] = await db.select().from(s.assemblies).where(eq(s.assemblies.id, parentId));
+    if (!parent || parent.parentId) return { ok: false, message: "Родителем может быть только узел верхнего уровня" };
+    if (id) {
+      const [{ n }] = await db.select({ n: sql<number>`count(*)::int` }).from(s.assemblies).where(eq(s.assemblies.parentId, id));
+      if (n > 0) return { ok: false, message: "У этого узла есть вложенные узлы: он должен остаться верхнего уровня" };
+    }
+  }
   await db.transaction(async (tx) => {
     let aid = id;
-    if (aid) await tx.update(s.assemblies).set({ slug, sortOrder }).where(eq(s.assemblies.id, aid));
-    else aid = (await tx.insert(s.assemblies).values({ slug, sortOrder }).returning({ id: s.assemblies.id }))[0].id;
+    if (aid) await tx.update(s.assemblies).set({ slug, sortOrder, parentId }).where(eq(s.assemblies.id, aid));
+    else aid = (await tx.insert(s.assemblies).values({ slug, sortOrder, parentId }).returning({ id: s.assemblies.id }))[0].id;
     for (const [locale, name] of [["ru", nameRu], ["pl", namePl]] as const) {
       await tx.insert(s.assemblyTranslations).values({ assemblyId: aid, locale, name })
         .onConflictDoUpdate({ target: [s.assemblyTranslations.assemblyId, s.assemblyTranslations.locale], set: { name } });
@@ -127,7 +210,10 @@ export async function deleteAssembly(fd: FormData) {
   await requireAdmin();
   const id = Number(fd.get("id"));
   if (!Number.isInteger(id) || fd.get("confirm") !== "yes") return;
-  await db.delete(s.assemblies).where(eq(s.assemblies.id, id)); // products keep working, their assembly becomes empty
+  await db.transaction(async (tx) => {
+    await tx.update(s.assemblies).set({ parentId: null }).where(eq(s.assemblies.parentId, id)); // children move to the top level
+    await tx.delete(s.assemblies).where(eq(s.assemblies.id, id)); // products keep working, their assembly becomes empty
+  });
   refresh();
 }
 

@@ -10,7 +10,10 @@ export const STATUSES = s.productStatus.enumValues;
 export interface ProductListFilter {
   q?: string;
   status?: string;
-  category?: string;
+  /** Assembly node slug; a parent node includes its children. */
+  node?: string;
+  /** Compatible unit model id. */
+  model?: number;
   issue?: string;
   page?: number;
 }
@@ -42,7 +45,13 @@ export const normalizeNumber = (v: string) => v.toUpperCase().replace(/[\s\-./]/
 export async function listProducts(f: ProductListFilter) {
   const conds = [];
   if (f.status && (STATUSES as readonly string[]).includes(f.status)) conds.push(eq(s.products.status, f.status as ProductStatus));
-  if (f.category) conds.push(eq(s.categories.slug, f.category));
+  if (f.node) {
+    conds.push(sql`${s.products.assemblyId} in (select a.id from assemblies a where a.slug = ${f.node}
+      or a.parent_id = (select id from assemblies where slug = ${f.node}))`);
+  }
+  if (f.model) {
+    conds.push(sql`exists (select 1 from product_compatibility pc where pc.product_id = ${s.products.id} and pc.equipment_model_id = ${f.model})`);
+  }
   if (f.issue && isProductIssue(f.issue)) {
     conds.push(sql`exists (select 1 from products p where p.id = ${s.products.id} and ${PRODUCT_ISSUES[f.issue].where})`);
   }
@@ -68,7 +77,7 @@ export async function listProducts(f: ProductListFilter) {
       sku: s.products.sku,
       status: s.products.status,
       name: s.productTranslations.name,
-      category: s.categories.slug,
+      node: s.assemblies.slug,
       stockQty: s.products.stockQty,
       priceGrossPln: s.products.priceGrossPln,
       competitorPricePln: s.products.competitorPricePln,
@@ -78,7 +87,7 @@ export async function listProducts(f: ProductListFilter) {
     })
     .from(s.products)
     .leftJoin(s.productTranslations, and(eq(s.productTranslations.productId, s.products.id), eq(s.productTranslations.locale, "ru")))
-    .leftJoin(s.categories, eq(s.categories.id, s.products.categoryId));
+    .leftJoin(s.assemblies, eq(s.assemblies.id, s.products.assemblyId));
 
   const [items, [{ total }]] = await Promise.all([
     base.where(where).orderBy(asc(s.products.sku)).limit(PAGE_SIZE).offset((page - 1) * PAGE_SIZE),
@@ -86,26 +95,22 @@ export async function listProducts(f: ProductListFilter) {
       .select({ total: count() })
       .from(s.products)
       .leftJoin(s.productTranslations, and(eq(s.productTranslations.productId, s.products.id), eq(s.productTranslations.locale, "ru")))
-      .leftJoin(s.categories, eq(s.categories.id, s.products.categoryId))
       .where(where),
   ]);
   return { items, total, page, pages: Math.max(1, Math.ceil(total / PAGE_SIZE)) };
 }
 
-export async function listCategories() {
-  return db
-    .select({ id: s.categories.id, slug: s.categories.slug, name: s.categoryTranslations.name })
-    .from(s.categories)
-    .leftJoin(s.categoryTranslations, and(eq(s.categoryTranslations.categoryId, s.categories.id), eq(s.categoryTranslations.locale, "ru")))
-    .orderBy(asc(s.categories.sortOrder));
-}
-
+/** Assembly nodes in tree order: a parent, then its children (label "Двигатель → Фильтры"). */
 export async function listAssemblies() {
-  return db
-    .select({ id: s.assemblies.id, slug: s.assemblies.slug, name: s.assemblyTranslations.name })
-    .from(s.assemblies)
-    .leftJoin(s.assemblyTranslations, and(eq(s.assemblyTranslations.assemblyId, s.assemblies.id), eq(s.assemblyTranslations.locale, "ru")))
-    .orderBy(asc(s.assemblies.sortOrder));
+  const rows = (await db.execute(sql`
+    select a.id, a.slug, a.parent_id as "parentId", coalesce(t.name, a.slug) as name
+    from assemblies a left join assembly_translations t on t.assembly_id = a.id and t.locale = 'ru'
+    order by a.sort_order, a.id`)).rows as { id: number; slug: string; parentId: number | null; name: string }[];
+  const top = rows.filter((r) => !r.parentId || !rows.some((x) => x.id === r.parentId));
+  return top.flatMap((t) => [
+    { ...t, label: t.name },
+    ...rows.filter((c) => c.parentId === t.id).map((c) => ({ ...c, label: `${t.name} → ${c.name}` })),
+  ]);
 }
 
 export async function listAttributes() {
@@ -120,8 +125,23 @@ export async function listAttributes() {
     }[];
 }
 
+/** Unit models in tree order with their series ("Thermo King · SLXi"); models outside the tree come last. */
 export async function listEquipmentModels() {
-  return db.select().from(s.equipmentModels).orderBy(asc(s.equipmentModels.make), asc(s.equipmentModels.modelName));
+  return (await db.execute(sql`
+    select m.id, m.make, m.model_name as "modelName", m.series_id as "seriesId", s.name as "seriesName",
+      coalesce(m.make || ' · ' || s.name, m.make || ' · без серии') as "group"
+    from equipment_models m left join unit_series s on s.id = m.series_id left join unit_makes mk on mk.id = s.make_id
+    left join unit_types ut on ut.id = s.type_id
+    order by mk.sort_order nulls last, m.make, ut.sort_order, s.sort_order, m.sort_order, m.model_name`)).rows as {
+      id: number; make: string; modelName: string; seriesId: number | null; seriesName: string | null; group: string }[];
+}
+
+/** Series for bulk compatibility: "Thermo King · SLXi (5 моделей)". */
+export async function listSeriesOptions() {
+  return (await db.execute(sql`
+    select s.id, mk.name || ' · ' || s.name || ' (' || (select count(*) from equipment_models m where m.series_id = s.id) || ' мод.)' as name
+    from unit_series s join unit_makes mk on mk.id = s.make_id join unit_types ut on ut.id = s.type_id
+    order by mk.sort_order, ut.sort_order, s.sort_order`)).rows as { id: number; name: string }[];
 }
 
 export async function getProduct(id: number) {

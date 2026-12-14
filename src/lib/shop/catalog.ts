@@ -5,6 +5,7 @@ import { db } from "@/db";
 import type { ShopLocale } from "@/i18n/config";
 import { normalizeNumber } from "@/lib/admin/products";
 import { sortValues } from "@/lib/attributes";
+import { scopeCondition, type TreeScope } from "./tree";
 
 export const SHOP_PAGE_SIZE = 24;
 
@@ -40,49 +41,11 @@ async function rows<T>(query: SQL): Promise<T[]> {
   return (await db.execute(query)).rows as T[];
 }
 
-export async function listCategories(locale: ShopLocale) {
-  return rows<{ id: number; slug: string; name: string; description: string | null; count: number }>(sql`
-    select c.id, c.slug, coalesce(tl.name, tr.name, c.slug) as name, coalesce(tl.description, tr.description) as description,
-      (select count(*)::int from products p where p.category_id = c.id and p.status = 'active') as count
-    from categories c
-    left join category_translations tl on tl.category_id = c.id and tl.locale = ${locale}
-    left join category_translations tr on tr.category_id = c.id and tr.locale = 'ru'
-    where c.is_active
-    order by c.sort_order, c.id`);
-}
-
-export async function listModels() {
-  return rows<{ id: number; make: string; modelName: string; count: number }>(sql`
-    select m.id, m.make, m.model_name as "modelName",
-      (select count(*)::int from product_compatibility pc join products p on p.id = pc.product_id
-        where pc.equipment_model_id = m.id and p.status = 'active') as count
-    from equipment_models m
-    order by m.make, m.model_name`);
-}
-
-export async function getModel(id: number) {
-  const [m] = await rows<{ id: number; make: string; modelName: string }>(sql`
-    select id, make, model_name as "modelName" from equipment_models where id = ${id}`);
-  return m ?? null;
-}
-
-/** Assembly groups with the number of active products (optionally only those fitting one model). */
-export async function listAssemblies(locale: ShopLocale, modelId?: number, categorySlug?: string) {
-  const fits = modelId ? sql`and exists (select 1 from product_compatibility pc where pc.product_id = p.id and pc.equipment_model_id = ${modelId})` : sql``;
-  const inCat = categorySlug ? sql`and p.category_id = (select id from categories where slug = ${categorySlug})` : sql``;
-  return rows<{ id: number; slug: string; name: string; count: number }>(sql`
-    select a.id, a.slug, coalesce(tl.name, tr.name, a.slug) as name,
-      (select count(*)::int from products p where p.assembly_id = a.id and p.status = 'active' ${fits} ${inCat}) as count
-    from assemblies a
-    left join assembly_translations tl on tl.assembly_id = a.id and tl.locale = ${locale}
-    left join assembly_translations tr on tr.assembly_id = a.id and tr.locale = 'ru'
-    order by a.sort_order, a.id`);
-}
-
 export interface ListFilter {
+  /** Assembly node; a parent node includes the parts of its children. */
   assemblySlug?: string;
-  categorySlug?: string;
-  modelId?: number;
+  /** Place in the catalog tree: make, unit type, series or model. */
+  scope?: TreeScope;
   page?: number;
   /** Characteristic filters: { code: [values] }; values of one code are OR-ed, codes are AND-ed. */
   specs?: Record<string, string[]>;
@@ -90,9 +53,12 @@ export interface ListFilter {
 
 function baseConds(f: ListFilter): SQL[] {
   const conds: SQL[] = [sql`p.status = 'active'`];
-  if (f.categorySlug) conds.push(sql`p.category_id = (select id from categories where slug = ${f.categorySlug})`);
-  if (f.assemblySlug) conds.push(sql`p.assembly_id = (select id from assemblies where slug = ${f.assemblySlug})`);
-  if (f.modelId) conds.push(sql`exists (select 1 from product_compatibility pc where pc.product_id = p.id and pc.equipment_model_id = ${f.modelId})`);
+  if (f.assemblySlug) {
+    conds.push(sql`p.assembly_id in (select a.id from assemblies a where a.slug = ${f.assemblySlug}
+      or a.parent_id = (select id from assemblies where slug = ${f.assemblySlug}))`);
+  }
+  const scope = f.scope ? scopeCondition(f.scope) : null;
+  if (scope) conds.push(scope);
   return conds;
 }
 
@@ -198,9 +164,11 @@ export async function searchProducts(locale: ShopLocale, q: string) {
   return { exact, other };
 }
 
+export interface ProductModel { id: number; make: string; modelName: string; seriesName: string | null; path: string | null }
+
 export async function getProductBySlug(locale: ShopLocale, slug: string) {
   const [p] = await rows<ProductCard & {
-    categorySlug: string | null; categoryName: string | null; locale: string | null;
+    locale: string | null;
     assemblySlug: string | null; assemblyName: string | null;
     shortDescription: string | null; description: string | null;
     seoTitle: string | null; seoDescription: string | null;
@@ -208,7 +176,6 @@ export async function getProductBySlug(locale: ShopLocale, slug: string) {
     images: string[]; slugs: Record<string, string>;
   }>(sql`
     select ${cardColumns()},
-      c.slug as "categorySlug", coalesce(ctl.name, ctr.name) as "categoryName",
       asm.slug as "assemblySlug", coalesce(atl.name, atr.name) as "assemblyName",
       coalesce(tl.short_description, tr.short_description) as "shortDescription",
       coalesce(tl.description, tr.description) as description,
@@ -218,9 +185,6 @@ export async function getProductBySlug(locale: ShopLocale, slug: string) {
       p.image_urls as images,
       (select jsonb_object_agg(t.locale, t.slug) from product_translations t where t.product_id = p.id) as slugs
     from products p ${cardJoins(locale)}
-    left join categories c on c.id = p.category_id
-    left join category_translations ctl on ctl.category_id = c.id and ctl.locale = ${locale}
-    left join category_translations ctr on ctr.category_id = c.id and ctr.locale = 'ru'
     left join assemblies asm on asm.id = p.assembly_id
     left join assembly_translations atl on atl.assembly_id = asm.id and atl.locale = ${locale}
     left join assembly_translations atr on atr.assembly_id = asm.id and atr.locale = 'ru'
@@ -230,9 +194,18 @@ export async function getProductBySlug(locale: ShopLocale, slug: string) {
 
   const [aliases, models, relations] = await Promise.all([
     rows<{ number: string; kind: string }>(sql`select number, kind from product_aliases where product_id = ${p.id} order by id`),
-    rows<{ id: number; make: string; modelName: string }>(sql`
-      select m.id, m.make, m.model_name as "modelName" from product_compatibility pc
-      join equipment_models m on m.id = pc.equipment_model_id where pc.product_id = ${p.id} order by m.make, m.model_name`),
+    // Compatible models in tree order, with their catalog address (path is null for a model outside the tree).
+    rows<ProductModel>(sql`
+      select m.id, m.make, m.model_name as "modelName", s.name as "seriesName",
+        case when s.id is not null and m.slug is not null and s.is_active and mk.is_active
+          then '/' || mk.slug || '/' || ut.slug || '/' || s.slug || '/' || m.slug end as path
+      from product_compatibility pc
+      join equipment_models m on m.id = pc.equipment_model_id
+      left join unit_series s on s.id = m.series_id
+      left join unit_makes mk on mk.id = s.make_id
+      left join unit_types ut on ut.id = s.type_id
+      where pc.product_id = ${p.id}
+      order by mk.sort_order nulls last, m.make, ut.sort_order, s.sort_order, m.sort_order, m.model_name`),
     // Analogs work both ways; other relations are read from this product.
     rows<ProductCard & { kind: string }>(sql`
       select r.kind, ${cardColumns()} from (

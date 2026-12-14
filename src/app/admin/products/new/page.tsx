@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { Suspense } from "react";
 import { NewProductForm } from "./new-product-form";
-import { listCategories } from "@/lib/admin/products";
+import { listAssemblies } from "@/lib/admin/products";
 
 export default function NewProductPage() {
   return (
@@ -15,6 +15,6 @@ export default function NewProductPage() {
 }
 
 async function Form() {
-  const categories = await listCategories();
-  return <NewProductForm categories={categories.map((c) => ({ id: c.id, name: c.name ?? c.slug }))} />;
+  const assemblies = await listAssemblies();
+  return <NewProductForm assemblies={assemblies.map((a) => ({ id: a.id, name: a.label }))} />;
 }

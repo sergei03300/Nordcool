@@ -22,7 +22,7 @@ Brand: Briholm (umbrella brand, chosen by the owner 2026-12-11). Domains: brihol
 
 ## Catalog
 - Owner creates the catalog in data/catalog.csv using docs/CATALOG_TEMPLATE.csv as the template.
-- Each product needs: SKU, brand, category, names and descriptions in ru and pl, competitor net price, stock, weight and dimensions.
+- Each product needs: SKU, brand, assembly node, compatible unit models, names and descriptions in ru and pl, competitor net price, stock, weight and dimensions.
 - Compatibility (equipment models) and relations (analogs, accessories, kits) are referenced by SKU.
 - Import: `npm run catalog:import` (validates first; report in docs/CATALOG_VALIDATION.md). Editing after import: admin panel at /admin.
 

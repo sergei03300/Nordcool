@@ -19,7 +19,7 @@ test("admin needs a sign-in; wrong password is refused", async ({ browser, reque
 test("admin sections open", async ({ browser }) => {
   const page = await adminPage(browser);
   for (const [path, heading] of [
-    ["/admin/overview", "Сводка"], ["/admin", "Товары"], ["/admin/categories", "Категории"], ["/admin/assemblies", "Узлы"], ["/admin/attributes", "Характеристики"],
+    ["/admin/overview", "Сводка"], ["/admin", "Товары"], ["/admin/tree", "Марки и серии"], ["/admin/assemblies", "Узлы"], ["/admin/attributes", "Характеристики"],
     ["/admin/models", "Модели"], ["/admin/articles", "Статьи"], ["/admin/orders", "Заказы"], ["/admin/customers", "Покупатели"], ["/admin/mail", "Письма"], ["/admin/messages", "Сообщения"], ["/admin/settings", "Настройки"],
   ] as const) {
     await page.goto(path);
@@ -189,4 +189,44 @@ test("shop settings: free delivery threshold and pickup hours reach the shop", a
     await admin.click("button:has-text('Сохранить')");
     await expect(admin.locator("form [role=status]")).toHaveText("Сохранено");
   }
+});
+
+test("catalog tree: new series and model appear in the shop, products get the whole series", async ({ browser }) => {
+  const page = await adminPage(browser);
+  const tag = `E2E${Date.now() % 100000}`;
+  await page.goto("/admin/tree");
+  const form = page.locator("details:has(summary:has-text('Новая серия Thermo King')) form");
+  await page.locator("summary:has-text('Новая серия Thermo King')").click();
+  await form.locator("select[name='typeId']").selectOption({ label: "Грузовики и фургоны" });
+  await form.locator("input[name='name']").fill(tag);
+  await form.locator("button:has-text('Создать')").click();
+  await expect(form.getByText("Сохранено")).toBeVisible();
+
+  await page.goto("/admin/models");
+  const mform = page.locator("form").filter({ has: page.locator("button:has-text('Создать')") }).first();
+  const seriesSel = mform.locator("select[name='seriesId']");
+  await seriesSel.selectOption((await seriesSel.locator(`option:has-text('Thermo King · ${tag}')`).getAttribute("value"))!);
+  await mform.locator("input[name='modelName']").fill(`${tag}-100`);
+  await mform.locator("button:has-text('Создать')").click();
+  await expect(mform.getByText("Сохранено")).toBeVisible();
+
+  // Bulk: tick the first product on the list and add every model of the new series.
+  await page.goto("/admin");
+  await page.locator("input[name='ids']").first().check();
+  await page.locator("select[name='bulkField']").selectOption("addSeries");
+  const bulkSel = page.locator("select[name='bulkValue']");
+  await bulkSel.selectOption((await bulkSel.locator(`option:has-text('Thermo King · ${tag}')`).getAttribute("value"))!);
+  await page.click("button:has-text('Применить')");
+
+  const slug = tag.toLowerCase();
+  await expect.poll(async () => (await page.request.get(`/pl/thermo-king/truck/${slug}/${slug}-100`)).status()).toBe(200);
+  await page.goto(`/pl/thermo-king/truck/${slug}/${slug}-100`);
+  await expect(page.locator(visible("[data-testid='parts-total']"))).toContainText("1");
+
+  // Clean up: delete the series (the model stays without a series and disappears from the shop).
+  await page.goto("/admin/tree");
+  const row = page.locator("[data-testid='series-row']").filter({ has: page.locator(`input[name='name'][value='${tag}']`) });
+  await row.locator("input[name='confirm']").check();
+  await row.locator("button:has-text('Удалить')").click();
+  await expect(page.locator(`input[name='name'][value='${tag}']`)).toHaveCount(0);
 });

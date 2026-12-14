@@ -1,10 +1,10 @@
 // Buyer guides (pl, ru), kept in the code and copied into the articles table by `npm run content:guides`.
 // Each guide is one article; `key` is its Polish slug and identifies it on later runs (texts are updated, not duplicated).
-// `category`: products of this category are listed under the article (first 8 active). Markdown: see src/lib/markdown.ts.
+// `nodes`: products of these assembly nodes are listed under the article (first 8 active). Markdown: see src/lib/markdown.ts.
 // Facts only: no invented specifications or service intervals; for those the texts point to the unit's manual.
 
 export interface GuideText { slug: string; title: string; excerpt: string; seoDescription: string; body: string }
-export interface Guide { key: string; category?: string; pl: GuideText; ru: GuideText }
+export interface Guide { key: string; nodes?: string[]; pl: GuideText; ru: GuideText }
 
 export const GUIDES: Guide[] = [
   {
@@ -29,7 +29,7 @@ Jeśli numeru części nie da się odczytać, potrzebny będzie model i numer se
 ## Jak wyszukać część w sklepie
 
 1. Wpisz numer w wyszukiwarkę na górze strony. Spacje, kropki i myślniki nie mają znaczenia: \`78-1234\` i \`781234\` dadzą ten sam wynik.
-2. Jeśli znasz tylko model agregatu, otwórz [dobór po modelu](/pl/models) i wybierz zespół, np. wentylatory albo filtry.
+2. Jeśli znasz tylko model agregatu, otwórz [katalog](/pl/catalog), wybierz markę, serię i model agregatu, a potem zespół, np. wentylatory albo filtry.
 3. W karcie produktu sprawdź listę numerów OEM, modele agregatów i wymiary.
 
 ## Numer został zastąpiony
@@ -56,7 +56,7 @@ Producenci czasem zastępują stary numer nowym. W karcie produktu widać, któr
 ## Как искать деталь на сайте
 
 1. Введите номер в поиск вверху страницы. Пробелы, точки и дефисы не важны: \`78-1234\` и \`781234\` дадут одинаковый результат.
-2. Если известна только модель агрегата, откройте [подбор по технике](/ru/models) и выберите узел, например вентиляторы или фильтры.
+2. Если известна только модель агрегата, откройте [каталог](/ru/catalog), выберите марку, серию и модель установки, а затем узел, например вентиляторы или фильтры.
 3. В карточке товара проверьте список OEM-номеров, модели агрегатов и размеры.
 
 ## Номер заменён новым
@@ -121,7 +121,7 @@ Prace przy układzie chłodniczym, w tym odzysk i napełnianie czynnika, może w
   },
   {
     key: "przeglad-agregatu-chlodniczego-przed-sezonem",
-    category: "service-consumables",
+    nodes: ["engine-filters", "engine-belts"],
     pl: {
       slug: "przeglad-agregatu-chlodniczego-przed-sezonem",
       title: "Przegląd agregatu chłodniczego przed sezonem: lista kontrolna",
@@ -146,7 +146,7 @@ Agregaty Thermo King i Carrier mają funkcję testu przed trasą (pre-trip). Uru
 
 ## Części, które warto mieć
 
-Filtry, paski i bezpieczniki to części, które najczęściej wymienia się przy przeglądzie. Znajdziesz je w kategorii [Materiały eksploatacyjne do serwisu](/pl/c/service-consumables) i poniżej. Jeśli nie wiesz, która część pasuje, [dobierz ją po modelu agregatu](/pl/models).`,
+Filtry, paski i bezpieczniki to części, które najczęściej wymienia się przy przeglądzie. W [katalogu](/pl/catalog) wybierz model agregatu i zespół „Silnik”: tam są filtry i paski. Kilka z nich jest poniżej. Jeśli nie wiesz, która część pasuje, wpisz numer OEM w wyszukiwarkę.`,
     },
     ru: {
       slug: "podgotovka-refrizheratora-k-sezonu",
@@ -172,7 +172,7 @@ Filtry, paski i bezpieczniki to części, które najczęściej wymienia się prz
 
 ## Какие запчасти держать под рукой
 
-Фильтры, ремни и предохранители меняют при ТО чаще всего. Они есть в категории [Расходники для ТО](/ru/c/service-consumables) и ниже. Если не уверены, какая деталь подходит, [подберите её по модели агрегата](/ru/models).`,
+Фильтры, ремни и предохранители меняют при ТО чаще всего. В [каталоге](/ru/catalog) выберите модель установки и узел «Двигатель»: там фильтры и ремни. Несколько из них ниже. Если не уверены, какая деталь подходит, введите OEM-номер в поиск.`,
     },
   },
 ];

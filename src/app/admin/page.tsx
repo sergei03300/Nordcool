@@ -3,7 +3,7 @@ import { Suspense } from "react";
 import { bulkUpdate, recalcAllPrices } from "./actions";
 import { BulkBar } from "./bulk-bar";
 import { STATUS_LABELS } from "@/lib/admin/labels";
-import { countByStatus, listAssemblies, listAttributes, listCategories, listEquipmentModels, listProducts, PRODUCT_ISSUES, STATUSES } from "@/lib/admin/products";
+import { countByStatus, listAssemblies, listAttributes, listEquipmentModels, listProducts, listSeriesOptions, PRODUCT_ISSUES, STATUSES } from "@/lib/admin/products";
 
 
 export default function AdminProductsPage({ searchParams }: PageProps<"/admin">) {
@@ -18,15 +18,16 @@ const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) 
 
 async function ProductList({ searchParams }: { searchParams: PageProps<"/admin">["searchParams"] }) {
   const sp = await searchParams;
-  const filter = { q: one(sp.q), status: one(sp.status), category: one(sp.category), issue: one(sp.issue), page: Number(one(sp.page)) || 1 };
-  const [{ items, total, page, pages }, categories, counts, assemblies, attributes, models] = await Promise.all([
-    listProducts(filter),
-    listCategories(),
+  const filter = { q: one(sp.q), status: one(sp.status), node: one(sp.node), model: one(sp.model), issue: one(sp.issue), page: Number(one(sp.page)) || 1 };
+  const [{ items, total, page, pages }, counts, assemblies, attributes, models, series] = await Promise.all([
+    listProducts({ ...filter, model: Number(filter.model) || undefined }),
     countByStatus(),
     listAssemblies(),
     listAttributes(),
     listEquipmentModels(),
+    listSeriesOptions(),
   ]);
+  const modelGroups = [...new Set(models.map((m) => m.group))];
   const pageHref = (p: number) => {
     const u = new URLSearchParams({ ...filter, page: String(p) });
     for (const [k, v] of [...u]) if (!v) u.delete(k);
@@ -61,25 +62,31 @@ async function ProductList({ searchParams }: { searchParams: PageProps<"/admin">
           <option value="">Все статусы</option>
           {STATUSES.map((st) => <option key={st} value={st}>{STATUS_LABELS[st]}</option>)}
         </select>
-        <select name="category" defaultValue={filter.category} className="rounded border border-zinc-300 px-2 py-1.5 text-sm">
-          <option value="">Все категории</option>
-          {categories.map((c) => <option key={c.id} value={c.slug}>{c.name ?? c.slug}</option>)}
+        <select name="node" defaultValue={filter.node} className="rounded border border-zinc-300 px-2 py-1.5 text-sm">
+          <option value="">Все узлы</option>
+          {assemblies.map((a) => <option key={a.id} value={a.slug}>{a.label}</option>)}
+        </select>
+        <select name="model" defaultValue={filter.model} className="max-w-56 rounded border border-zinc-300 px-2 py-1.5 text-sm">
+          <option value="">Все модели</option>
+          {modelGroups.map((g) => (
+            <optgroup key={g} label={g}>{models.filter((m) => m.group === g).map((m) => <option key={m.id} value={m.id}>{m.modelName}</option>)}</optgroup>
+          ))}
         </select>
         <select name="issue" defaultValue={filter.issue} className="rounded border border-zinc-300 px-2 py-1.5 text-sm">
           <option value="">Любая заполненность</option>
           {Object.entries(PRODUCT_ISSUES).map(([k, v]) => <option key={k} value={k}>{v.label}</option>)}
         </select>
         <button className="rounded bg-zinc-900 px-3 py-1.5 text-sm text-white">Найти</button>
-        {(filter.q || filter.status || filter.category || filter.issue) && <Link href="/admin" className="px-2 py-1.5 text-sm text-zinc-500 underline">Сбросить</Link>}
+        {(filter.q || filter.status || filter.node || filter.model || filter.issue) && <Link href="/admin" className="px-2 py-1.5 text-sm text-zinc-500 underline">Сбросить</Link>}
       </form>
 
       <form action={bulkUpdate}>
         <BulkBar
           total={total}
-          categories={categories.map((c) => ({ id: c.id, name: c.name ?? c.slug }))}
-          assemblies={assemblies.map((a) => ({ id: a.id, name: a.name ?? a.slug }))}
+          series={series}
+          assemblies={assemblies.map((a) => ({ id: a.id, name: a.label }))}
           attributes={attributes.map((a) => ({ id: a.id, name: a.nameRu ?? a.code, unit: a.unit }))}
-          models={models.map((m) => ({ id: m.id, name: `${m.make} ${m.modelName}` }))}
+          models={models.map((m) => ({ id: m.id, name: `${m.group} · ${m.modelName}` }))}
         />
         <div className="overflow-x-auto rounded border border-zinc-200 bg-white">
           <table className="w-full text-sm">
@@ -89,7 +96,7 @@ async function ProductList({ searchParams }: { searchParams: PageProps<"/admin">
                 <th className="p-2">SKU</th>
                 <th className="p-2">Название (ru)</th>
                 <th className="p-2">OEM</th>
-                <th className="p-2">Категория</th>
+                <th className="p-2">Узел</th>
                 <th className="p-2">Статус</th>
                 <th className="p-2 text-right">Остаток</th>
                 <th className="p-2 text-right">Конкурент нетто</th>
@@ -105,7 +112,7 @@ async function ProductList({ searchParams }: { searchParams: PageProps<"/admin">
                   <td className="p-2 font-mono"><Link href={`/admin/products/${p.id}`} className="text-blue-700 hover:underline">{p.sku}</Link></td>
                   <td className="p-2">{p.name ?? "—"}</td>
                   <td className="p-2 font-mono text-xs">{p.oem ?? "—"}</td>
-                  <td className="p-2 text-xs">{categories.find((c) => c.slug === p.category)?.name ?? p.category}</td>
+                  <td className="p-2 text-xs">{assemblies.find((a) => a.slug === p.node)?.label ?? <span className="text-amber-600">нет</span>}</td>
                   <td className="p-2">{STATUS_LABELS[p.status]}</td>
                   <td className="p-2 text-right">{p.stockQty}</td>
                   <td className="p-2 text-right">{p.competitorPricePln ?? "—"}</td>

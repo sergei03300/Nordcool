@@ -18,13 +18,13 @@ async function main() {
           on conflict (article_id, locale) do update set slug = excluded.slug, title = excluded.title, excerpt = excluded.excerpt,
             body_md = excluded.body_md, seo_description = excluded.seo_description`);
       }
-      if (g.category) {
+      if (g.nodes?.length) {
         await tx.execute(sql`delete from article_products where article_id = ${id}`);
         await tx.execute(sql`
           insert into article_products (article_id, product_id, sort_order)
           select ${id}, p.id, row_number() over (order by p.stock_qty desc, p.id) - 1
-          from products p join categories c on c.id = p.category_id
-          where c.slug = ${g.category} and p.status = 'active'
+          from products p join assemblies a on a.id = p.assembly_id
+          where a.slug in (${sql.join(g.nodes.map((n) => sql`${n}`), sql`, `)}) and p.status = 'active'
           order by p.stock_qty desc, p.id limit 8`);
       }
       console.log(`${found.length ? "updated" : "added"}: ${g.key}`);

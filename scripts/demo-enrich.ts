@@ -4,7 +4,8 @@
 // - PL translations for every product
 // - analog relations (same component, shared equipment model) and accessories (consumables for the same models)
 // - status "active" for every product, so the shop shows them
-// - assembly group for every product (from the component name)
+// - assembly node of the catalog tree for every product (from the component name)
+// - extra compatibility with truck, container and APU models, so every branch of the tree has parts
 // - one demo article (ru, pl) linked to service consumables
 // - demo characteristics (voltage, refrigerant, connection, diameter, ...) with values picked by component
 // Run: npm run demo:enrich
@@ -38,15 +39,24 @@ const PL_NODES: Record<string, string> = {
   "Прочее (фитинги, подшипники)": "Inne (złączki, łożyska)",
 };
 
-// Component (from the stock sheet) -> assembly group.
+// Component (from the stock sheet) -> assembly node of the catalog tree.
 const NODE_ASSEMBLY: Record<string, string> = {
-  "Баки и ресиверы": "refrigeration-circuit", "Вентиляторы": "condenser", "Виброгасители": "refrigeration-circuit",
-  "Выхлоп": "fuel-exhaust", "Генератор": "electrical", "Датчики и реле давления": "refrigeration-circuit",
-  "Капремонт: двигатель": "engine", "Капремонт: компрессор": "compressor", "Клапаны": "refrigeration-circuit",
-  "Корпусные панели": "body", "Муфта": "drive", "Насосы и термостат": "engine", "Натяжители и ролики": "drive",
-  "Радиаторы / конденсатор": "condenser", "Ремни": "drive", "Соленоиды и катушки": "electrical", "Стартер": "electrical",
-  "Фильтры и осушители": "engine", "Электрика": "electrical", "Двигатель (навесное, уплотнения)": "engine",
+  "Баки и ресиверы": "refrigeration-circuit", "Вентиляторы": "fans-motors", "Виброгасители": "refrigeration-circuit",
+  "Выхлоп": "engine-fuel-exhaust", "Генератор": "electrical", "Датчики и реле давления": "electrical",
+  "Капремонт: двигатель": "repair-kits", "Капремонт: компрессор": "repair-kits", "Клапаны": "refrigeration-circuit",
+  "Корпусные панели": "body", "Муфта": "engine-belts", "Насосы и термостат": "engine", "Натяжители и ролики": "engine-belts",
+  "Радиаторы / конденсатор": "condenser", "Ремни": "engine-belts", "Соленоиды и катушки": "electrical", "Стартер": "electrical",
+  "Фильтры и осушители": "engine-filters", "Электрика": "electrical", "Двигатель (навесное, уплотнения)": "engine-gaskets",
   "Компрессор (уплотнения, клапаны)": "compressor", "Прочее (фитинги, подшипники)": "refrigeration-circuit",
+};
+// Service consumables: offered as accessories to other parts of the same units.
+const CONSUMABLES = new Set(["Фильтры и осушители", "Ремни"]);
+
+// The stock sheet only covers trailer units. Demo: some parts also fit truck, container and APU models of the
+// same make, so every branch of the catalog tree has parts to show.
+const DEMO_EXTRA_MODELS: Record<string, string[]> = {
+  "Thermo King": ["T-600R", "T-800R", "T-1000R", "T-1200R", "UT-800", "UT-1200", "V-300", "V-500", "Magnum Plus", "TriPac Evolution"],
+  "Carrier Transicold": ["Supra 750", "Supra 850", "Supra 950", "Supra 1150", "Xarios 500", "Xarios 600", "Maxima 1300", "PrimeLINE"],
 };
 
 // Demo characteristics. Upserted by code; owner-made characteristics are left alone.
@@ -98,7 +108,7 @@ function pick<T>(list: readonly T[], seed: string, salt: string): T {
   return list[h % list.length];
 }
 
-interface Row { id: number; sku: string; node: string; oem: string | null; category: string; models: number[]; modelNames: string[] }
+interface Row { id: number; sku: string; node: string; oem: string | null; models: number[]; modelNames: string[] }
 
 async function main() {
   // Demo data rewrites names, relations and statuses: never on a live shop.
@@ -107,13 +117,12 @@ async function main() {
     process.exit(1);
   }
   const products = (await db.execute(sql`
-    select p.id, p.sku, t.name as node, c.slug as category,
+    select p.id, p.sku, t.name as node,
       (select string_agg(a.number, ', ' order by a.id) from product_aliases a where a.product_id = p.id and a.kind = 'oem') as oem,
       coalesce((select array_agg(pc.equipment_model_id order by pc.equipment_model_id) from product_compatibility pc where pc.product_id = p.id), '{}') as models,
       coalesce((select array_agg(m.make || ' ' || m.model_name order by m.make, m.model_name) from product_compatibility pc join equipment_models m on m.id = pc.equipment_model_id where pc.product_id = p.id), '{}') as "modelNames"
     from products p
     join product_translations t on t.product_id = p.id and t.locale = 'ru'
-    left join categories c on c.id = p.category_id
     order by p.id`)).rows as unknown as Row[];
 
   // Names already enriched on an earlier run look like "Node — OEM"; recover the component name.
@@ -146,6 +155,23 @@ async function main() {
       }
     }
 
+    // Demo compatibility with truck, container and APU models (see DEMO_EXTRA_MODELS).
+    const treeModels = (await tx.execute(sql`select id, make, model_name as "modelName" from equipment_models where series_id is not null`)).rows as { id: number; make: string; modelName: string }[];
+    const makeOf = new Map((await tx.execute(sql`select pc.product_id as "productId", min(m.make) as make from product_compatibility pc
+      join equipment_models m on m.id = pc.equipment_model_id group by pc.product_id`)).rows.map((r) => [r.productId as number, r.make as string]));
+    for (const p of products) {
+      const make = makeOf.get(p.id);
+      const extra = make ? DEMO_EXTRA_MODELS[make] ?? [] : [];
+      if (!extra.length || pick([0, 1, 2], p.sku, "extra") === 0) continue;
+      const names = new Set([pick(extra, p.sku, "m1"), pick(extra, p.sku, "m2")]);
+      for (const m of treeModels.filter((x) => x.make === make && names.has(x.modelName))) {
+        await tx.execute(sql`insert into product_compatibility (product_id, equipment_model_id) values (${p.id}, ${m.id}) on conflict do nothing`);
+      }
+    }
+    // Old demo models outside the tree (e.g. "SLXi 200/300") that no part uses any more.
+    await tx.execute(sql`delete from equipment_models m where m.series_id is null
+      and not exists (select 1 from product_compatibility pc where pc.equipment_model_id = m.id)`);
+
     for (const p of products) {
       const slug = NODE_ASSEMBLY[p.node];
       if (slug) await tx.execute(sql`update products set assembly_id = (select id from assemblies where slug = ${slug}) where id = ${p.id}`);
@@ -153,7 +179,7 @@ async function main() {
 
     await tx.execute(sql`delete from product_relations`);
     const shares = (a: Row, b: Row) => a.models.some((m) => b.models.includes(m));
-    const consumables = products.filter((p) => p.category === "service-consumables");
+    const consumables = products.filter((p) => CONSUMABLES.has(p.node));
     for (const p of products) {
       // Analogs: same component, at least one shared model. Stored one way; the shop shows them both ways.
       const analogs = products.filter((o) => o.id > p.id && o.node === p.node && shares(o, p)).slice(0, 3);
@@ -161,7 +187,7 @@ async function main() {
         await tx.execute(sql`insert into product_relations (from_product_id, to_product_id, kind, sort_order) values (${p.id}, ${o.id}, 'analog', ${i}) on conflict do nothing`);
       }
       // Accessories: service consumables for the same equipment.
-      if (p.category !== "service-consumables") {
+      if (!CONSUMABLES.has(p.node)) {
         const acc = consumables.filter((o) => shares(o, p)).slice(0, 4);
         for (const [i, o] of acc.entries()) {
           await tx.execute(sql`insert into product_relations (from_product_id, to_product_id, kind, sort_order) values (${p.id}, ${o.id}, 'accessory', ${i}) on conflict do nothing`);
@@ -197,12 +223,12 @@ async function main() {
     const bodyPl = [
       "## Kiedy robić przegląd", "Przegląd agregatu warto zrobić co 1500–2000 motogodzin lub przed sezonem letnim. **To demonstracyjny tekst** pokazujący, jak artykuł łączy się z katalogiem.",
       "", "## Co wymienić", "- filtry paliwa, oleju i powietrza", "- paski napędowe", "- osuszacz w układzie chłodniczym",
-      "", "Części do przeglądu znajdziesz w kategorii [Materiały eksploatacyjne](/pl/c/service-consumables) albo poniżej.",
+      "", "Filtry do przeglądu znajdziesz w katalogu, np. [Thermo King SLXi-300 → Filtry](/pl/thermo-king/trailer/slxi/slxi-300/engine-filters), albo poniżej.",
     ].join("\n");
     const bodyRu = [
       "## Когда делать ТО", "ТО агрегата стоит делать каждые 1500–2000 моточасов или перед летним сезоном. **Это демо-текст**, он показывает, как статья связана с каталогом.",
       "", "## Что менять", "- топливный, масляный и воздушный фильтры", "- приводные ремни", "- осушитель в холодильном контуре",
-      "", "Запчасти для ТО есть в категории [Расходники для ТО](/ru/c/service-consumables) и ниже.",
+      "", "Фильтры для ТО есть в каталоге, например [Thermo King SLXi-300 → Фильтры](/ru/thermo-king/trailer/slxi/slxi-300/engine-filters), и ниже.",
     ].join("\n");
     await tx.execute(sql`insert into article_translations (article_id, locale, slug, title, excerpt, body_md) values
       (${articleId}, 'pl', 'demo-przeglad-agregatu-checklista', 'Przegląd agregatu chłodniczego: lista części', 'Co wymienić podczas przeglądu agregatu Thermo King lub Carrier. Artykuł demonstracyjny.', ${bodyPl}),

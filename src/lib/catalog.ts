@@ -3,9 +3,10 @@
 import { parseSpecs } from "./attributes";
 import { isValidImageUrl } from "./media";
 import { plnToGrosz, quotePrice } from "./pricing";
+import { LEGACY_NODE_SLUGS, UNIT_NODES, treeModelKeys } from "./unit-tree";
 
 export const CATALOG_COLUMNS = [
-  "sku", "status", "brand", "category_slug", "oem_numbers", "interchange_numbers",
+  "sku", "status", "brand", "oem_numbers", "interchange_numbers",
   "name_ru", "name_pl", "short_description_ru", "short_description_pl", "description_ru", "description_pl",
   "equipment_models", "analog_skus", "accessory_skus", "kit_skus",
   "competitor_net_pln", "competitor_url", "vat_rate", "stock_qty",
@@ -13,30 +14,14 @@ export const CATALOG_COLUMNS = [
 ] as const;
 
 /** Optional columns: landed_cost_pln (net landed cost per unit; when absent, data/prices.csv is used), assembly_slug
- * and specs (characteristics "code=value;code=value"; codes from /admin/attributes, checked by the import). */
-export const OPTIONAL_COLUMNS = ["landed_cost_pln", "assembly_slug", "specs"] as const;
+ * (assembly node of the catalog tree) and specs (characteristics "code=value;code=value"; codes from /admin/attributes,
+ * checked by the import). category_slug is from the old category-based catalog: still accepted, ignored. */
+export const OPTIONAL_COLUMNS = ["landed_cost_pln", "assembly_slug", "specs", "category_slug"] as const;
 
 export type CatalogRow = Record<(typeof CATALOG_COLUMNS)[number], string>;
 
-/** Store categories. Slugs are referenced by category_slug in the catalog. */
-export const CATEGORIES: Record<string, { ru: string; pl: string }> = {
-  "urgent-repair": { ru: "Срочный ремонт", pl: "Pilne naprawy" },
-  "service-consumables": { ru: "Расходники для ТО", pl: "Materiały eksploatacyjne do serwisu" },
-  "body-overhaul": { ru: "Корпус и капремонт", pl: "Obudowa i remont kapitalny" },
-};
-
-/** Default assembly groups, created by the import. Referenced by the optional assembly_slug column. Editable in /admin/assemblies. */
-export const ASSEMBLIES: Record<string, { ru: string; pl: string }> = {
-  engine: { ru: "Двигатель", pl: "Silnik" },
-  compressor: { ru: "Компрессор", pl: "Sprężarka" },
-  condenser: { ru: "Конденсатор и радиатор", pl: "Skraplacz i chłodnica" },
-  evaporator: { ru: "Испаритель", pl: "Parownik" },
-  "refrigeration-circuit": { ru: "Холодильный контур", pl: "Obieg chłodniczy" },
-  drive: { ru: "Привод: ремни, муфта, ролики", pl: "Napęd: paski, sprzęgło, rolki" },
-  electrical: { ru: "Электрика и управление", pl: "Elektryka i sterowanie" },
-  "fuel-exhaust": { ru: "Топливо и выхлоп", pl: "Paliwo i wydech" },
-  body: { ru: "Корпус", pl: "Obudowa" },
-};
+/** Assembly node slugs accepted by assembly_slug: the default tree plus renamed old slugs. Editable in /admin/assemblies. */
+export const ASSEMBLY_SLUGS = new Set([...UNIT_NODES.map((n) => n.slug), ...Object.keys(LEGACY_NODE_SLUGS)]);
 
 export const PRODUCT_STATUSES = ["draft", "active", "archived"] as const;
 
@@ -82,11 +67,11 @@ export const ISSUE_TITLES: Record<string, string> = {
   missing_sku: "Пустой SKU",
   duplicate_sku: "SKU повторяется",
   bad_status: "Неизвестный статус",
-  bad_category: "Неизвестная или пустая категория",
   bad_price: "Цена конкурента пустая или неверная",
   bad_vat: "Ставка НДС неверная",
   bad_number: "Число в неверном формате",
   bad_model: "Модель техники не в формате «Марка|Модель»",
+  model_not_in_tree: "Модели нет в дереве каталога (марка → серия): её не будет видно в каталоге, пока её не добавят в серию",
   bad_relation: "Ссылка на SKU, которого нет в каталоге",
   self_relation: "Товар ссылается сам на себя",
   bad_url: "Ссылка не начинается с http(s)://",
@@ -120,11 +105,12 @@ const INT_RE = /^\d+$/;
  * Validate catalog rows. Errors block the import; warnings are listed in the report.
  * landedCost: optional map SKU -> landed cost per unit in PLN (from data/prices.csv).
  */
-/** What already exists in the database; lets a file reference products, categories and assemblies it does not contain. */
+/** What already exists in the database; lets a file reference products, assemblies and models it does not contain. */
 export interface ValidationContext {
   knownSkus?: Set<string>;
-  categories?: Set<string>;
   assemblies?: Set<string>;
+  /** "Make|Model" of models that are placed in the catalog tree (have a series). */
+  treeModels?: Set<string>;
 }
 
 export function validateCatalog(
@@ -133,8 +119,8 @@ export function validateCatalog(
   landedCost?: Map<string, number>,
   ctx: ValidationContext = {},
 ): ValidationResult {
-  const categoryOk = (slug: string) => Boolean(CATEGORIES[slug]) || Boolean(ctx.categories?.has(slug));
-  const assemblyOk = (slug: string) => Boolean(ASSEMBLIES[slug]) || Boolean(ctx.assemblies?.has(slug));
+  const assemblyOk = (slug: string) => ASSEMBLY_SLUGS.has(slug) || Boolean(ctx.assemblies?.has(slug));
+  const inTree = new Set([...treeModelKeys(), ...(ctx.treeModels ?? [])]);
   const issues: Issue[] = [];
   const add = (severity: Severity, line: number, sku: string, code: string, message: string) =>
     issues.push({ severity, line, sku, code, message });
@@ -160,7 +146,6 @@ export function validateCatalog(
 
     const status = r.status || "draft";
     if (!PRODUCT_STATUSES.includes(status as (typeof PRODUCT_STATUSES)[number])) err("bad_status", `Статус "${r.status}"`);
-    if (!r.category_slug || !categoryOk(r.category_slug)) err("bad_category", `Категория "${r.category_slug ?? ""}"`);
     if (r.assembly_slug && !assemblyOk(r.assembly_slug)) err("bad_assembly", `Узел "${r.assembly_slug}"`);
     if (r.specs) for (const e of parseSpecs(r.specs).errors) err("bad_specs", e);
 
@@ -184,6 +169,7 @@ export function validateCatalog(
     for (const m of splitList(r.equipment_models)) {
       const [make, ...rest] = m.split("|");
       if (!make?.trim() || !rest.join("|").trim()) err("bad_model", `"${m}"`);
+      else if (!inTree.has(`${make.trim()}|${rest.join("|").trim()}`)) warn("model_not_in_tree", `"${m}"`);
     }
 
     for (const col of ["analog_skus", "accessory_skus", "kit_skus"] as const) {

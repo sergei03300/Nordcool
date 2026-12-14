@@ -5,7 +5,8 @@ export interface LlmsLocaleData {
   locale: "pl" | "ru";
   tagline: string;
   intro: string;
-  categories: { slug: string; name: string; description: string | null; count: number }[];
+  /** Catalog tree: makes with their series (name of the unit type, address and number of parts). */
+  makes: { slug: string; name: string; count: number; series: { path: string; name: string; type: string; count: number }[] }[];
   articles: { slug: string; title: string; excerpt: string | null }[];
   info: { page: string; title: string }[];
   faq: { q: string; a: string }[];
@@ -15,7 +16,8 @@ export interface LlmsData {
   siteName: string;
   siteUrl: string;
   facts: string[];
-  models: { id: number; make: string; modelName: string; count: number }[];
+  /** Unit models with their tree address without the locale, e.g. /thermo-king/trailer/slxi/slxi-300. */
+  models: { path: string; make: string; modelName: string; count: number }[];
   locales: LlmsLocaleData[];
 }
 
@@ -37,9 +39,12 @@ export function buildLlmsTxt(d: LlmsData): string {
   for (const l of d.locales) {
     const L = l.locale === "ru" ? { cat: "Каталог", info: "Информация", faq: "Вопросы и ответы", blog: "Статьи" } : { cat: "Katalog", info: "Informacje", faq: "Najczęstsze pytania", blog: "Artykuły" };
     out.push(`## ${L.cat} (${l.locale})`, "");
-    out.push(`- [${L.cat}](${u(`/${l.locale}/c`)})`);
-    for (const c of l.categories.filter((c) => c.count > 0)) {
-      out.push(`- [${oneLine(c.name)}](${u(`/${l.locale}/c/${c.slug}`)}): ${c.count}${c.description ? `. ${oneLine(c.description)}` : ""}`);
+    out.push(`- [${L.cat}](${u(`/${l.locale}/catalog`)})`);
+    for (const m of l.makes) {
+      out.push(`- [${oneLine(m.name)}](${u(`/${l.locale}/${m.slug}`)}): ${m.count}`);
+      for (const sr of m.series.filter((x) => x.count > 0)) {
+        out.push(`  - [${oneLine(m.name)} ${oneLine(sr.name)}](${u(`/${l.locale}${sr.path}`)}): ${oneLine(sr.type)}, ${sr.count}`);
+      }
     }
     out.push("", `## ${L.info} (${l.locale})`, "");
     for (const i of l.info) out.push(`- [${i.title}](${u(`/${l.locale}/info/${i.page}`)})`);
@@ -58,7 +63,7 @@ export function buildLlmsTxt(d: LlmsData): string {
   const models = d.models.filter((m) => m.count > 0);
   if (models.length) {
     out.push("## Unit models / Modele agregatów", "");
-    for (const m of models) out.push(`- [${m.make} ${m.modelName}](${u(`/pl/models/${m.id}`)}): ${m.count} parts`);
+    for (const m of models) out.push(`- [${m.make} ${m.modelName}](${u(`/pl${m.path}`)}): ${m.count} parts`);
     out.push("");
   }
   out.push("## Optional", "", `- [Sitemap](${u("/sitemap.xml")}): every product page in both languages`, "");

@@ -8,7 +8,7 @@ import { CATALOG_COLUMNS, OPTIONAL_COLUMNS } from "@/lib/catalog";
 export async function GET() {
   await connection();
   const rows = (await db.execute(sql`
-    select p.sku, p.status, b.name as brand, c.slug as category_slug,
+    select p.sku, p.status, b.name as brand,
       (select string_agg(a.number, ';' order by a.id) from product_aliases a where a.product_id = p.id and a.kind = 'oem') as oem_numbers,
       (select string_agg(a.number, ';' order by a.id) from product_aliases a where a.product_id = p.id and a.kind = 'interchange') as interchange_numbers,
       ru.name as name_ru, pl.name as name_pl, ru.short_description as short_description_ru, pl.short_description as short_description_pl,
@@ -25,12 +25,12 @@ export async function GET() {
     from products p
     left join assemblies a on a.id = p.assembly_id
     left join brands b on b.id = p.brand_id
-    left join categories c on c.id = p.category_id
     left join product_translations ru on ru.product_id = p.id and ru.locale = 'ru'
     left join product_translations pl on pl.product_id = p.id and pl.locale = 'pl'
     order by p.sku`)).rows as Record<string, unknown>[];
 
-  const cols = [...CATALOG_COLUMNS, ...OPTIONAL_COLUMNS];
+  // category_slug belongs to the old category catalog: accepted by the import, not exported.
+  const cols = [...CATALOG_COLUMNS, ...OPTIONAL_COLUMNS.filter((c) => c !== "category_slug")];
   const esc = (v: unknown) => {
     const s = v === null || v === undefined ? "" : String(v);
     return /[",\n;]/.test(s) || s !== s.trim() ? `"${s.replace(/"/g, '""')}"` : s;

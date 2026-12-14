@@ -7,13 +7,16 @@
 //   relations, photos, weight, dimensions, stock, status, assembly, cost, characteristics).
 //   A filled cell replaces it. Characteristics (specs) are merged per code.
 // - Optional: archiveMissing sets status "archived" for products that are not in the file (full catalog files).
-// - Categories and assemblies from the defaults are created when missing; names edited in the admin stay.
+// - The default catalog tree (makes, unit types, series, models, assembly nodes) is created when missing;
+//   names edited in the admin stay. category_slug (old category catalog) is ignored.
 // - The price is recalculated from the competitor price and the landed cost (never below cost).
 import { and, eq, inArray, notInArray, sql } from "drizzle-orm";
 import { db } from "@/db";
 import * as s from "@/db/schema";
 import { normalizeAttrValue, parseSpecs } from "./attributes";
-import { ASSEMBLIES, CATEGORIES, landedCostFor, slugify, splitList } from "./catalog";
+import { landedCostFor, slugify, splitList } from "./catalog";
+import { LEGACY_NODE_SLUGS } from "./unit-tree";
+import { syncUnitTree } from "./unit-tree-sync";
 import { quotePrice } from "./pricing";
 
 export const COMPETITOR = "tk.istore.pl";
@@ -50,16 +53,16 @@ export async function checkSpecs(rows: Row[]): Promise<string[]> {
   return errors;
 }
 
-/** Validation context from the database: existing SKUs, categories and assemblies. */
+/** Validation context from the database: existing SKUs, assemblies and models placed in the tree. */
 export async function dbValidationContext() {
-  const [skus, cats, asms] = await Promise.all([
+  const [skus, models, asms] = await Promise.all([
     db.select({ sku: s.products.sku }).from(s.products),
-    db.select({ slug: s.categories.slug }).from(s.categories),
+    db.select({ make: s.equipmentModels.make, modelName: s.equipmentModels.modelName, seriesId: s.equipmentModels.seriesId }).from(s.equipmentModels),
     db.select({ slug: s.assemblies.slug }).from(s.assemblies),
   ]);
   return {
     knownSkus: new Set(skus.map((x) => x.sku)),
-    categories: new Set(cats.map((x) => x.slug)),
+    treeModels: new Set(models.filter((m) => m.seriesId).map((m) => `${m.make}|${m.modelName}`)),
     assemblies: new Set(asms.map((x) => x.slug)),
   };
 }
@@ -71,18 +74,8 @@ export async function importCatalog(rows: Row[], opts: ImportOptions = {}): Prom
   let created = 0, updated = 0, archived = 0;
 
   await db.transaction(async (tx) => {
-    // Reference data: create what is missing, keep what the admin edited.
-    let order = 0;
-    for (const [slug, names] of Object.entries(CATEGORIES)) {
-      const [c] = await tx.insert(s.categories).values({ slug, sortOrder: order++ }).onConflictDoNothing().returning({ id: s.categories.id });
-      if (c) await tx.insert(s.categoryTranslations).values([{ categoryId: c.id, locale: "ru", name: names.ru }, { categoryId: c.id, locale: "pl", name: names.pl }]);
-    }
-    order = 0;
-    for (const [slug, names] of Object.entries(ASSEMBLIES)) {
-      const [a] = await tx.insert(s.assemblies).values({ slug, sortOrder: order++ }).onConflictDoNothing().returning({ id: s.assemblies.id });
-      if (a) await tx.insert(s.assemblyTranslations).values([{ assemblyId: a.id, locale: "ru", name: names.ru }, { assemblyId: a.id, locale: "pl", name: names.pl }]);
-    }
-    const catIds = new Map((await tx.select({ id: s.categories.id, slug: s.categories.slug }).from(s.categories)).map((c) => [c.slug, c.id]));
+    // Reference data: the default tree, created where missing (admin edits stay).
+    await syncUnitTree(tx);
     const asmIds = new Map((await tx.select({ id: s.assemblies.id, slug: s.assemblies.slug }).from(s.assemblies)).map((a) => [a.slug, a.id]));
 
     for (const name of new Set(rows.map((r) => r.brand).filter(filled))) {
@@ -111,8 +104,7 @@ export async function importCatalog(rows: Row[], opts: ImportOptions = {}): Prom
       const values = {
         status: (filled(r.status) ? r.status : cur?.status ?? "draft") as "draft" | "active" | "archived",
         brandId: filled(r.brand) ? brandIds.get(r.brand)! : cur?.brandId ?? brandIds.get("BRIHOLM")!,
-        categoryId: catIds.get(r.category_slug) ?? cur?.categoryId ?? null,
-        assemblyId: filled(r.assembly_slug) ? asmIds.get(r.assembly_slug) ?? null : cur?.assemblyId ?? null,
+        assemblyId: filled(r.assembly_slug) ? asmIds.get(LEGACY_NODE_SLUGS[r.assembly_slug] ?? r.assembly_slug) ?? asmIds.get(r.assembly_slug) ?? null : cur?.assemblyId ?? null,
         priceGrossPln: q.ourGrossPln,
         vatRate: vat,
         competitorName: COMPETITOR,

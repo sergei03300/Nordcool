@@ -19,5 +19,5 @@ RUN mkdir -p /app/uploads && chown -R node:node /app/uploads /app/.next /app/doc
 USER node
 EXPOSE 3000
 HEALTHCHECK --interval=30s --timeout=5s --start-period=30s CMD wget -qO- http://127.0.0.1:3000/api/health || exit 1
-# Apply database migrations, then start the shop.
-CMD ["sh", "-c", "node_modules/.bin/drizzle-kit migrate && exec node_modules/.bin/next start -p ${PORT}"]
+# Apply database migrations, add missing entries of the default catalog tree, then start the shop.
+CMD ["sh", "-c", "node_modules/.bin/drizzle-kit migrate && node_modules/.bin/tsx scripts/sync-tree.ts && exec node_modules/.bin/next start -p ${PORT}"]
