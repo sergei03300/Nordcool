@@ -68,10 +68,12 @@ for i in $(seq 1 60); do
   docker compose exec -T app wget -qO- http://127.0.0.1:3000/api/health </dev/null >/dev/null 2>&1 && break
   sleep 5
 done
-if [ ! -f .catalog-loaded ]; then
+# Demo catalog: loaded on the first run and again when CATALOG_VERSION changes (the demo data changed shape).
+CATALOG_VERSION="2026-12-14-brand-tree"
+if [ "$(cat .catalog-loaded 2>/dev/null)" != "$CATALOG_VERSION" ]; then
   docker compose exec -T app npm run -s catalog:import </dev/null
   docker compose exec -T app npm run -s demo:enrich </dev/null
-  touch .catalog-loaded
+  printf '%s\n' "$CATALOG_VERSION" > .catalog-loaded
 fi
 
 echo "== 6/6 Caddy for $HOST (login + password for the whole site)"
