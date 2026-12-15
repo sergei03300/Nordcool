@@ -35,7 +35,8 @@ Owner: chat widget on the site + AI agent on Mastra deployed on the VPS; consult
 - Tested locally end to end with a scripted model stub (agent/test/stub-llm.mjs): search, order card, confirm, order created, "my orders", guest refused, replay refused, cross-site POST refused; desktop and 360 px screenshots.
 - Privacy and cookie policy (pl, ru) mention the chat, the nc_chat cookie and Anthropic as a recipient outside the EEA.
 - Server: `sudo briholm-update`, then `sudo briholm-assistant on` (asks for the key on the server, hidden input). Also `status`, `logs`, `key`, `off`.
-- Needed from the owner: Anthropic API key (console.anthropic.com, billing on), typed on the server; go-ahead to update test.briholm.pl; confirm the chat history retention (12 months placeholder) with the lawyer along with the other legal texts.
+- LIVE on test.briholm.pl since 2026-12-15 (owner ran deploy/enable-assistant.ps1; the server-side test message passed). Anthropic key: no expiry, owner's limit $10/month. Re-run the same PowerShell command to replace the key; `sudo briholm-assistant test|logs|off` on the server.
+- Needed from the owner: confirm the chat history retention (12 months placeholder) with the lawyer along with the other legal texts.
 
 ## Decisions
 - Stack: Next.js 16 (App Router) + TypeScript + Tailwind CSS 4, PostgreSQL 16, Drizzle ORM.
@@ -67,7 +68,6 @@ Owner: chat widget on the site + AI agent on Mastra deployed on the VPS; consult
 - Admin: set ADMIN_PASSWORD (and optionally ADMIN_USER, default "admin", and ADMIN_TOTP_SECRET from `npm run admin:2fa`) in .env, then open /admin. Without ADMIN_PASSWORD the admin answers 503.
 
 ## Needed from the owner (development continues without it; placeholders stay)
-- Chat assistant: Anthropic API key, typed on the server with `sudo briholm-assistant on` (see "Chat assistant on Mastra").
 - OWNER RULE (2026-12-11): the site must not be reachable on the internet until the owner allows it. No deploy, no DNS record to a running site, SITE_INDEXABLE stays off.
 - Company details after registration: name, full address, NIP, REGON, register entry, phone, return address (COMPANY_* in .env; highlighted on legal pages).
   Temporary (owner, 2026-12-10): COMPANY_EMAIL = owner's e-mail, COMPANY_ADDRESS = "Warszawa". Set them in .env / hosting env only; the repo is public, so the e-mail is not committed.
