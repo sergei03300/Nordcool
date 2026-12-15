@@ -128,6 +128,53 @@ exec bash $DIR/deploy/staging-bootstrap.sh
 UPD
 chmod 755 /usr/local/bin/briholm-update
 
+# Chat assistant on/off. The model key is typed here on the server (never sent in a chat) and kept in
+# assistant.env, which only the assistant container reads.
+cat > /usr/local/bin/briholm-assistant <<'AST'
+#!/bin/sh
+# Usage: sudo briholm-assistant on     (asks for the Anthropic API key the first time)
+#        sudo briholm-assistant key    (replace the key)
+#        sudo briholm-assistant off | status | logs
+set -e
+cd /opt/briholm
+setkey() {
+  printf 'Anthropic API key (sk-ant-..., input is hidden): '
+  stty -echo; read KEY; stty echo; echo
+  case "$KEY" in sk-ant-*) ;; *) echo "That does not look like an Anthropic key (sk-ant-...)."; exit 1 ;; esac
+  umask 077
+  grep -v '^ANTHROPIC_API_KEY=' assistant.env 2>/dev/null > assistant.env.new || true
+  printf 'ANTHROPIC_API_KEY=%s\n' "$KEY" >> assistant.env.new
+  grep -q '^AGENT_MODEL=' assistant.env.new || printf 'AGENT_MODEL=anthropic/claude-sonnet-5-5\n' >> assistant.env.new
+  mv assistant.env.new assistant.env
+}
+profile() { grep -v '^COMPOSE_PROFILES=' .env > .env.new; [ -n "$1" ] && printf 'COMPOSE_PROFILES=%s\n' "$1" >> .env.new; cat .env.new > .env; rm .env.new; }
+case "$1" in
+  on)
+    grep -q '^ANTHROPIC_API_KEY=' assistant.env 2>/dev/null || setkey
+    # Shared secret between the shop and the assistant; the shop shows the chat only while it is set.
+    sed -i '/^#AGENT_SECRET=/d' .env
+    grep -q '^AGENT_SECRET=' .env || printf 'AGENT_SECRET=%s\n' "$(openssl rand -hex 32)" >> .env
+    profile assistant
+    docker compose up -d --build </dev/null
+    echo "Assistant is on: the chat button appears on the site."
+    ;;
+  key) setkey; docker compose up -d --force-recreate assistant </dev/null; echo "Key replaced." ;;
+  off)
+    profile ""
+    docker compose stop assistant </dev/null || true
+    docker compose rm -f assistant </dev/null || true
+    # The chat button hides when the shop has no AGENT_SECRET.
+    sed -i '/^AGENT_SECRET=/d' .env
+    docker compose up -d </dev/null
+    echo "Assistant is off."
+    ;;
+  status) docker compose ps assistant </dev/null; docker compose exec -T app wget -qO- http://127.0.0.1:3000/api/chat </dev/null; echo ;;
+  logs) docker compose logs --tail 100 assistant </dev/null ;;
+  *) echo "Usage: sudo briholm-assistant on|key|off|status|logs"; exit 1 ;;
+esac
+AST
+chmod 755 /usr/local/bin/briholm-assistant
+
 echo
 echo "================ DONE ================"
 echo "Shop:  https://$HOST"

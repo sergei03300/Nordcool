@@ -7,6 +7,7 @@ import { Suspense } from "react";
 import "../../globals.css";
 import { CartProvider } from "@/components/shop/cart-context";
 import { CartBadge } from "@/components/shop/cart-widgets";
+import { ChatWidget } from "@/components/shop/chat-widget";
 import { CookieNotice } from "@/components/shop/cookie-notice";
 import { LangSwitch } from "@/components/shop/lang-switch";
 import { isShopLocale, SHOP_LOCALES } from "@/i18n/config";
@@ -96,6 +97,11 @@ export default async function ShopLayout({ children }: LayoutProps<"/[locale]">)
               <span>{t.footer.demo}</span>
             </div>
           </footer>
+          <ChatWidget
+            locale={locale}
+            termsHref={`/${locale}/legal/terms`}
+            t={{ ...t.chat, deliveryMethods: t.checkout.deliveryMethods, paymentMethods: t.checkout.paymentMethods, subtotal: t.checkout.subtotal, deliveryCost: t.checkout.deliveryCost, total: t.checkout.total }}
+          />
           <CookieNotice text={t.cookie.text} more={t.cookie.more} ok={t.cookie.ok} href={`/${locale}/legal/cookies`} />
         </CartProvider>
       </body>

@@ -8,3 +8,4 @@ uploads
 test-results
 playwright-report
 tsconfig.tsbuildinfo
+agent

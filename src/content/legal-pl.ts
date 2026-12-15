@@ -64,11 +64,12 @@ export const legalPl: Record<string, LegalDoc> = {
         "Obsługa reklamacji, zwrotów i ewentualnych roszczeń. Podstawa: prawnie uzasadniony interes administratora (art. 6 ust. 1 lit. f RODO).",
         "Prowadzenie Konta klienta (jeśli je założysz): e-mail, hasło w postaci zaszyfrowanego skrótu, imię i nazwisko, telefon, dane firmy, domyślny adres dostawy, historia zamówień. Podstawa: art. 6 ust. 1 lit. b RODO.",
         "Odpowiedź na wiadomość z formularza kontaktowego: imię, e-mail, telefon i numer zamówienia (jeśli podane), treść wiadomości. Podstawa: zgoda (art. 6 ust. 1 lit. a RODO) oraz prawnie uzasadniony interes administratora (art. 6 ust. 1 lit. f RODO). Wiadomości przechowujemy do 2 lat od ostatniego kontaktu [DO POTWIERDZENIA].",
+        "Czat z konsultantem online (asystent AI): treść wiadomości, zawartość koszyka, adres otwartej strony; zalogowanym klientom asystent na ich prośbę odczytuje dane Konta i zamówień oraz przygotowuje zamówienie, które powstaje dopiero po kliknięciu przez Ciebie „Potwierdzam zamówienie”. Podstawa: art. 6 ust. 1 lit. b i f RODO. Historię czatu przechowujemy do 12 miesięcy [DO POTWIERDZENIA]. Odpowiedzi AI mogą zawierać błędy; asystent nie podejmuje sam decyzji wywołujących skutki prawne.",
         "Podanie danych jest dobrowolne, ale niezbędne do złożenia zamówienia.",
       ]},
       { h: "Odbiorcy danych", p: [
-        "Dane mogą być przekazywane: firmie kurierskiej InPost, operatorowi płatności Przelewy24 (po podłączeniu), dostawcy hostingu i poczty e-mail, biuru rachunkowemu. [DO UZUPEŁNIENIA: nazwy dostawców.]",
-        "Dane nie są przekazywane poza Europejski Obszar Gospodarczy [DO POTWIERDZENIA po wyborze hostingu].",
+        "Dane mogą być przekazywane: firmie kurierskiej InPost, operatorowi płatności Przelewy24 (po podłączeniu), dostawcy hostingu i poczty e-mail, biuru rachunkowemu, dostawcy modelu AI dla czatu (Anthropic PBC, USA, na podstawie standardowych klauzul umownych UE) — tylko wiadomości czatu i dane potrzebne do odpowiedzi. [DO UZUPEŁNIENIA: nazwy dostawców.]",
+        "Dane nie są przekazywane poza Europejski Obszar Gospodarczy, z wyjątkiem wiadomości czatu z konsultantem AI (patrz wyżej) [DO POTWIERDZENIA po wyborze hostingu].",
       ]},
       { h: "Jak długo przechowujemy dane", p: [
         "Dane zamówień: przez okres przedawnienia roszczeń oraz przez 5 lat od końca roku podatkowego ze względu na przepisy podatkowe.",
@@ -110,6 +111,7 @@ export const legalPl: Record<string, LegalDoc> = {
       { h: "Co zapisujemy w przeglądarce", p: [
         "Sklep zapisuje w pamięci przeglądarki (localStorage) zawartość koszyka oraz informację o zamknięciu komunikatu o cookies. Te dane są niezbędne do działania sklepu i nie służą do śledzenia.",
         "Po zalogowaniu do Konta sklep zapisuje plik cookie sesji (nc_session, ważny 30 dni lub do wylogowania). Jest niezbędny do działania Konta.",
+        "Jeśli piszesz na czacie z konsultantem: historia czatu jest zapisywana w pamięci przeglądarki (localStorage), a gościom ustawiamy plik cookie nc_chat (90 dni), aby można było kontynuować rozmowę. Służą tylko do działania czatu.",
         "Sklep nie używa obecnie plików cookie analitycznych ani marketingowych. Jeśli zostaną dodane, zapytamy o zgodę przed ich użyciem.",
       ]},
       { h: "Jak zarządzać", p: [

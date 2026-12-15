@@ -25,6 +25,18 @@ Owner: remove the home quick sections "Расходники для ТО" and "С
 - Not deployed to test.briholm.pl yet (needs the owner's go-ahead). After deploy: run `catalog:import` + `demo:enrich` on the server to move demo parts to the new models.
 - Model list per series is a starting set from public maker information; the owner can correct it in the admin.
 
+## Chat assistant on Mastra (owner's request, 2026-12-15)
+Owner: chat widget on the site + AI agent on Mastra deployed on the VPS; consults on how the shop works and places orders in the customer's account. Model: Claude (owner chose Anthropic, 2026-12-15), default `anthropic/claude-sonnet-5-5`.
+- Widget: round button bottom right on every shop page (pl/ru), full screen on phones, panel on desktop; history kept in the browser; links to the shop open in the same tab. Hidden unless the shop has AGENT_SECRET (GET /api/chat).
+- Assistant: separate service `agent/` (Mastra 1.89, own Dockerfile, compose service `assistant` under profile "assistant", no public port). Memory in the shop DB, schema `assistant`. Details and diagram: agent/README.md.
+- Tools (through the shop's /api/agent/<tool>): search by number/name, product card with compatibility and relations, catalog tree with models, parts for a model, delivery/payment/info pages and links, browser cart contents, profile, my orders, order details, prepare_order.
+- Ordering: only for signed-in customers. The assistant prepares a signed proposal (prices from the DB, missing fields from the profile); the customer presses "Confirm order" on the card; /api/chat/confirm checks the session, the proposal's customer, unchanged total and one-time use, then creates the order through the same code as the checkout (`src/lib/shop/checkout.ts`, extracted from the checkout action). Order e-mails as usual.
+- Safety: identity only from shop-signed tokens (never from the model), thread ids tied to the visitor, same-origin check on POSTs, limits 40 msgs/visitor/hour and 3000/day, model key only in assistant.env.
+- Tested locally end to end with a scripted model stub (agent/test/stub-llm.mjs): search, order card, confirm, order created, "my orders", guest refused, replay refused, cross-site POST refused; desktop and 360 px screenshots.
+- Privacy and cookie policy (pl, ru) mention the chat, the nc_chat cookie and Anthropic as a recipient outside the EEA.
+- Server: `sudo briholm-update`, then `sudo briholm-assistant on` (asks for the key on the server, hidden input). Also `status`, `logs`, `key`, `off`.
+- Needed from the owner: Anthropic API key (console.anthropic.com, billing on), typed on the server; go-ahead to update test.briholm.pl; confirm the chat history retention (12 months placeholder) with the lawyer along with the other legal texts.
+
 ## Decisions
 - Stack: Next.js 16 (App Router) + TypeScript + Tailwind CSS 4, PostgreSQL 16, Drizzle ORM.
 - Prisma was dropped: its CLI must download engine binaries from binaries.prisma.sh, which the build sandbox cannot reach.
@@ -55,6 +67,7 @@ Owner: remove the home quick sections "Расходники для ТО" and "С
 - Admin: set ADMIN_PASSWORD (and optionally ADMIN_USER, default "admin", and ADMIN_TOTP_SECRET from `npm run admin:2fa`) in .env, then open /admin. Without ADMIN_PASSWORD the admin answers 503.
 
 ## Needed from the owner (development continues without it; placeholders stay)
+- Chat assistant: Anthropic API key, typed on the server with `sudo briholm-assistant on` (see "Chat assistant on Mastra").
 - OWNER RULE (2026-12-11): the site must not be reachable on the internet until the owner allows it. No deploy, no DNS record to a running site, SITE_INDEXABLE stays off.
 - Company details after registration: name, full address, NIP, REGON, register entry, phone, return address (COMPANY_* in .env; highlighted on legal pages).
   Temporary (owner, 2026-12-10): COMPANY_EMAIL = owner's e-mail, COMPANY_ADDRESS = "Warszawa". Set them in .env / hosting env only; the repo is public, so the e-mail is not committed.

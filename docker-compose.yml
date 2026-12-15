@@ -45,10 +45,31 @@ services:
     environment:
       DATABASE_URL: postgres://parts:${POSTGRES_PASSWORD}@db:5432/parts_shop
       UPLOAD_DIR: /app/uploads
+      # Chat assistant: on when AGENT_SECRET is set and the "assistant" profile runs (see agent/README.md).
+      AGENT_URL: ${AGENT_URL:-http://assistant:4111}
     ports:
       - "127.0.0.1:${APP_PORT:-3000}:3000"   # only the local proxy/tunnel reaches the app
     volumes:
       - uploads:/app/uploads
+    depends_on:
+      db:
+        condition: service_healthy
+
+  # Chat assistant (Mastra). Off by default; turn on with COMPOSE_PROFILES=assistant in .env.
+  # No published port: only the shop reaches it, over the internal Docker network.
+  assistant:
+    profiles: ["assistant"]
+    build: ./agent
+    restart: unless-stopped
+    env_file:
+      # Model provider key (ANTHROPIC_API_KEY=...), AGENT_MODEL. Kept apart from .env so the shop never sees it.
+      - path: ./assistant.env
+        required: false
+    environment:
+      DATABASE_URL: postgres://parts:${POSTGRES_PASSWORD}@db:5432/parts_shop
+      AGENT_SECRET: ${AGENT_SECRET:-}
+      SHOP_INTERNAL_URL: http://app:3000
+      SHOP_NAME: ${NEXT_PUBLIC_SITE_NAME:-Briholm}
     depends_on:
       db:
         condition: service_healthy
