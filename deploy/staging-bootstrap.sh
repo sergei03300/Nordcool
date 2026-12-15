@@ -134,12 +134,14 @@ cat > /usr/local/bin/briholm-assistant <<'AST'
 #!/bin/sh
 # Usage: sudo briholm-assistant on     (asks for the Anthropic API key the first time)
 #        sudo briholm-assistant key    (replace the key)
-#        sudo briholm-assistant off | status | logs
+#        sudo briholm-assistant off | status | test | logs
+# The key can also come on stdin (deploy/enable-assistant.ps1 sends it over SSH).
 set -e
 cd /opt/briholm
 setkey() {
   printf 'Anthropic API key (sk-ant-..., input is hidden): '
-  stty -echo; read KEY; stty echo; echo
+  if [ -t 0 ]; then stty -echo; read KEY; stty echo; echo; else read KEY; fi
+  KEY=$(printf '%s' "$KEY" | tr -d '[:space:]')
   case "$KEY" in sk-ant-*) ;; *) echo "That does not look like an Anthropic key (sk-ant-...)."; exit 1 ;; esac
   umask 077
   grep -v '^ANTHROPIC_API_KEY=' assistant.env 2>/dev/null > assistant.env.new || true
@@ -150,7 +152,8 @@ setkey() {
 profile() { grep -v '^COMPOSE_PROFILES=' .env > .env.new; [ -n "$1" ] && printf 'COMPOSE_PROFILES=%s\n' "$1" >> .env.new; cat .env.new > .env; rm .env.new; }
 case "$1" in
   on)
-    grep -q '^ANTHROPIC_API_KEY=' assistant.env 2>/dev/null || setkey
+    # A key on stdin (from enable-assistant.ps1) always replaces the saved one.
+    if [ ! -t 0 ] || ! grep -q '^ANTHROPIC_API_KEY=' assistant.env 2>/dev/null; then setkey; fi
     # Shared secret between the shop and the assistant; the shop shows the chat only while it is set.
     sed -i '/^#AGENT_SECRET=/d' .env
     grep -q '^AGENT_SECRET=' .env || printf 'AGENT_SECRET=%s\n' "$(openssl rand -hex 32)" >> .env
@@ -170,7 +173,18 @@ case "$1" in
     ;;
   status) docker compose ps assistant </dev/null; docker compose exec -T app wget -qO- http://127.0.0.1:3000/api/chat </dev/null; echo ;;
   logs) docker compose logs --tail 100 assistant </dev/null ;;
-  *) echo "Usage: sudo briholm-assistant on|key|off|status|logs"; exit 1 ;;
+  test)
+    # One real chat message from inside the shop container (as a guest), to check the whole chain and the key.
+    for i in $(seq 1 30); do
+      docker compose exec -T app wget -qO- http://127.0.0.1:3000/api/chat </dev/null 2>/dev/null | grep -q '"enabled":true' && break
+      sleep 3
+    done
+    OUT=$(docker compose exec -T app wget -qO- --header 'content-type: application/json' --header 'origin: http://127.0.0.1:3000' \
+      --post-data '{"message":"Dzień dobry! Jakie macie metody dostawy?","locale":"pl"}' http://127.0.0.1:3000/api/chat </dev/null 2>&1) || true
+    if printf '%s' "$OUT" | grep -q '"text":"[^"]'; then echo "TEST OK. Assistant answered:"; printf '%s\n' "$OUT" | cut -c1-600
+    else echo "TEST FAILED: $OUT"; docker compose logs --tail 30 assistant </dev/null; exit 1; fi
+    ;;
+  *) echo "Usage: sudo briholm-assistant on|key|off|status|test|logs"; exit 1 ;;
 esac
 AST
 chmod 755 /usr/local/bin/briholm-assistant
